@@ -14,53 +14,64 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://fabianodsf12-beep.github.io/nadiana-design/v1/graficos.js"></script>
 <style>
-/* Comparativo de adequação dos pulverizadores. Cores, espaços e cantos só por var() da base Nadiana. */
-body{background:var(--bg)}
+/* Comparativo de adequação dos pulverizadores. Cores, espaços e cantos só por var() da base Nadiana.
+   Cada pulverizador tem cor fixa em todos os gráficos: PU19 graf-1, PU23 graf-2, PU24 graf-3, PU28 graf-4. */
+body{background:var(--bg);color:var(--ink)}
 main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--space-5) var(--space-6)}
-.nd-num,.num{font-family:var(--font-display);font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
 .intro{display:flex;flex-direction:column;gap:var(--space-3)}
-.intro h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(24px,2.2vw,34px);line-height:1.1;max-width:62ch}
+.intro h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(24px,2.2vw,34px);line-height:1.12;max-width:62ch;text-wrap:balance}
 .intro p{margin:0;max-width:80ch;color:var(--muted);font-size:15.5px}
-.periodo{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
-.periodo .nd-seg{flex:0 1 640px;min-width:0}
-.periodo .nd-seg button{min-height:44px;line-height:1.15;padding:var(--space-1) var(--space-3)}
-.periodo .nd-seg small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
 .sec-cab{display:flex;flex-direction:column;gap:var(--space-1)}
 .sec-cab h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.15}
+.nd-cartao .sec-cab h2{font-size:20px}
 .sec-cab p{margin:0;color:var(--muted);font-size:14.5px;max-width:90ch}
+
+/* filtros */
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--space-4) var(--space-6);align-items:start}
+.filtro-bloco{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.semanas{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.semanas button{min-height:48px;line-height:1.15;padding:var(--space-1) var(--space-2)}
+.semanas button small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.maquinas{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.maquinas .nd-filtro{min-height:44px;font-size:15px;font-weight:600}
+.maquinas .nd-filtro .ponto{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--c);box-shadow:0 0 0 2px var(--panel)}
+.maquinas .nd-filtro[aria-pressed="false"]{color:var(--muted)}
+.maquinas .nd-filtro[aria-pressed="false"] .ponto{opacity:.35}
+.maquinas .nd-btn{min-height:44px}
+.c19{--c:var(--graf-1)} .c23{--c:var(--graf-2)} .c24{--c:var(--graf-3)} .c28{--c:var(--graf-4)}
 
 /* ranking */
 .ranking{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--space-5)}
+.maq{border-top:4px solid var(--c)}
 .maq .cab{align-items:flex-start}
 .maq h3{margin:0;font-family:var(--font-display);font-weight:700;font-size:26px;line-height:1}
 .maq .pos{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
 .maq .grande{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
 .maq .grande b{font-family:var(--font-display);font-weight:600;font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
 .maq .grande span{color:var(--muted);font-size:14px}
-.delta{font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:var(--space-1)}
+.delta{font-size:14px;font-weight:600}
 .delta.sobe{color:var(--ok)} .delta.cai{color:var(--bad)} .delta.igual{color:var(--muted)}
 .trilho{display:flex;height:14px;border-radius:var(--radius-pill);overflow:hidden;background:var(--line2);gap:2px}
 .trilho i{display:block;height:100%}
-.c-ab{background:var(--graf-2)} .c-ad{background:var(--graf-1)} .c-ac{background:var(--graf-3)}
+.c-ab{background:var(--graf-6)} .c-ad{background:var(--nadiana-verde)} .c-ac{background:var(--graf-8)}
 .leg3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);font-size:13px}
 .leg3 div{display:flex;flex-direction:column;gap:2px}
 .leg3 span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
 .leg3 span i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .leg3 b{font-family:var(--font-display);font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
-.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-2) var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--line2);font-size:13.5px}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-2) var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--line2);font-size:13.5px;margin:0}
 .mini div{display:flex;justify-content:space-between;gap:var(--space-2)}
 .mini dt{color:var(--muted)} .mini dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
-.mini{margin:0}
-
 #kpis,#vitorias{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:var(--space-3)}
 @media (min-width:900px){#kpis,#vitorias{gap:var(--space-5)}}
+
 .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:var(--space-5)}
 .legenda-fixa{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);font-size:13.5px;color:var(--muted)}
 .legenda-fixa span{display:inline-flex;align-items:center;gap:6px}
 .legenda-fixa i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legenda-fixa i.traco{height:3px;width:16px;border-radius:2px;background:var(--c)}
 .legenda-fixa i.linha{height:0;border-top:2px dashed var(--ink);border-radius:0;width:18px}
-.nota{margin:0;font-size:13.5px;color:var(--muted)}
 .nd-grafico.alto{height:clamp(300px,24vw,460px)}
 
 /* tabelas */
@@ -69,6 +80,11 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
 .nd-tabela td.melhor{background:var(--brand-soft);font-weight:600}
 .nd-tabela td .sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .nd-tabela td.vazio{color:var(--muted)}
+.nd-tabela th.n{text-align:right}
+.nd-tabela .col-sel{background:var(--panel2)}
+.nd-tabela thead .col-sel{color:var(--ink)}
+.nd-tabela .maqcel{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.nd-tabela .maqcel i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
 .marca{display:inline-flex;align-items:center;gap:4px}
 .marca .nd-ic{width:15px;height:15px}
 .st-bom{color:var(--ok)} .st-aviso{color:var(--warn)} .st-ruim{color:var(--bad)}
@@ -77,12 +93,10 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
 .nd-tabela th[aria-sort] button::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.35}
 .nd-tabela th[aria-sort="ascending"] button::after{border-top:0;border-bottom:5px solid currentColor;opacity:1}
 .nd-tabela th[aria-sort="descending"] button::after{opacity:1}
-.nd-tabela th.n{text-align:right}
-.filtros-linha{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;justify-content:space-between}
-.filtros-linha .nd-seg{flex:0 1 520px}
-.filtros-linha .nd-seg button{min-height:44px}
+.linha-info{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;justify-content:space-between}
 
 /* o que fazer */
+.acao{border-top:4px solid var(--c)}
 .acao h3{margin:0;font-family:var(--font-display);font-weight:700;font-size:22px}
 .acao p{margin:0;font-size:15px}
 .acao .faz{background:var(--panel2);border-radius:var(--radius-lg);padding:var(--space-3) var(--space-3_5);display:flex;gap:var(--space-2);align-items:flex-start}
@@ -96,7 +110,7 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
 }
 @media print{
   .nd-topo{position:static;box-shadow:none}
-  [data-nd-tema],.periodo .nd-seg,.filtros-linha .nd-seg{display:none}
+  [data-nd-tema],#filtros{display:none}
   .nd-cartao{break-inside:avoid}
 }
 </style>
@@ -105,7 +119,7 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
 <header class="nd-topo">
   <div class="nd-wrap cheio">
     <img class="nd-simbolo" src="https://fabianodsf12-beep.github.io/nadiana-design/v1/logos/nadiana-simbolo.svg" alt="Nadiana">
-    <div class="app"><h1>Comparativo de pulverizadores</h1><p>Fazenda Reata · adequação de aplicação · 11 a 27/11/2026</p></div>
+    <div class="app"><h1>Comparativo de pulverizadores</h1><p>Fazenda Reata · adequação de aplicação · 26/10 a 27/11/2026</p></div>
     <div class="acoes">
       <button class="nd-btn icone leve" type="button" data-nd-tema aria-label="Trocar tema claro/escuro"><svg class="nd-ic" aria-hidden="true"><use href="#i-sun"/></svg></button>
     </div>
@@ -113,15 +127,28 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
 </header>
 
 <main class="nd-wrap cheio">
-  <section class="intro" aria-labelledby="t-resumo">
+  <section class="intro" aria-labelledby="resumo-txt">
     <span class="nd-rotulo muted">Resumo</span>
-    <h2 id="t-resumo">Nenhum pulverizador bateu a meta de 95%. O PU24 chegou perto, com 94,1% nesta semana. O PU28 ficou mais longe, com 82,7%, e nele faltou dose em 10,9% da área.</h2>
-    <p>Adequação é a parte da área em que a taxa aplicada ficou dentro de ±5% da taxa-alvo (50 L/ha). Fora disso, a área ficou <b>abaixo</b> da dose (faltou produto) ou <b>acima</b> da dose (sobrou produto).</p>
-    <div class="periodo">
-      <div class="nd-seg desliza" role="group" aria-label="Período" id="seg-periodo">
-        <button type="button" data-p="atual" aria-pressed="true">Semana atual<small>23 a 27/11</small></button>
-        <button type="button" data-p="anterior" aria-pressed="false">Semana anterior<small>16 a 22/11</small></button>
-        <button type="button" data-p="total" aria-pressed="false">Todo o período<small>11 a 27/11</small></button>
+    <h2 id="resumo-txt" aria-live="polite"></h2>
+    <p>Adequação é a parte da área em que a taxa aplicada ficou dentro de ±5% da taxa-alvo. A meta é 95%. Fora disso, a área ficou <b>abaixo</b> da dose (faltou produto) ou <b>acima</b> da dose (sobrou produto).</p>
+  </section>
+
+  <section class="nd-cartao" id="filtros" aria-label="Filtros">
+    <div class="filtros">
+      <div class="filtro-bloco">
+        <span class="nd-rotulo muted" id="rot-sem">Semana</span>
+        <div class="nd-seg semanas" role="group" aria-labelledby="rot-sem" id="seg-semana"></div>
+      </div>
+      <div class="filtro-bloco">
+        <span class="nd-rotulo muted" id="rot-maq">Pulverizadores</span>
+        <div class="maquinas" role="group" aria-labelledby="rot-maq" id="sel-maq">
+          <button class="nd-filtro c19" type="button" data-m="PU19" aria-pressed="true"><i class="ponto"></i>PU19</button>
+          <button class="nd-filtro c23" type="button" data-m="PU23" aria-pressed="true"><i class="ponto"></i>PU23</button>
+          <button class="nd-filtro c24" type="button" data-m="PU24" aria-pressed="true"><i class="ponto"></i>PU24</button>
+          <button class="nd-filtro c28" type="button" data-m="PU28" aria-pressed="true"><i class="ponto"></i>PU28</button>
+          <button class="nd-btn leve" type="button" id="todas-maq">Marcar todos</button>
+        </div>
+        <span class="nd-legenda muted">Toque para ligar ou desligar. Deixe só dois para comparar um com o outro.</span>
       </div>
     </div>
   </section>
@@ -129,101 +156,103 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
   <div class="nd-grade" id="kpis" aria-live="polite"></div>
 
   <section class="nd-secao" aria-labelledby="t-rank">
-    <div class="sec-cab"><h2 id="t-rank">Ranking dos pulverizadores</h2><p id="rank-sub">Do mais preciso ao menos preciso, no período escolhido. A variação compara com a semana anterior.</p></div>
+    <div class="sec-cab"><h2 id="t-rank">Ranking dos pulverizadores</h2><p id="rank-sub"></p></div>
     <div class="ranking" id="ranking"></div>
     <div class="legenda-fixa" aria-hidden="true"><span><i class="c-ab"></i>Abaixo da dose</span><span><i class="c-ad"></i>Adequado (±5%)</span><span><i class="c-ac"></i>Acima da dose</span></div>
   </section>
 
   <div class="duas">
-    <section class="nd-cartao grande" aria-labelledby="t-fora">
-      <div class="sec-cab"><h2 id="t-fora" style="margin:0;font-family:var(--font-display);font-size:20px">Área fora da dose</h2><p>Parte da área abaixo e acima da dose. Quanto menor, melhor. Para bater a meta, o total tem que ficar em até 5%.</p></div>
-      <div class="legenda-fixa" aria-hidden="true"><span><i class="c-ab"></i>Abaixo da dose</span><span><i class="c-ac"></i>Acima da dose</span><span><i class="linha"></i>Meta: até 5%</span></div>
-      <div class="nd-grafico alto"><canvas id="g-fora" role="img" aria-label="Área fora da dose por pulverizador"></canvas></div>
+    <section class="nd-cartao grande" aria-labelledby="t-evo">
+      <div class="sec-cab"><h2 id="t-evo">Semana a semana</h2><p>Adequação de cada pulverizador nas 5 semanas. A faixa cinza marca a semana escolhida.</p></div>
+      <div class="legenda-fixa" id="leg-evo" aria-hidden="true"></div>
+      <div class="nd-grafico alto"><canvas id="g-evo" role="img"></canvas></div>
     </section>
-    <section class="nd-cartao grande" aria-labelledby="t-sem">
-      <div class="sec-cab"><h2 id="t-sem" style="margin:0;font-family:var(--font-display);font-size:20px">Semana anterior × semana atual</h2><p>Adequação de cada máquina nas duas semanas, com a linha da meta de 95%.</p></div>
-      <div class="legenda-fixa" aria-hidden="true"><span><i style="background:var(--graf-outros)"></i>16 a 22/11</span><span><i class="c-ad"></i>23 a 27/11</span><span><i class="linha"></i>Meta 95%</span></div>
-      <div class="nd-grafico alto"><canvas id="g-sem" role="img" aria-label="Adequação por semana e pulverizador"></canvas></div>
+    <section class="nd-cartao grande" aria-labelledby="t-fora">
+      <div class="sec-cab"><h2 id="t-fora">Área fora da dose</h2><p id="fora-sub">Parte da área abaixo e acima da dose. Quanto menor, melhor. Para bater a meta, o total tem que ficar em até 5%.</p></div>
+      <div class="legenda-fixa" aria-hidden="true"><span><i class="c-ab"></i>Abaixo da dose</span><span><i class="c-ac"></i>Acima da dose</span><span><i class="linha"></i>Meta: até 5%</span></div>
+      <div class="nd-grafico alto"><canvas id="g-fora" role="img"></canvas></div>
     </section>
   </div>
 
-  <section class="nd-secao" aria-labelledby="t-talhao">
-    <div class="sec-cab"><h2 id="t-talhao">Mesma operação, mesmo dia</h2><p>A comparação mais justa: a mesma operação feita por duas ou mais máquinas no mesmo dia, com o mesmo clima. Em destaque, a melhor adequação de cada linha.</p></div>
+  <section class="nd-secao" aria-labelledby="t-matriz">
+    <div class="sec-cab"><h2 id="t-matriz">Adequação por semana</h2><p>Cada célula mostra a adequação e, embaixo, a área aplicada. A coluna destacada é a semana escolhida.</p></div>
+    <div class="nd-tabela-wrap"><table class="nd-tabela" id="tab-matriz"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  </section>
+
+  <section class="nd-secao" aria-labelledby="t-lado">
+    <div class="sec-cab"><h2 id="t-lado">Mesma operação, lado a lado</h2><p id="lado-sub">A comparação mais justa: a mesma operação feita por dois ou mais pulverizadores na mesma semana, quase sempre no mesmo dia. Em destaque, a melhor adequação de cada linha.</p></div>
     <div class="nd-grade" id="vitorias"></div>
-    <div class="nd-tabela-wrap"><table class="nd-tabela" id="tab-comp"><caption>Adequação de cada máquina e, embaixo, a área que ela aplicou. Taxa-alvo de 50 L/ha.</caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div class="nd-tabela-wrap"><table class="nd-tabela" id="tab-comp"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
   </section>
 
   <section class="nd-cartao grande" aria-labelledby="t-vazao">
-    <div class="sec-cab"><h2 id="t-vazao" style="margin:0;font-family:var(--font-display);font-size:20px">Adequação por vazão da barra</h2><p>Relatórios dos últimos 7 dias (arquivos com "-1"). Vazão baixa, abaixo de 45 L/min, é arranque, manobra e cabeceira: ali todas as máquinas erram mais. Na vazão de trabalho, de 55 a 70 L/min, a adequação deveria passar de 95%.</p></div>
+    <div class="sec-cab"><h2 id="t-vazao">Adequação por vazão da barra</h2><p>Só os relatórios com "-1" (até 27/11) trazem a vazão. Vazão baixa, abaixo de 45 L/min, é arranque, manobra e cabeceira: ali todas as máquinas erram mais. Na vazão de trabalho, de 55 a 70 L/min, a adequação deveria passar de 95%.</p></div>
     <div class="legenda-fixa" id="leg-vazao" aria-hidden="true"></div>
     <div class="nd-grafico alto"><canvas id="g-vazao" role="img" aria-label="Adequação por faixa de vazão da barra, por pulverizador"></canvas></div>
-    <div class="nd-msg aviso" role="note"><svg class="nd-ic" aria-hidden="true"><use href="#i-triangle-alert"/></svg><div><b>O PU28 não alcança a vazão que a velocidade pede</b>Só 4% da área do PU28 teve vazão de 65 L/min ou mais. Nas outras máquinas foram de 35% a 56%. Entre 50 e 60 L/min, o PU28 acertou a dose em 64% da área, contra 75% a 95% nas outras. Os gráficos de velocidade do relatório mostram o mesmo: acima de 20 km/h, cresce a área abaixo da dose. A máquina anda e a vazão não acompanha.</div></div>
+    <div class="nd-msg aviso" role="note" id="msg-pu28"><svg class="nd-ic" aria-hidden="true"><use href="#i-triangle-alert"/></svg><div><b>O PU28 não alcança a vazão que a velocidade pede</b>Só 4% da área do PU28 teve vazão de 65 L/min ou mais. Nas outras máquinas foram de 35% a 56%. Entre 50 e 60 L/min, o PU28 acertou a dose em 64% da área, contra 75% a 95% nas outras. Os gráficos de velocidade do relatório mostram o mesmo: acima de 20 km/h, cresce a área abaixo da dose. A máquina anda e a vazão não acompanha.</div></div>
   </section>
 
   <section class="nd-secao" aria-labelledby="t-fazer">
-    <div class="sec-cab"><h2 id="t-fazer">O que fazer em cada máquina</h2><p>Em ordem de prioridade.</p></div>
-    <div class="ranking">
-      <article class="nd-cartao acao">
+    <div class="sec-cab"><h2 id="t-fazer">O que fazer em cada pulverizador</h2><p>Em ordem de prioridade, olhando as 5 semanas.</p></div>
+    <div class="ranking" id="acoes">
+      <article class="nd-cartao acao c28" data-m="PU28">
         <div class="cab"><h3>PU28</h3><span class="nd-pill erro"><svg class="nd-ic" aria-hidden="true"><use href="#i-circle-x"/></svg>Prioridade</span></div>
-        <p>Falta dose: 10,9% da área ficou abaixo nesta semana, quase três vezes a média das outras máquinas. É a única com dose real média abaixo do alvo (49,7 L/ha). Perdeu nas operações que dividiu com outras máquinas, como a 8287 (76,5% contra 95,1% do PU24) e a 8270 (66,6% contra 92,7%).</p>
-        <div class="faz"><svg class="nd-ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Fazer</b>Conferir bomba, filtros de sucção e de linha, regulador de pressão e desgaste dos bicos. Até resolver, segurar a velocidade em até 20 km/h.</div></div>
+        <p>Piorou a partir de 09/11. Estava com 90,5% de 02 a 08/11 e desde então ficou entre 79,6% e 84,7%. O erro é falta de dose: 10,9% da área ficou abaixo na última semana, o maior índice entre os quatro. Nas 5 semanas, a dose real média ficou abaixo do alvo (de 49,1 a 49,8 L/ha).</p>
+        <div class="faz"><svg class="nd-ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Fazer</b>Ver o que mudou na máquina por volta de 09/11 (manutenção, troca de bico, filtro). Conferir bomba, filtros de sucção e de linha, regulador de pressão e desgaste dos bicos. Até resolver, segurar a velocidade em até 20 km/h.</div></div>
       </article>
-      <article class="nd-cartao acao">
+      <article class="nd-cartao acao c19" data-m="PU19">
         <div class="cab"><h3>PU19</h3><span class="nd-pill aviso"><svg class="nd-ic" aria-hidden="true"><use href="#i-triangle-alert"/></svg>Atenção</span></div>
-        <p>Erra mais para cima: 7,6% da área ficou acima da dose nesta semana, o maior índice entre as quatro, com dose real média de 50,5 L/ha. Na operação 0385 (26/11), ficou em 85,0%, contra 95,0% do PU24 no mesmo dia.</p>
+        <p>Melhorou bastante nas 5 semanas, de 72,6% (26/10 a 01/11) para 88,3% (23 a 27/11). Mas segue errando para cima: em 4 das 5 semanas, foi o que mais aplicou acima da dose (7,6% da área na última).</p>
         <div class="faz"><svg class="nd-ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Fazer</b>Conferir a calibração do fluxômetro com teste de coleta nos bicos. Evitar trabalhar abaixo da velocidade mínima indicada no relatório: ali o controlador não consegue baixar a vazão e sobra produto.</div></div>
       </article>
-      <article class="nd-cartao acao">
+      <article class="nd-cartao acao c23" data-m="PU23">
         <div class="cab"><h3>PU23</h3><span class="nd-pill"><svg class="nd-ic" aria-hidden="true"><use href="#i-info"/></svg>Perto da meta</span></div>
-        <p>Estável: 91,4% na semana anterior e 90,3% nesta. Acerta bem na vazão de trabalho (97% a 99% acima de 60 L/min). Perde nas vazões baixas: abaixo de 40 L/min, acerta só de 31% a 40% da área.</p>
+        <p>O mais constante: ficou entre 87,7% e 93,6% nas 5 semanas e foi o melhor nas duas primeiras. Nas três últimas ficou um pouco abaixo (87,7%, 91,4% e 90,3%). Perde nas vazões baixas, abaixo de 40 L/min.</p>
         <div class="faz"><svg class="nd-ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Fazer</b>Revisar arranques e manobras: entrar no talhão já em velocidade de trabalho e conferir o tempo de resposta do controlador e o corte de seções.</div></div>
       </article>
-      <article class="nd-cartao acao">
+      <article class="nd-cartao acao c24" data-m="PU24">
         <div class="cab"><h3>PU24</h3><span class="nd-pill ok"><svg class="nd-ic" aria-hidden="true"><use href="#i-circle-check"/></svg>Referência</span></div>
-        <p>O melhor dos quatro: 94,1% nesta semana, a 0,9 ponto da meta. Teve a melhor adequação em 12 das 14 operações que dividiu com outra máquina. Subiu 2,5 pontos sobre a semana anterior.</p>
-        <div class="faz"><svg class="nd-ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Fazer</b>Usar a regulagem do PU24 (bicos, pressão e ajustes do controlador) como referência para as outras máquinas.</div></div>
+        <p>O melhor das últimas semanas: 94,1% de 23 a 27/11, a 0,9 ponto da meta, e o que menos aplica abaixo da dose. Só caiu na semana de 02 a 08/11 (84,7%), quando aplicou pouca área (101,29 ha).</p>
+        <div class="faz"><svg class="nd-ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Fazer</b>Usar a regulagem do PU24 (bicos, pressão e ajustes do controlador) como referência para os outros.</div></div>
       </article>
     </div>
   </section>
 
   <section class="nd-secao" aria-labelledby="t-todas">
-    <div class="sec-cab"><h2 id="t-todas">Todas as aplicações</h2><p>Cada operação dos relatórios, contada uma vez só. Toque no título da coluna para ordenar.</p></div>
-    <div class="filtros-linha">
-      <div class="nd-seg desliza" role="group" aria-label="Pulverizador" id="seg-maq">
-        <button type="button" data-f="" aria-pressed="true">Todos</button>
-        <button type="button" data-f="PU19" aria-pressed="false">PU19</button>
-        <button type="button" data-f="PU23" aria-pressed="false">PU23</button>
-        <button type="button" data-f="PU24" aria-pressed="false">PU24</button>
-        <button type="button" data-f="PU28" aria-pressed="false">PU28</button>
-      </div>
-      <span class="nd-corpo-pequeno muted" id="cont-ops"></span>
-    </div>
+    <div class="sec-cab"><h2 id="t-todas">Todas as aplicações</h2><p>Cada operação dos relatórios, contada uma vez só, na semana e nos pulverizadores escolhidos. Toque no título da coluna para ordenar.</p></div>
+    <div class="linha-info"><span class="nd-corpo-pequeno muted" id="cont-ops"></span></div>
     <div class="nd-tabela-wrap"><table class="nd-tabela" id="tab-ops"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
   </section>
 
   <section class="nd-secao" aria-labelledby="t-fontes">
-    <h2 id="t-fontes">De onde vêm os números</h2>
-    <div class="nd-tabela-wrap"><table class="nd-tabela" id="tab-rel"><caption>Totais de cada arquivo como saíram do sistema, só com taxa-alvo de 46, 50 e 65 L/ha.</caption><thead></thead><tbody></tbody></table></div>
+    <div class="sec-cab"><h2 id="t-fontes">De onde vêm os números</h2></div>
+    <div class="nd-tabela-wrap"><table class="nd-tabela" id="tab-rel"><caption>Totais de cada arquivo como saíram do sistema, sem os registros de taxa-alvo 0 e 1 L/ha.</caption><thead></thead><tbody></tbody></table></div>
     <ul class="fontes">
-      <li>Os relatórios com "-1" trazem operações desde 11/11, e não só dos últimos 7 dias. Algumas operações aparecem nos dois relatórios da mesma máquina, como 8247, 8223, 8178 e 8270 no PU28. Para não contar a mesma área duas vezes, cada operação entra uma vez só. As semanas foram separadas pela data em que a aplicação começou.</li>
-      <li>As aplicações de 11 a 15/11 (859,35 ha) entram só em "Todo o período".</li>
-      <li>Ficaram de fora os registros com taxa-alvo de 0 e 1 L/ha (5,86 ha, quase todos do PU28), que não são aplicação de calda.</li>
+      <li>Os relatórios de semanas seguidas repetem algumas operações. Por exemplo, 8247, 8223, 8178 e 8270 estão nos dois últimos do PU28. Para não contar a mesma área duas vezes, cada operação entra uma vez só.</li>
+      <li>As semanas vão de segunda a domingo e foram separadas pela data em que cada aplicação começou. A última vai até 27/11, data do relatório mais recente. De 09 a 10/11 não há aplicação nos relatórios.</li>
+      <li id="li-exc"></li>
+      <li>Taxas-alvo de 46, 47 e 65 L/ha entram nas contas junto com as de 50 L/ha. A adequação de cada uma é medida contra o próprio alvo.</li>
       <li>Dose real é o volume total dividido pela área. Diesel em L/h é o consumo em trabalho.</li>
     </ul>
   </section>
 
-  <footer class="nd-rodape">Nadiana Agronegócios · Relatórios de análise de aplicação dos pulverizadores PU19, PU23, PU24 e PU28, Fazenda Reata, gerados em 27/11/2026.</footer>
+  <footer class="nd-rodape">Nadiana Agronegócios · Relatórios de análise de aplicação dos pulverizadores PU19, PU23, PU24 e PU28, Fazenda Reata, de 26/10 a 27/11/2026.</footer>
 </main>
 
 <script>
-const D = {"relatorios":[{"n":11,"area":977.5,"adeqha":851.05,"abha":46.82,"acha":79.67,"adeq":87.1,"ab":4.8,"ac":8.2,"vol":48825.9,"dose":49.95,"diesel":304.4,"dh":21.3,"dha":0.311,"frota":"PU19","tipo":"anterior","arquivo":"PU19","de":"14-11-26 05:29","ate":"22-11-26 13:48"},{"n":10,"area":865.39,"adeqha":786.86,"abha":31.95,"acha":46.58,"adeq":90.9,"ab":3.7,"ac":5.4,"vol":43604.1,"dose":50.39,"diesel":279.6,"dh":21.4,"dha":0.323,"frota":"PU23","tipo":"anterior","arquivo":"PU23","de":"12-11-26 10:07","ate":"22-11-26 11:32"},{"n":14,"area":923.93,"adeqha":843.78,"abha":29.21,"acha":51.1,"adeq":91.3,"ab":3.2,"ac":5.5,"vol":46646.2,"dose":50.49,"diesel":308.5,"dh":21.7,"dha":0.334,"frota":"PU24","tipo":"anterior","arquivo":"PU24","de":"12-11-26 09:58","ate":"22-11-26 13:20"},{"n":20,"area":1129.26,"adeqha":944.05,"abha":119.54,"acha":65.78,"adeq":83.6,"ab":10.6,"ac":5.8,"vol":56149.9,"dose":49.72,"diesel":375.8,"dh":20.5,"dha":0.333,"frota":"PU28","tipo":"anterior","arquivo":"PU28","de":"11-11-26 16:07","ate":"22-11-26 13:27"},{"n":7,"area":812.77,"adeqha":712.22,"abha":36.46,"acha":64.17,"adeq":87.6,"ab":4.5,"ac":7.9,"vol":41061.2,"dose":50.52,"diesel":256.9,"dh":22.0,"dha":0.316,"frota":"PU19","tipo":"atual","arquivo":"Pu19-1","de":"14-11-26 05:29","ate":"27-11-26 16:32"},{"n":10,"area":793.68,"adeqha":717.28,"abha":40.29,"acha":36.25,"adeq":90.4,"ab":5.1,"ac":4.6,"vol":39774.3,"dose":50.11,"diesel":266.6,"dh":22.4,"dha":0.336,"frota":"PU23","tipo":"atual","arquivo":"PU23-1","de":"11-11-26 08:36","ate":"27-11-26 15:17"},{"n":13,"area":1237.68,"adeqha":1156.92,"abha":27.95,"acha":52.89,"adeq":93.5,"ab":2.3,"ac":4.3,"vol":62327.5,"dose":50.36,"diesel":403.3,"dh":21.7,"dha":0.326,"frota":"PU24","tipo":"atual","arquivo":"PU24-1","de":"13-11-26 06:04","ate":"27-11-26 16:09"},{"n":12,"area":1021.93,"adeqha":852.08,"abha":107.6,"acha":62.25,"adeq":83.4,"ab":10.5,"ac":6.1,"vol":50789.8,"dose":49.7,"diesel":321.8,"dh":20.2,"dha":0.315,"frota":"PU28","tipo":"atual","arquivo":"PU28-1","de":"11-11-26 08:37","ate":"27-11-26 16:43"}],"resumo":{"PU19":{"total":{"n":17,"area":1726.33,"adeqha":1512.5,"abha":77.03,"acha":136.93,"adeq":87.6,"ab":4.5,"ac":7.9,"vol":86651.1,"dose":50.19,"diesel":541.0,"dh":21.7,"dha":0.313},"atual":{"n":6,"area":748.83,"adeqha":661.45,"abha":30.21,"acha":57.26,"adeq":88.3,"ab":4.0,"ac":7.6,"vol":37825.2,"dose":50.51,"diesel":236.6,"dh":22.1,"dha":0.316},"anterior":{"n":9,"area":851.33,"adeqha":745.28,"abha":37.19,"acha":68.88,"adeq":87.5,"ab":4.4,"ac":8.1,"vol":42459.3,"dose":49.87,"diesel":265.3,"dh":21.4,"dha":0.312},"antes":{"n":2,"area":126.17,"adeqha":105.77,"abha":9.63,"acha":10.79,"adeq":83.8,"ab":7.6,"ac":8.6,"vol":6366.6,"dose":50.46,"diesel":39.1,"dh":21.0,"dha":0.31}},"PU23":{"total":{"n":19,"area":1625.58,"adeqha":1473.43,"abha":70.54,"acha":81.73,"adeq":90.6,"ab":4.3,"ac":5.0,"vol":81717.7,"dose":50.27,"diesel":535.4,"dh":21.9,"dha":0.329},"atual":{"n":8,"area":764.08,"adeqha":689.8,"abha":39.26,"acha":35.17,"adeq":90.3,"ab":5.1,"ac":4.6,"vol":38291.7,"dose":50.11,"diesel":257.2,"dh":22.4,"dha":0.337},"anterior":{"n":9,"area":757.79,"adeqha":692.7,"abha":25.86,"acha":39.25,"adeq":91.4,"ab":3.4,"ac":5.2,"vol":38200.0,"dose":50.41,"diesel":244.1,"dh":21.5,"dha":0.322},"antes":{"n":2,"area":103.71,"adeqha":90.93,"abha":5.42,"acha":7.31,"adeq":87.7,"ab":5.2,"ac":7.0,"vol":5226.0,"dose":50.39,"diesel":34.1,"dh":21.1,"dha":0.329}},"PU24":{"total":{"n":21,"area":1838.02,"adeqha":1707.26,"abha":47.11,"acha":83.84,"adeq":92.9,"ab":2.6,"ac":4.6,"vol":92538.2,"dose":50.35,"diesel":602.3,"dh":21.7,"dha":0.328},"atual":{"n":6,"area":797.63,"adeqha":750.79,"abha":16.88,"acha":29.99,"adeq":94.1,"ab":2.1,"ac":3.8,"vol":40057.0,"dose":50.22,"diesel":260.1,"dh":21.6,"dha":0.326},"anterior":{"n":11,"area":727.6,"adeqha":666.57,"abha":22.86,"acha":38.3,"adeq":91.6,"ab":3.1,"ac":5.3,"vol":36710.8,"dose":50.45,"diesel":244.6,"dh":21.9,"dha":0.336},"antes":{"n":4,"area":312.79,"adeqha":289.9,"abha":7.37,"acha":15.55,"adeq":92.7,"ab":2.4,"ac":5.0,"vol":15770.4,"dose":50.42,"diesel":97.6,"dh":21.3,"dha":0.312}},"PU28":{"total":{"n":27,"area":1925.81,"adeqha":1600.52,"abha":207.16,"acha":118.18,"adeq":83.1,"ab":10.8,"ac":6.1,"vol":95728.9,"dose":49.71,"diesel":626.1,"dh":20.4,"dha":0.325},"atual":{"n":7,"area":757.5,"adeqha":626.62,"abha":82.21,"acha":48.64,"adeq":82.7,"ab":10.9,"ac":6.4,"vol":37643.9,"dose":49.69,"diesel":237.1,"dh":20.1,"dha":0.313},"anterior":{"n":14,"area":851.63,"adeqha":721.68,"abha":83.66,"acha":46.36,"adeq":84.7,"ab":9.8,"ac":5.4,"vol":42349.7,"dose":49.73,"diesel":285.3,"dh":20.7,"dha":0.335},"antes":{"n":6,"area":316.68,"adeqha":252.22,"abha":41.29,"acha":23.18,"adeq":79.6,"ab":13.0,"ac":7.3,"vol":15735.3,"dose":49.69,"diesel":103.7,"dh":20.1,"dha":0.327}},"TODOS":{"total":{"n":84,"area":7115.74,"adeqha":6293.71,"abha":401.84,"acha":420.68,"adeq":88.4,"ab":5.6,"ac":5.9,"vol":356635.9,"dose":50.12,"diesel":2304.8,"dh":21.4,"dha":0.324},"atual":{"n":27,"area":3068.04,"adeqha":2728.66,"abha":168.56,"acha":171.06,"adeq":88.9,"ab":5.5,"ac":5.6,"vol":153817.8,"dose":50.14,"diesel":991.0,"dh":21.6,"dha":0.323},"anterior":{"n":43,"area":3188.35,"adeqha":2826.23,"abha":169.57,"acha":192.79,"adeq":88.6,"ab":5.3,"ac":6.0,"vol":159719.8,"dose":50.09,"diesel":1039.3,"dh":21.3,"dha":0.326},"antes":{"n":14,"area":859.35,"adeqha":738.82,"abha":63.71,"acha":56.83,"adeq":86.0,"ab":7.4,"ac":6.6,"vol":43098.3,"dose":50.15,"diesel":274.5,"dh":20.8,"dha":0.319}}},"vazao":{"PU19":[[0,16.34,58.0],[30,16.84,31.9],[40,15.76,35.5],[45,29.08,52.6],[50,44.44,65.3],[55,79.01,80.3],[60,154.94,91.1],[65,347.02,97.7],[70,107.6,95.7]],"PU23":[[0,24.83,31.0],[30,30.25,39.7],[40,24.09,61.9],[45,32.25,77.7],[50,52.54,83.4],[55,81.58,90.0],[60,238.58,97.6],[65,307.41,99.4],[70,2.57,63.2]],"PU24":[[0,30.37,56.5],[30,43.73,49.3],[40,32.76,67.2],[45,47.48,85.9],[50,77.59,91.1],[55,173.38,96.6],[60,398.5,98.6],[65,330.79,98.6],[70,98.78,95.8]],"PU28":[[0,30.99,66.6],[30,31.68,64.9],[40,22.23,55.9],[45,35.18,53.2],[50,75.39,40.9],[55,214.33,72.7],[60,569.87,96.7],[65,42.85,96.4],[70,0.33,null]]},"compart":{"8249":[{"frota":"PU19","area":98.54,"pct":91.22,"ab":3.3,"ac":5.5,"ini":"19-11-26"},{"frota":"PU23","area":60.59,"pct":81.93,"ab":5.8,"ac":12.2,"ini":"19-11-26"}],"8257":[{"frota":"PU19","area":78.55,"pct":86.77,"ab":4.5,"ac":8.7,"ini":"20-11-26"},{"frota":"PU23","area":58.03,"pct":92.66,"ab":2.6,"ac":4.8,"ini":"20-11-26"}],"8178":[{"frota":"PU19","area":63.94,"pct":79.4,"ab":9.8,"ac":10.8,"ini":"14-11-26"},{"frota":"PU28","area":43.59,"pct":93.65,"ab":5.0,"ac":1.4,"ini":"14-11-26"}],"8244":[{"frota":"PU19","area":63.55,"pct":95.99,"ab":1.5,"ac":2.5,"ini":"19-11-26"},{"frota":"PU23","area":74.24,"pct":93.93,"ab":2.5,"ac":3.6,"ini":"19-11-26"}],"8258":[{"frota":"PU19","area":63.23,"pct":88.31,"ab":3.4,"ac":8.3,"ini":"20-11-26"},{"frota":"PU23","area":62.21,"pct":93.09,"ab":2.8,"ac":4.1,"ini":"20-11-26"}],"8205":[{"frota":"PU19","area":62.23,"pct":88.38,"ab":5.4,"ac":6.2,"ini":"14-11-26"},{"frota":"PU24","area":47.5,"pct":90.91,"ab":3.0,"ac":6.1,"ini":"14-11-26"}],"8245":[{"frota":"PU19","area":61.38,"pct":89.78,"ab":3.5,"ac":6.7,"ini":"20-11-26"},{"frota":"PU23","area":121.07,"pct":88.62,"ab":5.2,"ac":6.2,"ini":"20-11-26"}],"8282":[{"frota":"PU19","area":24.48,"pct":79.82,"ab":7.3,"ac":12.9,"ini":"22-11-26"},{"frota":"PU28","area":42.29,"pct":79.12,"ab":14.1,"ac":6.8,"ini":"22-11-26"}],"8171":[{"frota":"PU23","area":98.57,"pct":87.58,"ab":5.3,"ac":7.1,"ini":"12-11-26"},{"frota":"PU24","area":36.1,"pct":89.83,"ab":4.3,"ac":5.9,"ini":"12-11-26"},{"frota":"PU28","area":61.99,"pct":67.03,"ab":19.4,"ac":13.6,"ini":"12-11-26"}],"8220":[{"frota":"PU23","area":63.92,"pct":96.62,"ab":1.5,"ac":2.0,"ini":"19-11-26"},{"frota":"PU24","area":61.76,"pct":88.39,"ab":7.5,"ac":4.2,"ini":"19-11-26"},{"frota":"PU28","area":56.74,"pct":96.21,"ab":3.2,"ac":0.6,"ini":"19-11-26"}],"8280":[{"frota":"PU23","area":24.46,"pct":93.54,"ab":3.5,"ac":3.0,"ini":"22-11-26"},{"frota":"PU24","area":30.23,"pct":95.17,"ab":1.8,"ac":2.9,"ini":"22-11-26"}],"8254":[{"frota":"PU24","area":239.41,"pct":93.09,"ab":2.2,"ac":4.7,"ini":"20-11-26"},{"frota":"PU28","area":163.36,"pct":84.62,"ab":9.4,"ac":6.0,"ini":"20-11-26"}],"8223":[{"frota":"PU24","area":83.6,"pct":91.83,"ab":2.1,"ac":6.1,"ini":"19-11-26"},{"frota":"PU28","area":59.29,"pct":93.44,"ab":5.0,"ac":1.6,"ini":"19-11-26"}],"8270":[{"frota":"PU24","area":60.67,"pct":92.71,"ab":2.4,"ac":4.9,"ini":"21-11-26"},{"frota":"PU28","area":56.23,"pct":66.6,"ab":20.9,"ac":12.4,"ini":"21-11-26"}],"8285":[{"frota":"PU24","area":59.68,"pct":95.91,"ab":1.0,"ac":3.2,"ini":"22-11-26"},{"frota":"PU28","area":61.08,"pct":79.78,"ab":12.2,"ac":8.0,"ini":"22-11-26"}],"0027":[{"frota":"PU24","area":7.49,"pct":96.53,"ab":1.2,"ac":2.3,"ini":"19-11-26"},{"frota":"PU28","area":61.82,"pct":87.27,"ab":8.1,"ac":4.6,"ini":"19-11-26"}],"0035":[{"frota":"PU23","area":5.14,"pct":89.49,"ab":3.5,"ac":6.6,"ini":"11-11-26"},{"frota":"PU28","area":42.56,"pct":75.87,"ab":14.7,"ac":9.4,"ini":"11-11-26"}],"0169":[{"frota":"PU19","area":192.83,"pct":90.76,"ab":2.9,"ac":6.3,"ini":"27-11-26"},{"frota":"PU24","area":221.02,"pct":93.72,"ab":2.1,"ac":4.2,"ini":"27-11-26"}],"0385":[{"frota":"PU19","area":183.96,"pct":84.98,"ab":5.5,"ac":9.5,"ini":"26-11-26"},{"frota":"PU24","area":213.08,"pct":95.03,"ab":1.9,"ac":3.1,"ini":"26-11-26"}],"8287":[{"frota":"PU19","area":124.14,"pct":92.14,"ab":2.5,"ac":5.4,"ini":"23-11-26"},{"frota":"PU23","area":120.61,"pct":91.19,"ab":4.2,"ac":4.6,"ini":"23-11-26"},{"frota":"PU24","area":179.4,"pct":95.05,"ab":2.1,"ac":2.8,"ini":"23-11-26"},{"frota":"PU28","area":136.84,"pct":76.48,"ab":14.5,"ac":9.1,"ini":"23-11-26"}],"8291":[{"frota":"PU19","area":123.65,"pct":87.86,"ab":4.2,"ac":8.0,"ini":"24-11-26"},{"frota":"PU23","area":83.95,"pct":93.42,"ab":2.9,"ac":3.7,"ini":"24-11-26"},{"frota":"PU24","area":62.19,"pct":94.28,"ab":1.5,"ac":4.2,"ini":"24-11-26"},{"frota":"PU28","area":89.11,"pct":86.32,"ab":9.8,"ac":3.8,"ini":"24-11-26"}],"8313":[{"frota":"PU19","area":62.7,"pct":83.44,"ab":6.3,"ac":10.2,"ini":"25-11-26"},{"frota":"PU23","area":99.22,"pct":87.19,"ab":5.0,"ac":7.8,"ini":"25-11-26"},{"frota":"PU28","area":117.66,"pct":81.99,"ab":10.5,"ac":7.5,"ini":"25-11-26"}],"0090":[{"frota":"PU23","area":268.99,"pct":95.64,"ab":2.1,"ac":2.3,"ini":"27-11-26"},{"frota":"PU28","area":261.4,"pct":88.66,"ab":7.0,"ac":4.3,"ini":"27-11-26"}],"0029":[{"frota":"PU23","area":59.62,"pct":81.58,"ab":8.7,"ac":9.7,"ini":"26-11-26"},{"frota":"PU28","area":84.25,"pct":70.94,"ab":17.9,"ac":11.1,"ini":"26-11-26"}],"0031":[{"frota":"PU23","area":55.07,"pct":73.47,"ab":22.8,"ac":3.8,"ini":"26-11-26"},{"frota":"PU28","area":58.82,"pct":83.63,"ab":10.6,"ac":5.7,"ini":"26-11-26"}],"8292":[{"frota":"PU23","area":13.64,"pct":74.78,"ab":8.9,"ac":16.4,"ini":"24-11-26"},{"frota":"PU24","area":62.47,"pct":88.89,"ab":4.2,"ac":6.9,"ini":"24-11-26"}]},"ops":[{"frota":"PU28","op":"0388","alvo":50.0,"ini":"27-11-26 16:11","fim":"27-11-26 16:43","area":9.42,"adeq":7.87,"acima":0.06,"abaixo":1.5,"pct":83.55,"vol":463.8,"trab":35.9,"diesel":4.1,"dieselh":21.2,"sem":"atual"},{"frota":"PU19","op":"0387","alvo":50.0,"ini":"27-11-26 12:37","fim":"27-11-26 15:46","area":61.55,"adeq":54.77,"acima":4.57,"abaixo":2.22,"pct":88.98,"vol":3106.1,"trab":57.6,"diesel":19.3,"dieselh":22.5,"sem":"atual"},{"frota":"PU19","op":"0169","alvo":50.0,"ini":"27-11-26 07:54","fim":"27-11-26 16:32","area":192.83,"adeq":175.01,"acima":12.19,"abaixo":5.65,"pct":90.76,"vol":9756.1,"trab":63.2,"diesel":61.0,"dieselh":22.2,"sem":"atual"},{"frota":"PU28","op":"0090","alvo":50.0,"ini":"27-11-26 07:38","fim":"27-11-26 15:12","area":261.4,"adeq":231.75,"acima":11.27,"abaixo":18.38,"pct":88.66,"vol":13005.8,"trab":64.4,"diesel":78.6,"dieselh":20.3,"sem":"atual"},{"frota":"PU24","op":"0169","alvo":50.0,"ini":"27-11-26 07:27","fim":"27-11-26 16:09","area":221.02,"adeq":207.14,"acima":9.35,"abaixo":4.56,"pct":93.72,"vol":11117.8,"trab":55.4,"diesel":74.8,"dieselh":22.1,"sem":"atual"},{"frota":"PU23","op":"0090","alvo":50.0,"ini":"27-11-26 07:23","fim":"27-11-26 15:17","area":268.99,"adeq":257.26,"acima":6.17,"abaixo":5.58,"pct":95.64,"vol":13446.2,"trab":72.3,"diesel":85.0,"dieselh":22.7,"sem":"atual"},{"frota":"PU23","op":"0031","alvo":50.0,"ini":"26-11-26 10:33","fim":"26-11-26 11:31","area":55.07,"adeq":40.46,"acima":2.1,"abaixo":12.53,"pct":73.47,"vol":2693.3,"trab":79.5,"diesel":18.3,"dieselh":24.0,"sem":"atual"},{"frota":"PU28","op":"0031","alvo":50.0,"ini":"26-11-26 09:46","fim":"26-11-26 10:59","area":58.82,"adeq":49.19,"acima":3.36,"abaixo":6.26,"pct":83.63,"vol":2924.4,"trab":79.5,"diesel":18.7,"dieselh":19.2,"sem":"atual"},{"frota":"PU23","op":"0021","alvo":50.0,"ini":"26-11-26 09:10","fim":"26-11-26 10:15","area":62.98,"adeq":58.31,"acima":2.48,"abaixo":2.22,"pct":92.58,"vol":3154.5,"trab":91.4,"diesel":21.5,"dieselh":22.0,"sem":"atual"},{"frota":"PU19","op":"0385","alvo":50.0,"ini":"26-11-26 07:39","fim":"26-11-26 14:09","area":183.96,"adeq":156.33,"acima":17.53,"abaixo":10.16,"pct":84.98,"vol":9314.2,"trab":71.5,"diesel":59.3,"dieselh":22.0,"sem":"atual"},{"frota":"PU23","op":"0029","alvo":50.0,"ini":"26-11-26 07:38","fim":"26-11-26 08:51","area":59.62,"adeq":48.64,"acima":5.8,"abaixo":5.16,"pct":81.58,"vol":3020.2,"trab":86.1,"diesel":22.1,"dieselh":21.0,"sem":"atual"},{"frota":"PU24","op":"0385","alvo":50.0,"ini":"26-11-26 07:20","fim":"26-11-26 14:06","area":213.08,"adeq":202.49,"acima":6.58,"abaixo":3.97,"pct":95.03,"vol":10697.2,"trab":62.3,"diesel":69.7,"dieselh":21.6,"sem":"atual"},{"frota":"PU28","op":"0029","alvo":50.0,"ini":"26-11-26 07:20","fim":"26-11-26 09:17","area":84.25,"adeq":59.77,"acima":9.33,"abaixo":15.12,"pct":70.94,"vol":4177.0,"trab":70.8,"diesel":27.9,"dieselh":20.2,"sem":"atual"},{"frota":"PU19","op":"8313","alvo":50.0,"ini":"25-11-26 09:18","fim":"25-11-26 10:36","area":62.7,"adeq":52.32,"acima":6.42,"abaixo":3.98,"pct":83.44,"vol":3162.9,"trab":73.2,"diesel":19.5,"dieselh":20.7,"sem":"atual"},{"frota":"PU24","op":"8213","alvo":50.0,"ini":"25-11-26 08:47","fim":"25-11-26 10:29","area":59.47,"adeq":56.48,"acima":2.08,"abaixo":0.92,"pct":94.97,"vol":2983.5,"trab":55.7,"diesel":20.0,"dieselh":21.3,"sem":"atual"},{"frota":"PU28","op":"8313","alvo":50.0,"ini":"25-11-26 08:37","fim":"25-11-26 11:05","area":117.66,"adeq":96.47,"acima":8.8,"abaixo":12.37,"pct":81.99,"vol":5856.4,"trab":75.0,"diesel":37.4,"dieselh":20.2,"sem":"atual"},{"frota":"PU23","op":"8313","alvo":50.0,"ini":"25-11-26 08:29","fim":"25-11-26 10:58","area":99.22,"adeq":86.51,"acima":7.73,"abaixo":5.01,"pct":87.19,"vol":4996.7,"trab":65.2,"diesel":34.8,"dieselh":21.4,"sem":"atual"},{"frota":"PU23","op":"8292","alvo":50.0,"ini":"24-11-26 14:14","fim":"24-11-26 14:33","area":13.64,"adeq":10.2,"acima":2.24,"abaixo":1.22,"pct":74.78,"vol":711.2,"trab":80.8,"diesel":5.4,"dieselh":21.1,"sem":"atual"},{"frota":"PU24","op":"8292","alvo":50.0,"ini":"24-11-26 13:44","fim":"24-11-26 15:25","area":62.47,"adeq":55.53,"acima":4.28,"abaixo":2.65,"pct":88.89,"vol":3151.5,"trab":56.2,"diesel":20.0,"dieselh":21.3,"sem":"atual"},{"frota":"PU24","op":"8291","alvo":50.0,"ini":"24-11-26 09:56","fim":"24-11-26 11:00","area":62.19,"adeq":58.63,"acima":2.64,"abaixo":0.95,"pct":94.28,"vol":3122.8,"trab":80.4,"diesel":18.6,"dieselh":21.6,"sem":"atual"},{"frota":"PU28","op":"8291","alvo":50.0,"ini":"24-11-26 09:47","fim":"24-11-26 14:26","area":89.11,"adeq":76.92,"acima":3.41,"abaixo":8.76,"pct":86.32,"vol":4417.6,"trab":69.1,"diesel":26.3,"dieselh":19.5,"sem":"atual"},{"frota":"PU23","op":"8291","alvo":50.0,"ini":"24-11-26 09:17","fim":"24-11-26 14:00","area":83.95,"adeq":78.43,"acima":3.08,"abaixo":2.46,"pct":93.42,"vol":4213.1,"trab":79.4,"diesel":27.0,"dieselh":22.5,"sem":"atual"},{"frota":"PU19","op":"8291","alvo":50.0,"ini":"24-11-26 09:02","fim":"24-11-26 15:05","area":123.65,"adeq":108.64,"acima":9.88,"abaixo":5.14,"pct":87.86,"vol":6238.6,"trab":65.2,"diesel":38.7,"dieselh":22.0,"sem":"atual"},{"frota":"PU23","op":"8287","alvo":50.0,"ini":"23-11-26 08:23","fim":"24-11-26 07:46","area":120.61,"adeq":109.99,"acima":5.57,"abaixo":5.08,"pct":91.19,"vol":6056.5,"trab":81.4,"diesel":43.1,"dieselh":23.1,"sem":"atual"},{"frota":"PU19","op":"8287","alvo":50.0,"ini":"23-11-26 08:02","fim":"24-11-26 07:36","area":124.14,"adeq":114.38,"acima":6.67,"abaixo":3.06,"pct":92.14,"vol":6247.3,"trab":82.6,"diesel":38.8,"dieselh":23.1,"sem":"atual"},{"frota":"PU28","op":"8287","alvo":50.0,"ini":"23-11-26 07:45","fim":"24-11-26 08:52","area":136.84,"adeq":104.65,"acima":12.41,"abaixo":19.82,"pct":76.48,"vol":6798.9,"trab":61.5,"diesel":44.1,"dieselh":20.5,"sem":"atual"},{"frota":"PU24","op":"8287","alvo":50.0,"ini":"23-11-26 07:28","fim":"24-11-26 08:53","area":179.4,"adeq":170.52,"acima":5.06,"abaixo":3.83,"pct":95.05,"vol":8984.2,"trab":76.6,"diesel":57.0,"dieselh":21.4,"sem":"atual"},{"frota":"PU19","op":"8282","alvo":50.0,"ini":"22-11-26 13:19","fim":"22-11-26 13:48","area":24.48,"adeq":19.54,"acima":3.16,"abaixo":1.78,"pct":79.82,"vol":1250.5,"trab":77.6,"diesel":8.2,"dieselh":22.2,"sem":"anterior"},{"frota":"PU28","op":"8282","alvo":50.0,"ini":"22-11-26 12:35","fim":"22-11-26 13:27","area":42.29,"adeq":33.46,"acima":2.87,"abaixo":5.96,"pct":79.12,"vol":2098.3,"trab":79.5,"diesel":14.2,"dieselh":20.5,"sem":"anterior"},{"frota":"PU23","op":"8280","alvo":50.0,"ini":"22-11-26 11:08","fim":"22-11-26 11:32","area":24.46,"adeq":22.88,"acima":0.74,"abaixo":0.85,"pct":93.54,"vol":1220.4,"trab":87.8,"diesel":7.7,"dieselh":22.6,"sem":"anterior"},{"frota":"PU24","op":"8280","alvo":50.0,"ini":"22-11-26 10:49","fim":"22-11-26 11:26","area":30.23,"adeq":28.77,"acima":0.89,"abaixo":0.54,"pct":95.17,"vol":1525.8,"trab":68.2,"diesel":9.2,"dieselh":21.7,"sem":"anterior"},{"frota":"PU28","op":"8284","alvo":50.0,"ini":"22-11-26 08:56","fim":"22-11-26 10:37","area":53.3,"adeq":41.86,"acima":3.66,"abaixo":7.78,"pct":78.54,"vol":2643.5,"trab":68.3,"diesel":25.4,"dieselh":22.0,"sem":"anterior"},{"frota":"PU23","op":"8279","alvo":50.0,"ini":"22-11-26 08:07","fim":"22-11-26 09:30","area":63.9,"adeq":57.89,"acima":4.18,"abaixo":1.81,"pct":90.59,"vol":3261.8,"trab":77.4,"diesel":21.9,"dieselh":20.3,"sem":"anterior"},{"frota":"PU19","op":"8281","alvo":46.0,"ini":"22-11-26 07:45","fim":"22-11-26 11:11","area":134.03,"adeq":111.13,"acima":15.4,"abaixo":7.52,"pct":82.91,"vol":6265.5,"trab":58.9,"diesel":42.9,"dieselh":21.3,"sem":"anterior"},{"frota":"PU24","op":"8285","alvo":50.0,"ini":"22-11-26 07:25","fim":"22-11-26 08:24","area":59.68,"adeq":57.24,"acima":1.89,"abaixo":0.57,"pct":95.91,"vol":3000.0,"trab":84.8,"diesel":19.2,"dieselh":23.0,"sem":"anterior"},{"frota":"PU28","op":"8285","alvo":50.0,"ini":"22-11-26 07:10","fim":"22-11-26 08:14","area":61.08,"adeq":48.73,"acima":4.87,"abaixo":7.48,"pct":79.78,"vol":3040.5,"trab":87.5,"diesel":19.3,"dieselh":20.7,"sem":"anterior"},{"frota":"PU24","op":"8271","alvo":65.0,"ini":"21-11-26 12:53","fim":"21-11-26 12:54","area":0.09,"adeq":0.08,"acima":0.0,"abaixo":0.01,"pct":88.89,"vol":15.5,"trab":33.2,"diesel":0.1,"dieselh":11.3,"sem":"anterior"},{"frota":"PU28","op":"8267","alvo":50.0,"ini":"21-11-26 09:42","fim":"21-11-26 12:36","area":73.49,"adeq":63.27,"acima":3.91,"abaixo":6.32,"pct":86.09,"vol":3657.3,"trab":90.8,"diesel":22.2,"dieselh":19.6,"sem":"anterior"},{"frota":"PU24","op":"8271","alvo":50.0,"ini":"21-11-26 09:18","fim":"21-11-26 14:15","area":92.42,"adeq":81.05,"acima":7.22,"abaixo":4.2,"pct":87.7,"vol":4658.8,"trab":86.3,"diesel":31.9,"dieselh":21.3,"sem":"anterior"},{"frota":"PU19","op":"8272","alvo":50.0,"ini":"21-11-26 08:09","fim":"21-11-26 13:41","area":219.41,"adeq":195.0,"acima":16.79,"abaixo":7.61,"pct":88.87,"vol":11068.2,"trab":70.1,"diesel":65.6,"dieselh":21.4,"sem":"anterior"},{"frota":"PU23","op":"8273","alvo":50.0,"ini":"21-11-26 07:55","fim":"21-11-26 13:44","area":229.37,"adeq":211.83,"acima":10.25,"abaixo":7.28,"pct":92.35,"vol":11524.6,"trab":76.2,"diesel":71.8,"dieselh":21.6,"sem":"anterior"},{"frota":"PU24","op":"8270","alvo":50.0,"ini":"21-11-26 07:39","fim":"21-11-26 08:47","area":60.67,"adeq":56.25,"acima":2.96,"abaixo":1.47,"pct":92.71,"vol":3057.1,"trab":80.4,"diesel":19.9,"dieselh":21.6,"sem":"anterior"},{"frota":"PU28","op":"8270","alvo":50.0,"ini":"21-11-26 07:31","fim":"21-11-26 09:23","area":56.23,"adeq":37.45,"acima":6.98,"abaixo":11.78,"pct":66.6,"vol":2787.1,"trab":51.8,"diesel":19.7,"dieselh":20.4,"sem":"anterior"},{"frota":"PU28","op":"8256","alvo":50.0,"ini":"20-11-26 14:07","fim":"20-11-26 15:34","area":53.63,"adeq":41.35,"acima":4.44,"abaixo":7.86,"pct":77.1,"vol":2670.5,"trab":64.5,"diesel":18.9,"dieselh":20.3,"sem":"anterior"},{"frota":"PU23","op":"8258","alvo":50.0,"ini":"20-11-26 13:47","fim":"20-11-26 15:05","area":62.21,"adeq":57.91,"acima":2.52,"abaixo":1.77,"pct":93.09,"vol":3115.8,"trab":75.4,"diesel":21.4,"dieselh":22.0,"sem":"anterior"},{"frota":"PU19","op":"8258","alvo":50.0,"ini":"20-11-26 13:34","fim":"20-11-26 14:53","area":63.23,"adeq":55.84,"acima":5.22,"abaixo":2.17,"pct":88.31,"vol":3195.7,"trab":70.8,"diesel":20.3,"dieselh":21.8,"sem":"anterior"},{"frota":"PU23","op":"8257","alvo":50.0,"ini":"20-11-26 10:26","fim":"20-11-26 12:59","area":58.03,"adeq":53.77,"acima":2.77,"abaixo":1.49,"pct":92.66,"vol":2932.1,"trab":59.3,"diesel":18.5,"dieselh":22.0,"sem":"anterior"},{"frota":"PU19","op":"8257","alvo":50.0,"ini":"20-11-26 10:08","fim":"20-11-26 12:28","area":78.55,"adeq":68.16,"acima":6.83,"abaixo":3.55,"pct":86.77,"vol":3983.5,"trab":51.5,"diesel":25.4,"dieselh":21.0,"sem":"anterior"},{"frota":"PU28","op":"8254","alvo":50.0,"ini":"20-11-26 09:32","fim":"20-11-26 17:15","area":163.36,"adeq":138.23,"acima":9.72,"abaixo":15.39,"pct":84.62,"vol":8118.4,"trab":72.1,"diesel":50.9,"dieselh":20.9,"sem":"anterior"},{"frota":"PU24","op":"8254","alvo":50.0,"ini":"20-11-26 09:29","fim":"20-11-26 17:16","area":239.41,"adeq":222.86,"acima":11.19,"abaixo":5.35,"pct":93.09,"vol":12034.5,"trab":62.3,"diesel":81.8,"dieselh":22.0,"sem":"anterior"},{"frota":"PU28","op":"8248","alvo":50.0,"ini":"20-11-26 08:46","fim":"20-11-26 09:12","area":24.9,"adeq":18.82,"acima":2.34,"abaixo":3.74,"pct":75.58,"vol":1243.0,"trab":89.1,"diesel":8.1,"dieselh":20.9,"sem":"anterior"},{"frota":"PU24","op":"8246","alvo":65.0,"ini":"20-11-26 08:35","fim":"20-11-26 09:00","area":3.51,"adeq":2.71,"acima":0.23,"abaixo":0.61,"pct":77.21,"vol":236.2,"trab":21.6,"diesel":2.1,"dieselh":23.1,"sem":"anterior"},{"frota":"PU28","op":"8247","alvo":50.0,"ini":"20-11-26 07:31","fim":"20-11-26 08:35","area":62.76,"adeq":59.5,"acima":1.06,"abaixo":2.23,"pct":94.81,"vol":3125.6,"trab":83.8,"diesel":19.1,"dieselh":21.3,"sem":"anterior"},{"frota":"PU19","op":"8245","alvo":50.0,"ini":"20-11-26 07:14","fim":"20-11-26 08:22","area":61.38,"adeq":55.11,"acima":4.14,"abaixo":2.13,"pct":89.78,"vol":3082.0,"trab":79.2,"diesel":19.3,"dieselh":21.4,"sem":"anterior"},{"frota":"PU24","op":"8246","alvo":50.0,"ini":"20-11-26 06:34","fim":"20-11-26 08:57","area":88.74,"adeq":79.02,"acima":6.07,"abaixo":3.66,"pct":89.05,"vol":4483.0,"trab":60.7,"diesel":31.0,"dieselh":21.5,"sem":"anterior"},{"frota":"PU23","op":"8245","alvo":50.0,"ini":"20-11-26 05:54","fim":"20-11-26 08:36","area":121.07,"adeq":107.29,"acima":7.48,"abaixo":6.33,"pct":88.62,"vol":6090.1,"trab":68.3,"diesel":38.8,"dieselh":20.9,"sem":"anterior"},{"frota":"PU28","op":"8250","alvo":50.0,"ini":"19-11-26 13:56","fim":"20-11-26 07:16","area":42.43,"adeq":40.17,"acima":0.46,"abaixo":1.81,"pct":94.67,"vol":2118.6,"trab":73.0,"diesel":13.6,"dieselh":21.7,"sem":"anterior"},{"frota":"PU23","op":"8249","alvo":50.0,"ini":"19-11-26 12:32","fim":"20-11-26 05:53","area":60.59,"adeq":49.64,"acima":7.4,"abaixo":3.53,"pct":81.93,"vol":3106.8,"trab":75.5,"diesel":20.8,"dieselh":20.8,"sem":"anterior"},{"frota":"PU28","op":"8223","alvo":50.0,"ini":"19-11-26 12:29","fim":"19-11-26 13:29","area":59.29,"adeq":55.4,"acima":0.97,"abaixo":2.94,"pct":93.44,"vol":2945.3,"trab":88.6,"diesel":17.8,"dieselh":19.9,"sem":"anterior"},{"frota":"PU19","op":"8249","alvo":50.0,"ini":"19-11-26 12:27","fim":"20-11-26 06:52","area":98.54,"adeq":89.89,"acima":5.4,"abaixo":3.25,"pct":91.22,"vol":4975.2,"trab":86.1,"diesel":29.1,"dieselh":21.1,"sem":"anterior"},{"frota":"PU24","op":"8223","alvo":50.0,"ini":"19-11-26 10:42","fim":"19-11-26 13:34","area":83.6,"adeq":76.77,"acima":5.1,"abaixo":1.74,"pct":91.83,"vol":4228.0,"trab":43.1,"diesel":26.8,"dieselh":21.6,"sem":"anterior"},{"frota":"PU24","op":"0027","alvo":50.0,"ini":"19-11-26 10:28","fim":"19-11-26 10:39","area":7.49,"adeq":7.23,"acima":0.17,"abaixo":0.09,"pct":96.53,"vol":388.8,"trab":59.3,"diesel":2.4,"dieselh":22.1,"sem":"anterior"},{"frota":"PU28","op":"8222","alvo":50.0,"ini":"19-11-26 10:04","fim":"19-11-26 10:58","area":40.31,"adeq":34.9,"acima":1.93,"abaixo":3.5,"pct":86.58,"vol":2004.0,"trab":84.3,"diesel":15.2,"dieselh":20.0,"sem":"anterior"},{"frota":"PU19","op":"8244","alvo":50.0,"ini":"19-11-26 09:09","fim":"19-11-26 10:00","area":63.55,"adeq":61.0,"acima":1.61,"abaixo":0.97,"pct":95.99,"vol":3187.2,"trab":95.5,"diesel":18.0,"dieselh":22.3,"sem":"anterior"},{"frota":"PU23","op":"8244","alvo":50.0,"ini":"19-11-26 08:21","fim":"19-11-26 10:05","area":74.24,"adeq":69.73,"acima":2.65,"abaixo":1.86,"pct":93.93,"vol":3726.1,"trab":61.8,"diesel":23.2,"dieselh":21.8,"sem":"anterior"},{"frota":"PU28","op":"0027","alvo":50.0,"ini":"19-11-26 07:54","fim":"19-11-26 09:36","area":61.82,"adeq":53.95,"acima":2.82,"abaixo":5.03,"pct":87.27,"vol":3072.4,"trab":70.1,"diesel":24.3,"dieselh":20.5,"sem":"anterior"},{"frota":"PU24","op":"8220","alvo":50.0,"ini":"19-11-26 06:36","fim":"19-11-26 07:40","area":61.76,"adeq":54.59,"acima":2.58,"abaixo":4.62,"pct":88.39,"vol":3083.1,"trab":80.8,"diesel":20.2,"dieselh":23.3,"sem":"anterior"},{"frota":"PU23","op":"8220","alvo":50.0,"ini":"19-11-26 06:31","fim":"19-11-26 07:28","area":63.92,"adeq":61.76,"acima":1.26,"abaixo":0.94,"pct":96.62,"vol":3222.3,"trab":94.4,"diesel":20.0,"dieselh":22.4,"sem":"anterior"},{"frota":"PU28","op":"8220","alvo":50.0,"ini":"19-11-26 06:31","fim":"19-11-26 07:37","area":56.74,"adeq":54.59,"acima":0.33,"abaixo":1.84,"pct":96.21,"vol":2825.2,"trab":74.3,"diesel":16.6,"dieselh":20.3,"sem":"anterior"},{"frota":"PU19","op":"8224","alvo":50.0,"ini":"18-11-26 15:34","fim":"19-11-26 08:48","area":108.16,"adeq":89.61,"acima":10.33,"abaixo":8.21,"pct":82.85,"vol":5451.5,"trab":58.0,"diesel":36.5,"dieselh":21.2,"sem":"anterior"},{"frota":"PU19","op":"8205","alvo":50.0,"ini":"14-11-26 10:21","fim":"18-11-26 15:33","area":62.23,"adeq":55.0,"acima":3.88,"abaixo":3.38,"pct":88.38,"vol":3130.6,"trab":87.8,"diesel":18.8,"dieselh":22.1,"sem":"antes"},{"frota":"PU24","op":"8205","alvo":50.0,"ini":"14-11-26 10:00","fim":"17-11-26 13:49","area":47.5,"adeq":43.18,"acima":2.92,"abaixo":1.41,"pct":90.91,"vol":2404.0,"trab":83.4,"diesel":14.1,"dieselh":20.6,"sem":"antes"},{"frota":"PU28","op":"8179","alvo":50.0,"ini":"14-11-26 08:17","fim":"14-11-26 08:40","area":21.47,"adeq":18.01,"acima":1.5,"abaixo":1.97,"pct":83.88,"vol":1075.3,"trab":93.2,"diesel":6.9,"dieselh":19.3,"sem":"antes"},{"frota":"PU28","op":"8178","alvo":50.0,"ini":"14-11-26 07:05","fim":"14-11-26 09:47","area":43.59,"adeq":40.82,"acima":0.62,"abaixo":2.17,"pct":93.65,"vol":2169.2,"trab":73.4,"diesel":13.6,"dieselh":19.7,"sem":"antes"},{"frota":"PU19","op":"8178","alvo":50.0,"ini":"14-11-26 05:29","fim":"14-11-26 06:44","area":63.94,"adeq":50.77,"acima":6.91,"abaixo":6.25,"pct":79.4,"vol":3236.0,"trab":80.9,"diesel":20.3,"dieselh":20.0,"sem":"antes"},{"frota":"PU28","op":"8168","alvo":50.0,"ini":"13-11-26 08:33","fim":"13-11-26 10:09","area":32.68,"adeq":25.33,"acima":0.19,"abaixo":7.15,"pct":77.51,"vol":1582.6,"trab":36.0,"diesel":11.3,"dieselh":19.6,"sem":"antes"},{"frota":"PU24","op":"8177","alvo":50.0,"ini":"13-11-26 06:04","fim":"13-11-26 09:33","area":165.81,"adeq":155.38,"acima":7.48,"abaixo":2.96,"pct":93.71,"vol":8351.6,"trab":67.6,"diesel":51.8,"dieselh":22.0,"sem":"antes"},{"frota":"PU24","op":"8171","alvo":50.0,"ini":"12-11-26 12:58","fim":"12-11-26 13:35","area":36.1,"adeq":32.43,"acima":2.13,"abaixo":1.56,"pct":89.83,"vol":1816.2,"trab":91.1,"diesel":11.1,"dieselh":19.3,"sem":"antes"},{"frota":"PU23","op":"8171","alvo":50.0,"ini":"12-11-26 10:07","fim":"12-11-26 13:42","area":98.57,"adeq":86.33,"acima":6.97,"abaixo":5.24,"pct":87.58,"vol":4963.8,"trab":90.9,"diesel":32.4,"dieselh":21.1,"sem":"antes"},{"frota":"PU24","op":"8169","alvo":50.0,"ini":"12-11-26 09:58","fim":"12-11-26 11:07","area":63.38,"adeq":58.91,"acima":3.02,"abaixo":1.44,"pct":92.95,"vol":3198.6,"trab":84.6,"diesel":20.6,"dieselh":21.4,"sem":"antes"},{"frota":"PU28","op":"0342","alvo":50.0,"ini":"12-11-26 09:34","fim":"12-11-26 13:20","area":114.39,"adeq":94.22,"acima":8.44,"abaixo":11.73,"pct":82.37,"vol":5703.8,"trab":67.1,"diesel":35.8,"dieselh":19.8,"sem":"antes"},{"frota":"PU28","op":"8171","alvo":50.0,"ini":"12-11-26 08:09","fim":"12-11-26 10:21","area":61.99,"adeq":41.55,"acima":8.45,"abaixo":12.0,"pct":67.03,"vol":3085.7,"trab":89.3,"diesel":21.6,"dieselh":20.7,"sem":"antes"},{"frota":"PU28","op":"0035","alvo":50.0,"ini":"11-11-26 08:37","fim":"11-11-26 16:15","area":42.56,"adeq":32.29,"acima":3.98,"abaixo":6.27,"pct":75.87,"vol":2118.7,"trab":24.1,"diesel":14.5,"dieselh":21.2,"sem":"antes"},{"frota":"PU23","op":"0035","alvo":50.0,"ini":"11-11-26 08:36","fim":"11-11-26 13:21","area":5.14,"adeq":4.6,"acima":0.34,"abaixo":0.18,"pct":89.49,"vol":262.2,"trab":69.1,"diesel":1.7,"dieselh":20.8,"sem":"antes"}]};
+const D = {"semanas":[["s1","26/10 a 01/11"],["s2","02 a 08/11"],["s3","09 a 15/11"],["s4","16 a 22/11"],["s5","23 a 27/11"]],"relatorios":[{"n":5,"area":481.35,"adeqha":394.79,"abha":33.45,"acha":53.13,"adeq":82.0,"ab":6.9,"ac":11.0,"vol":23977.0,"dose":49.81,"diesel":151.7,"horas":7.241,"frota":"PU19","arquivo":"PU19-2","de":"29-10-26 05:45","ate":"07-11-26 13:22"},{"n":10,"area":1469.02,"adeqha":1357.75,"abha":46.62,"acha":64.75,"adeq":92.4,"ab":3.2,"ac":4.4,"vol":73916.2,"dose":50.32,"diesel":481.0,"horas":22.355,"frota":"PU23","arquivo":"PU23-3","de":"26-10-26 08:36","ate":"07-11-26 16:33"},{"n":9,"area":559.08,"adeqha":505.75,"abha":10.29,"acha":43.09,"adeq":90.5,"ab":1.8,"ac":7.7,"vol":29954.4,"dose":53.58,"diesel":176.8,"horas":8.497,"frota":"PU24","arquivo":"PU24-2","de":"26-10-26 09:18","ate":"04-11-26 10:09"},{"n":11,"area":1235.92,"adeqha":1108.07,"abha":85.6,"acha":42.26,"adeq":89.7,"ab":6.9,"ac":3.4,"vol":61279.9,"dose":49.58,"diesel":423.8,"horas":20.462,"frota":"PU28","arquivo":"PU28-2","de":"27-10-26 04:40","ate":"07-11-26 16:18"},{"n":11,"area":977.5,"adeqha":851.05,"abha":46.82,"acha":79.67,"adeq":87.1,"ab":4.8,"ac":8.2,"vol":48825.9,"dose":49.95,"diesel":304.4,"horas":14.265,"frota":"PU19","arquivo":"PU19","de":"14-11-26 05:29","ate":"22-11-26 13:48"},{"n":10,"area":865.39,"adeqha":786.86,"abha":31.95,"acha":46.58,"adeq":90.9,"ab":3.7,"ac":5.4,"vol":43604.1,"dose":50.39,"diesel":279.6,"horas":13.043,"frota":"PU23","arquivo":"PU23","de":"12-11-26 10:07","ate":"22-11-26 11:32"},{"n":14,"area":923.93,"adeqha":843.78,"abha":29.21,"acha":51.1,"adeq":91.3,"ab":3.2,"ac":5.5,"vol":46646.2,"dose":50.49,"diesel":308.5,"horas":14.236,"frota":"PU24","arquivo":"PU24","de":"12-11-26 09:58","ate":"22-11-26 13:20"},{"n":20,"area":1129.26,"adeqha":944.05,"abha":119.54,"acha":65.78,"adeq":83.6,"ab":10.6,"ac":5.8,"vol":56149.9,"dose":49.72,"diesel":375.8,"horas":18.355,"frota":"PU28","arquivo":"PU28","de":"11-11-26 16:07","ate":"22-11-26 13:27"},{"n":7,"area":812.77,"adeqha":712.22,"abha":36.46,"acha":64.17,"adeq":87.6,"ab":4.5,"ac":7.9,"vol":41061.2,"dose":50.52,"diesel":256.9,"horas":11.697,"frota":"PU19","arquivo":"Pu19-1","de":"14-11-26 05:29","ate":"27-11-26 16:32"},{"n":10,"area":793.68,"adeqha":717.28,"abha":40.29,"acha":36.25,"adeq":90.4,"ab":5.1,"ac":4.6,"vol":39774.3,"dose":50.11,"diesel":266.6,"horas":11.907,"frota":"PU23","arquivo":"PU23-1","de":"11-11-26 08:36","ate":"27-11-26 15:17"},{"n":13,"area":1237.68,"adeqha":1156.92,"abha":27.95,"acha":52.89,"adeq":93.5,"ab":2.3,"ac":4.3,"vol":62327.5,"dose":50.36,"diesel":403.3,"horas":18.596,"frota":"PU24","arquivo":"PU24-1","de":"13-11-26 06:04","ate":"27-11-26 16:09"},{"n":12,"area":1021.93,"adeqha":852.08,"abha":107.6,"acha":62.25,"adeq":83.4,"ab":10.5,"ac":6.1,"vol":50789.8,"dose":49.7,"diesel":321.8,"horas":15.903,"frota":"PU28","arquivo":"PU28-1","de":"11-11-26 08:37","ate":"27-11-26 16:43"}],"vazao":{"PU19":[[0,16.34,58.0],[30,16.84,31.9],[40,15.76,35.5],[45,29.08,52.6],[50,44.44,65.3],[55,79.01,80.3],[60,154.94,91.1],[65,347.02,97.7],[70,107.6,95.7]],"PU23":[[0,24.83,31.0],[30,30.25,39.7],[40,24.09,61.9],[45,32.25,77.7],[50,52.54,83.4],[55,81.58,90.0],[60,238.58,97.6],[65,307.41,99.4],[70,2.57,63.2]],"PU24":[[0,30.37,56.5],[30,43.73,49.3],[40,32.76,67.2],[45,47.48,85.9],[50,77.59,91.1],[55,173.38,96.6],[60,398.5,98.6],[65,330.79,98.6],[70,98.78,95.8]],"PU28":[[0,30.99,66.6],[30,31.68,64.9],[40,22.23,55.9],[45,35.18,53.2],[50,75.39,40.9],[55,214.33,72.7],[60,569.87,96.7],[65,42.85,96.4],[70,0.33,null]]},"ops":[{"frota":"PU28","op":"0388","alvo":50.0,"ini":"27-11-26 16:11","fim":"27-11-26 16:43","area":9.42,"adeq":7.87,"acima":0.06,"abaixo":1.5,"pct":83.55,"vol":463.8,"trab":35.9,"diesel":4.1,"dieselh":21.2,"sem":"s5"},{"frota":"PU19","op":"0387","alvo":50.0,"ini":"27-11-26 12:37","fim":"27-11-26 15:46","area":61.55,"adeq":54.77,"acima":4.57,"abaixo":2.22,"pct":88.98,"vol":3106.1,"trab":57.6,"diesel":19.3,"dieselh":22.5,"sem":"s5"},{"frota":"PU19","op":"0169","alvo":50.0,"ini":"27-11-26 07:54","fim":"27-11-26 16:32","area":192.83,"adeq":175.01,"acima":12.19,"abaixo":5.65,"pct":90.76,"vol":9756.1,"trab":63.2,"diesel":61.0,"dieselh":22.2,"sem":"s5"},{"frota":"PU28","op":"0090","alvo":50.0,"ini":"27-11-26 07:38","fim":"27-11-26 15:12","area":261.4,"adeq":231.75,"acima":11.27,"abaixo":18.38,"pct":88.66,"vol":13005.8,"trab":64.4,"diesel":78.6,"dieselh":20.3,"sem":"s5"},{"frota":"PU24","op":"0169","alvo":50.0,"ini":"27-11-26 07:27","fim":"27-11-26 16:09","area":221.02,"adeq":207.14,"acima":9.35,"abaixo":4.56,"pct":93.72,"vol":11117.8,"trab":55.4,"diesel":74.8,"dieselh":22.1,"sem":"s5"},{"frota":"PU23","op":"0090","alvo":50.0,"ini":"27-11-26 07:23","fim":"27-11-26 15:17","area":268.99,"adeq":257.26,"acima":6.17,"abaixo":5.58,"pct":95.64,"vol":13446.2,"trab":72.3,"diesel":85.0,"dieselh":22.7,"sem":"s5"},{"frota":"PU23","op":"0031","alvo":50.0,"ini":"26-11-26 10:33","fim":"26-11-26 11:31","area":55.07,"adeq":40.46,"acima":2.1,"abaixo":12.53,"pct":73.47,"vol":2693.3,"trab":79.5,"diesel":18.3,"dieselh":24.0,"sem":"s5"},{"frota":"PU28","op":"0031","alvo":50.0,"ini":"26-11-26 09:46","fim":"26-11-26 10:59","area":58.82,"adeq":49.19,"acima":3.36,"abaixo":6.26,"pct":83.63,"vol":2924.4,"trab":79.5,"diesel":18.7,"dieselh":19.2,"sem":"s5"},{"frota":"PU23","op":"0021","alvo":50.0,"ini":"26-11-26 09:10","fim":"26-11-26 10:15","area":62.98,"adeq":58.31,"acima":2.48,"abaixo":2.22,"pct":92.58,"vol":3154.5,"trab":91.4,"diesel":21.5,"dieselh":22.0,"sem":"s5"},{"frota":"PU19","op":"0385","alvo":50.0,"ini":"26-11-26 07:39","fim":"26-11-26 14:09","area":183.96,"adeq":156.33,"acima":17.53,"abaixo":10.16,"pct":84.98,"vol":9314.2,"trab":71.5,"diesel":59.3,"dieselh":22.0,"sem":"s5"},{"frota":"PU23","op":"0029","alvo":50.0,"ini":"26-11-26 07:38","fim":"26-11-26 08:51","area":59.62,"adeq":48.64,"acima":5.8,"abaixo":5.16,"pct":81.58,"vol":3020.2,"trab":86.1,"diesel":22.1,"dieselh":21.0,"sem":"s5"},{"frota":"PU24","op":"0385","alvo":50.0,"ini":"26-11-26 07:20","fim":"26-11-26 14:06","area":213.08,"adeq":202.49,"acima":6.58,"abaixo":3.97,"pct":95.03,"vol":10697.2,"trab":62.3,"diesel":69.7,"dieselh":21.6,"sem":"s5"},{"frota":"PU28","op":"0029","alvo":50.0,"ini":"26-11-26 07:20","fim":"26-11-26 09:17","area":84.25,"adeq":59.77,"acima":9.33,"abaixo":15.12,"pct":70.94,"vol":4177.0,"trab":70.8,"diesel":27.9,"dieselh":20.2,"sem":"s5"},{"frota":"PU19","op":"8313","alvo":50.0,"ini":"25-11-26 09:18","fim":"25-11-26 10:36","area":62.7,"adeq":52.32,"acima":6.42,"abaixo":3.98,"pct":83.44,"vol":3162.9,"trab":73.2,"diesel":19.5,"dieselh":20.7,"sem":"s5"},{"frota":"PU24","op":"8213","alvo":50.0,"ini":"25-11-26 08:47","fim":"25-11-26 10:29","area":59.47,"adeq":56.48,"acima":2.08,"abaixo":0.92,"pct":94.97,"vol":2983.5,"trab":55.7,"diesel":20.0,"dieselh":21.3,"sem":"s5"},{"frota":"PU28","op":"8313","alvo":50.0,"ini":"25-11-26 08:37","fim":"25-11-26 11:05","area":117.66,"adeq":96.47,"acima":8.8,"abaixo":12.37,"pct":81.99,"vol":5856.4,"trab":75.0,"diesel":37.4,"dieselh":20.2,"sem":"s5"},{"frota":"PU23","op":"8313","alvo":50.0,"ini":"25-11-26 08:29","fim":"25-11-26 10:58","area":99.22,"adeq":86.51,"acima":7.73,"abaixo":5.01,"pct":87.19,"vol":4996.7,"trab":65.2,"diesel":34.8,"dieselh":21.4,"sem":"s5"},{"frota":"PU23","op":"8292","alvo":50.0,"ini":"24-11-26 14:14","fim":"24-11-26 14:33","area":13.64,"adeq":10.2,"acima":2.24,"abaixo":1.22,"pct":74.78,"vol":711.2,"trab":80.8,"diesel":5.4,"dieselh":21.1,"sem":"s5"},{"frota":"PU24","op":"8292","alvo":50.0,"ini":"24-11-26 13:44","fim":"24-11-26 15:25","area":62.47,"adeq":55.53,"acima":4.28,"abaixo":2.65,"pct":88.89,"vol":3151.5,"trab":56.2,"diesel":20.0,"dieselh":21.3,"sem":"s5"},{"frota":"PU24","op":"8291","alvo":50.0,"ini":"24-11-26 09:56","fim":"24-11-26 11:00","area":62.19,"adeq":58.63,"acima":2.64,"abaixo":0.95,"pct":94.28,"vol":3122.8,"trab":80.4,"diesel":18.6,"dieselh":21.6,"sem":"s5"},{"frota":"PU28","op":"8291","alvo":50.0,"ini":"24-11-26 09:47","fim":"24-11-26 14:26","area":89.11,"adeq":76.92,"acima":3.41,"abaixo":8.76,"pct":86.32,"vol":4417.6,"trab":69.1,"diesel":26.3,"dieselh":19.5,"sem":"s5"},{"frota":"PU23","op":"8291","alvo":50.0,"ini":"24-11-26 09:17","fim":"24-11-26 14:00","area":83.95,"adeq":78.43,"acima":3.08,"abaixo":2.46,"pct":93.42,"vol":4213.1,"trab":79.4,"diesel":27.0,"dieselh":22.5,"sem":"s5"},{"frota":"PU19","op":"8291","alvo":50.0,"ini":"24-11-26 09:02","fim":"24-11-26 15:05","area":123.65,"adeq":108.64,"acima":9.88,"abaixo":5.14,"pct":87.86,"vol":6238.6,"trab":65.2,"diesel":38.7,"dieselh":22.0,"sem":"s5"},{"frota":"PU23","op":"8287","alvo":50.0,"ini":"23-11-26 08:23","fim":"24-11-26 07:46","area":120.61,"adeq":109.99,"acima":5.57,"abaixo":5.08,"pct":91.19,"vol":6056.5,"trab":81.4,"diesel":43.1,"dieselh":23.1,"sem":"s5"},{"frota":"PU19","op":"8287","alvo":50.0,"ini":"23-11-26 08:02","fim":"24-11-26 07:36","area":124.14,"adeq":114.38,"acima":6.67,"abaixo":3.06,"pct":92.14,"vol":6247.3,"trab":82.6,"diesel":38.8,"dieselh":23.1,"sem":"s5"},{"frota":"PU28","op":"8287","alvo":50.0,"ini":"23-11-26 07:45","fim":"24-11-26 08:52","area":136.84,"adeq":104.65,"acima":12.41,"abaixo":19.82,"pct":76.48,"vol":6798.9,"trab":61.5,"diesel":44.1,"dieselh":20.5,"sem":"s5"},{"frota":"PU24","op":"8287","alvo":50.0,"ini":"23-11-26 07:28","fim":"24-11-26 08:53","area":179.4,"adeq":170.52,"acima":5.06,"abaixo":3.83,"pct":95.05,"vol":8984.2,"trab":76.6,"diesel":57.0,"dieselh":21.4,"sem":"s5"},{"frota":"PU19","op":"8282","alvo":50.0,"ini":"22-11-26 13:19","fim":"22-11-26 13:48","area":24.48,"adeq":19.54,"acima":3.16,"abaixo":1.78,"pct":79.82,"vol":1250.5,"trab":77.6,"diesel":8.2,"dieselh":22.2,"sem":"s4"},{"frota":"PU28","op":"8282","alvo":50.0,"ini":"22-11-26 12:35","fim":"22-11-26 13:27","area":42.29,"adeq":33.46,"acima":2.87,"abaixo":5.96,"pct":79.12,"vol":2098.3,"trab":79.5,"diesel":14.2,"dieselh":20.5,"sem":"s4"},{"frota":"PU23","op":"8280","alvo":50.0,"ini":"22-11-26 11:08","fim":"22-11-26 11:32","area":24.46,"adeq":22.88,"acima":0.74,"abaixo":0.85,"pct":93.54,"vol":1220.4,"trab":87.8,"diesel":7.7,"dieselh":22.6,"sem":"s4"},{"frota":"PU24","op":"8280","alvo":50.0,"ini":"22-11-26 10:49","fim":"22-11-26 11:26","area":30.23,"adeq":28.77,"acima":0.89,"abaixo":0.54,"pct":95.17,"vol":1525.8,"trab":68.2,"diesel":9.2,"dieselh":21.7,"sem":"s4"},{"frota":"PU28","op":"8284","alvo":50.0,"ini":"22-11-26 08:56","fim":"22-11-26 10:37","area":53.3,"adeq":41.86,"acima":3.66,"abaixo":7.78,"pct":78.54,"vol":2643.5,"trab":68.3,"diesel":25.4,"dieselh":22.0,"sem":"s4"},{"frota":"PU23","op":"8279","alvo":50.0,"ini":"22-11-26 08:07","fim":"22-11-26 09:30","area":63.9,"adeq":57.89,"acima":4.18,"abaixo":1.81,"pct":90.59,"vol":3261.8,"trab":77.4,"diesel":21.9,"dieselh":20.3,"sem":"s4"},{"frota":"PU19","op":"8281","alvo":46.0,"ini":"22-11-26 07:45","fim":"22-11-26 11:11","area":134.03,"adeq":111.13,"acima":15.4,"abaixo":7.52,"pct":82.91,"vol":6265.5,"trab":58.9,"diesel":42.9,"dieselh":21.3,"sem":"s4"},{"frota":"PU24","op":"8285","alvo":50.0,"ini":"22-11-26 07:25","fim":"22-11-26 08:24","area":59.68,"adeq":57.24,"acima":1.89,"abaixo":0.57,"pct":95.91,"vol":3000.0,"trab":84.8,"diesel":19.2,"dieselh":23.0,"sem":"s4"},{"frota":"PU28","op":"8285","alvo":50.0,"ini":"22-11-26 07:10","fim":"22-11-26 08:14","area":61.08,"adeq":48.73,"acima":4.87,"abaixo":7.48,"pct":79.78,"vol":3040.5,"trab":87.5,"diesel":19.3,"dieselh":20.7,"sem":"s4"},{"frota":"PU24","op":"8271","alvo":65.0,"ini":"21-11-26 12:53","fim":"21-11-26 12:54","area":0.09,"adeq":0.08,"acima":0.0,"abaixo":0.01,"pct":88.89,"vol":15.5,"trab":33.2,"diesel":0.1,"dieselh":11.3,"sem":"s4"},{"frota":"PU28","op":"8267","alvo":50.0,"ini":"21-11-26 09:42","fim":"21-11-26 12:36","area":73.49,"adeq":63.27,"acima":3.91,"abaixo":6.32,"pct":86.09,"vol":3657.3,"trab":90.8,"diesel":22.2,"dieselh":19.6,"sem":"s4"},{"frota":"PU24","op":"8271","alvo":50.0,"ini":"21-11-26 09:18","fim":"21-11-26 14:15","area":92.42,"adeq":81.05,"acima":7.22,"abaixo":4.2,"pct":87.7,"vol":4658.8,"trab":86.3,"diesel":31.9,"dieselh":21.3,"sem":"s4"},{"frota":"PU19","op":"8272","alvo":50.0,"ini":"21-11-26 08:09","fim":"21-11-26 13:41","area":219.41,"adeq":195.0,"acima":16.79,"abaixo":7.61,"pct":88.87,"vol":11068.2,"trab":70.1,"diesel":65.6,"dieselh":21.4,"sem":"s4"},{"frota":"PU23","op":"8273","alvo":50.0,"ini":"21-11-26 07:55","fim":"21-11-26 13:44","area":229.37,"adeq":211.83,"acima":10.25,"abaixo":7.28,"pct":92.35,"vol":11524.6,"trab":76.2,"diesel":71.8,"dieselh":21.6,"sem":"s4"},{"frota":"PU24","op":"8270","alvo":50.0,"ini":"21-11-26 07:39","fim":"21-11-26 08:47","area":60.67,"adeq":56.25,"acima":2.96,"abaixo":1.47,"pct":92.71,"vol":3057.1,"trab":80.4,"diesel":19.9,"dieselh":21.6,"sem":"s4"},{"frota":"PU28","op":"8270","alvo":50.0,"ini":"21-11-26 07:31","fim":"21-11-26 09:23","area":56.23,"adeq":37.45,"acima":6.98,"abaixo":11.78,"pct":66.6,"vol":2787.1,"trab":51.8,"diesel":19.7,"dieselh":20.4,"sem":"s4"},{"frota":"PU28","op":"8256","alvo":50.0,"ini":"20-11-26 14:07","fim":"20-11-26 15:34","area":53.63,"adeq":41.35,"acima":4.44,"abaixo":7.86,"pct":77.1,"vol":2670.5,"trab":64.5,"diesel":18.9,"dieselh":20.3,"sem":"s4"},{"frota":"PU23","op":"8258","alvo":50.0,"ini":"20-11-26 13:47","fim":"20-11-26 15:05","area":62.21,"adeq":57.91,"acima":2.52,"abaixo":1.77,"pct":93.09,"vol":3115.8,"trab":75.4,"diesel":21.4,"dieselh":22.0,"sem":"s4"},{"frota":"PU19","op":"8258","alvo":50.0,"ini":"20-11-26 13:34","fim":"20-11-26 14:53","area":63.23,"adeq":55.84,"acima":5.22,"abaixo":2.17,"pct":88.31,"vol":3195.7,"trab":70.8,"diesel":20.3,"dieselh":21.8,"sem":"s4"},{"frota":"PU23","op":"8257","alvo":50.0,"ini":"20-11-26 10:26","fim":"20-11-26 12:59","area":58.03,"adeq":53.77,"acima":2.77,"abaixo":1.49,"pct":92.66,"vol":2932.1,"trab":59.3,"diesel":18.5,"dieselh":22.0,"sem":"s4"},{"frota":"PU19","op":"8257","alvo":50.0,"ini":"20-11-26 10:08","fim":"20-11-26 12:28","area":78.55,"adeq":68.16,"acima":6.83,"abaixo":3.55,"pct":86.77,"vol":3983.5,"trab":51.5,"diesel":25.4,"dieselh":21.0,"sem":"s4"},{"frota":"PU28","op":"8254","alvo":50.0,"ini":"20-11-26 09:32","fim":"20-11-26 17:15","area":163.36,"adeq":138.23,"acima":9.72,"abaixo":15.39,"pct":84.62,"vol":8118.4,"trab":72.1,"diesel":50.9,"dieselh":20.9,"sem":"s4"},{"frota":"PU24","op":"8254","alvo":50.0,"ini":"20-11-26 09:29","fim":"20-11-26 17:16","area":239.41,"adeq":222.86,"acima":11.19,"abaixo":5.35,"pct":93.09,"vol":12034.5,"trab":62.3,"diesel":81.8,"dieselh":22.0,"sem":"s4"},{"frota":"PU28","op":"8248","alvo":50.0,"ini":"20-11-26 08:46","fim":"20-11-26 09:12","area":24.9,"adeq":18.82,"acima":2.34,"abaixo":3.74,"pct":75.58,"vol":1243.0,"trab":89.1,"diesel":8.1,"dieselh":20.9,"sem":"s4"},{"frota":"PU24","op":"8246","alvo":65.0,"ini":"20-11-26 08:35","fim":"20-11-26 09:00","area":3.51,"adeq":2.71,"acima":0.23,"abaixo":0.61,"pct":77.21,"vol":236.2,"trab":21.6,"diesel":2.1,"dieselh":23.1,"sem":"s4"},{"frota":"PU28","op":"8247","alvo":50.0,"ini":"20-11-26 07:31","fim":"20-11-26 08:35","area":62.76,"adeq":59.5,"acima":1.06,"abaixo":2.23,"pct":94.81,"vol":3125.6,"trab":83.8,"diesel":19.1,"dieselh":21.3,"sem":"s4"},{"frota":"PU19","op":"8245","alvo":50.0,"ini":"20-11-26 07:14","fim":"20-11-26 08:22","area":61.38,"adeq":55.11,"acima":4.14,"abaixo":2.13,"pct":89.78,"vol":3082.0,"trab":79.2,"diesel":19.3,"dieselh":21.4,"sem":"s4"},{"frota":"PU24","op":"8246","alvo":50.0,"ini":"20-11-26 06:34","fim":"20-11-26 08:57","area":88.74,"adeq":79.02,"acima":6.07,"abaixo":3.66,"pct":89.05,"vol":4483.0,"trab":60.7,"diesel":31.0,"dieselh":21.5,"sem":"s4"},{"frota":"PU23","op":"8245","alvo":50.0,"ini":"20-11-26 05:54","fim":"20-11-26 08:36","area":121.07,"adeq":107.29,"acima":7.48,"abaixo":6.33,"pct":88.62,"vol":6090.1,"trab":68.3,"diesel":38.8,"dieselh":20.9,"sem":"s4"},{"frota":"PU28","op":"8250","alvo":50.0,"ini":"19-11-26 13:56","fim":"20-11-26 07:16","area":42.43,"adeq":40.17,"acima":0.46,"abaixo":1.81,"pct":94.67,"vol":2118.6,"trab":73.0,"diesel":13.6,"dieselh":21.7,"sem":"s4"},{"frota":"PU23","op":"8249","alvo":50.0,"ini":"19-11-26 12:32","fim":"20-11-26 05:53","area":60.59,"adeq":49.64,"acima":7.4,"abaixo":3.53,"pct":81.93,"vol":3106.8,"trab":75.5,"diesel":20.8,"dieselh":20.8,"sem":"s4"},{"frota":"PU28","op":"8223","alvo":50.0,"ini":"19-11-26 12:29","fim":"19-11-26 13:29","area":59.29,"adeq":55.4,"acima":0.97,"abaixo":2.94,"pct":93.44,"vol":2945.3,"trab":88.6,"diesel":17.8,"dieselh":19.9,"sem":"s4"},{"frota":"PU19","op":"8249","alvo":50.0,"ini":"19-11-26 12:27","fim":"20-11-26 06:52","area":98.54,"adeq":89.89,"acima":5.4,"abaixo":3.25,"pct":91.22,"vol":4975.2,"trab":86.1,"diesel":29.1,"dieselh":21.1,"sem":"s4"},{"frota":"PU24","op":"8223","alvo":50.0,"ini":"19-11-26 10:42","fim":"19-11-26 13:34","area":83.6,"adeq":76.77,"acima":5.1,"abaixo":1.74,"pct":91.83,"vol":4228.0,"trab":43.1,"diesel":26.8,"dieselh":21.6,"sem":"s4"},{"frota":"PU24","op":"0027","alvo":50.0,"ini":"19-11-26 10:28","fim":"19-11-26 10:39","area":7.49,"adeq":7.23,"acima":0.17,"abaixo":0.09,"pct":96.53,"vol":388.8,"trab":59.3,"diesel":2.4,"dieselh":22.1,"sem":"s4"},{"frota":"PU28","op":"8222","alvo":50.0,"ini":"19-11-26 10:04","fim":"19-11-26 10:58","area":40.31,"adeq":34.9,"acima":1.93,"abaixo":3.5,"pct":86.58,"vol":2004.0,"trab":84.3,"diesel":15.2,"dieselh":20.0,"sem":"s4"},{"frota":"PU19","op":"8244","alvo":50.0,"ini":"19-11-26 09:09","fim":"19-11-26 10:00","area":63.55,"adeq":61.0,"acima":1.61,"abaixo":0.97,"pct":95.99,"vol":3187.2,"trab":95.5,"diesel":18.0,"dieselh":22.3,"sem":"s4"},{"frota":"PU23","op":"8244","alvo":50.0,"ini":"19-11-26 08:21","fim":"19-11-26 10:05","area":74.24,"adeq":69.73,"acima":2.65,"abaixo":1.86,"pct":93.93,"vol":3726.1,"trab":61.8,"diesel":23.2,"dieselh":21.8,"sem":"s4"},{"frota":"PU28","op":"0027","alvo":50.0,"ini":"19-11-26 07:54","fim":"19-11-26 09:36","area":61.82,"adeq":53.95,"acima":2.82,"abaixo":5.03,"pct":87.27,"vol":3072.4,"trab":70.1,"diesel":24.3,"dieselh":20.5,"sem":"s4"},{"frota":"PU24","op":"8220","alvo":50.0,"ini":"19-11-26 06:36","fim":"19-11-26 07:40","area":61.76,"adeq":54.59,"acima":2.58,"abaixo":4.62,"pct":88.39,"vol":3083.1,"trab":80.8,"diesel":20.2,"dieselh":23.3,"sem":"s4"},{"frota":"PU23","op":"8220","alvo":50.0,"ini":"19-11-26 06:31","fim":"19-11-26 07:28","area":63.92,"adeq":61.76,"acima":1.26,"abaixo":0.94,"pct":96.62,"vol":3222.3,"trab":94.4,"diesel":20.0,"dieselh":22.4,"sem":"s4"},{"frota":"PU28","op":"8220","alvo":50.0,"ini":"19-11-26 06:31","fim":"19-11-26 07:37","area":56.74,"adeq":54.59,"acima":0.33,"abaixo":1.84,"pct":96.21,"vol":2825.2,"trab":74.3,"diesel":16.6,"dieselh":20.3,"sem":"s4"},{"frota":"PU19","op":"8224","alvo":50.0,"ini":"18-11-26 15:34","fim":"19-11-26 08:48","area":108.16,"adeq":89.61,"acima":10.33,"abaixo":8.21,"pct":82.85,"vol":5451.5,"trab":58.0,"diesel":36.5,"dieselh":21.2,"sem":"s4"},{"frota":"PU19","op":"8205","alvo":50.0,"ini":"14-11-26 10:21","fim":"18-11-26 15:33","area":62.23,"adeq":55.0,"acima":3.88,"abaixo":3.38,"pct":88.38,"vol":3130.6,"trab":87.8,"diesel":18.8,"dieselh":22.1,"sem":"s3"},{"frota":"PU24","op":"8205","alvo":50.0,"ini":"14-11-26 10:00","fim":"17-11-26 13:49","area":47.5,"adeq":43.18,"acima":2.92,"abaixo":1.41,"pct":90.91,"vol":2404.0,"trab":83.4,"diesel":14.1,"dieselh":20.6,"sem":"s3"},{"frota":"PU28","op":"8179","alvo":50.0,"ini":"14-11-26 08:17","fim":"14-11-26 08:40","area":21.47,"adeq":18.01,"acima":1.5,"abaixo":1.97,"pct":83.88,"vol":1075.3,"trab":93.2,"diesel":6.9,"dieselh":19.3,"sem":"s3"},{"frota":"PU28","op":"8178","alvo":50.0,"ini":"14-11-26 07:05","fim":"14-11-26 09:47","area":43.59,"adeq":40.82,"acima":0.62,"abaixo":2.17,"pct":93.65,"vol":2169.2,"trab":73.4,"diesel":13.6,"dieselh":19.7,"sem":"s3"},{"frota":"PU19","op":"8178","alvo":50.0,"ini":"14-11-26 05:29","fim":"14-11-26 06:44","area":63.94,"adeq":50.77,"acima":6.91,"abaixo":6.25,"pct":79.4,"vol":3236.0,"trab":80.9,"diesel":20.3,"dieselh":20.0,"sem":"s3"},{"frota":"PU28","op":"8168","alvo":50.0,"ini":"13-11-26 08:33","fim":"13-11-26 10:09","area":32.68,"adeq":25.33,"acima":0.19,"abaixo":7.15,"pct":77.51,"vol":1582.6,"trab":36.0,"diesel":11.3,"dieselh":19.6,"sem":"s3"},{"frota":"PU24","op":"8177","alvo":50.0,"ini":"13-11-26 06:04","fim":"13-11-26 09:33","area":165.81,"adeq":155.38,"acima":7.48,"abaixo":2.96,"pct":93.71,"vol":8351.6,"trab":67.6,"diesel":51.8,"dieselh":22.0,"sem":"s3"},{"frota":"PU24","op":"8171","alvo":50.0,"ini":"12-11-26 12:58","fim":"12-11-26 13:35","area":36.1,"adeq":32.43,"acima":2.13,"abaixo":1.56,"pct":89.83,"vol":1816.2,"trab":91.1,"diesel":11.1,"dieselh":19.3,"sem":"s3"},{"frota":"PU23","op":"8171","alvo":50.0,"ini":"12-11-26 10:07","fim":"12-11-26 13:42","area":98.57,"adeq":86.33,"acima":6.97,"abaixo":5.24,"pct":87.58,"vol":4963.8,"trab":90.9,"diesel":32.4,"dieselh":21.1,"sem":"s3"},{"frota":"PU24","op":"8169","alvo":50.0,"ini":"12-11-26 09:58","fim":"12-11-26 11:07","area":63.38,"adeq":58.91,"acima":3.02,"abaixo":1.44,"pct":92.95,"vol":3198.6,"trab":84.6,"diesel":20.6,"dieselh":21.4,"sem":"s3"},{"frota":"PU28","op":"0342","alvo":50.0,"ini":"12-11-26 09:34","fim":"12-11-26 13:20","area":114.39,"adeq":94.22,"acima":8.44,"abaixo":11.73,"pct":82.37,"vol":5703.8,"trab":67.1,"diesel":35.8,"dieselh":19.8,"sem":"s3"},{"frota":"PU28","op":"8171","alvo":50.0,"ini":"12-11-26 08:09","fim":"12-11-26 10:21","area":61.99,"adeq":41.55,"acima":8.45,"abaixo":12.0,"pct":67.03,"vol":3085.7,"trab":89.3,"diesel":21.6,"dieselh":20.7,"sem":"s3"},{"frota":"PU28","op":"0035","alvo":50.0,"ini":"11-11-26 08:37","fim":"11-11-26 16:15","area":42.56,"adeq":32.29,"acima":3.98,"abaixo":6.27,"pct":75.87,"vol":2118.7,"trab":24.1,"diesel":14.5,"dieselh":21.2,"sem":"s3"},{"frota":"PU23","op":"0035","alvo":50.0,"ini":"11-11-26 08:36","fim":"11-11-26 13:21","area":5.14,"adeq":4.6,"acima":0.34,"abaixo":0.18,"pct":89.49,"vol":262.2,"trab":69.1,"diesel":1.7,"dieselh":20.8,"sem":"s3"},{"frota":"PU28","op":"0043","alvo":50.0,"ini":"07-11-26 16:05","fim":"07-11-26 16:18","area":6.62,"adeq":6.36,"acima":0.03,"abaixo":0.22,"pct":96.07,"vol":336.6,"trab":72.1,"diesel":3.3,"dieselh":20.9,"sem":"s2"},{"frota":"PU23","op":"8122","alvo":50.0,"ini":"07-11-26 13:59","fim":"07-11-26 16:33","area":55.16,"adeq":49.49,"acima":3.48,"abaixo":2.19,"pct":89.72,"vol":2803.9,"trab":66.0,"diesel":22.6,"dieselh":25.5,"sem":"s2"},{"frota":"PU28","op":"0042","alvo":50.0,"ini":"07-11-26 12:32","fim":"07-11-26 15:43","area":123.55,"adeq":118.83,"acima":1.62,"abaixo":3.09,"pct":96.18,"vol":6151.3,"trab":61.1,"diesel":37.5,"dieselh":19.3,"sem":"s2"},{"frota":"PU19","op":"8121","alvo":50.0,"ini":"07-11-26 08:40","fim":"07-11-26 13:22","area":187.45,"adeq":165.15,"acima":14.47,"abaixo":7.85,"pct":88.1,"vol":9449.1,"trab":75.6,"diesel":56.7,"dieselh":21.4,"sem":"s2"},{"frota":"PU23","op":"8121","alvo":50.0,"ini":"07-11-26 07:29","fim":"07-11-26 13:00","area":208.9,"adeq":193.1,"acima":9.08,"abaixo":6.71,"pct":92.44,"vol":10488.4,"trab":81.8,"diesel":68.2,"dieselh":21.3,"sem":"s2"},{"frota":"PU19","op":"8121","alvo":46.0,"ini":"07-11-26 07:14","fim":"07-11-26 08:40","area":65.75,"adeq":51.14,"acima":9.35,"abaixo":5.23,"pct":77.78,"vol":3089.1,"trab":74.7,"diesel":21.3,"dieselh":20.0,"sem":"s2"},{"frota":"PU28","op":"8120","alvo":50.0,"ini":"07-11-26 06:36","fim":"07-11-26 09:34","area":134.28,"adeq":117.74,"acima":5.25,"abaixo":11.33,"pct":87.68,"vol":6671.2,"trab":73.9,"diesel":44.1,"dieselh":20.1,"sem":"s2"},{"frota":"PU19","op":"0307","alvo":50.0,"ini":"06-11-26 09:55","fim":"07-11-26 06:38","area":112.65,"adeq":94.62,"acima":10.25,"abaixo":7.77,"pct":83.99,"vol":5682.5,"trab":85.2,"diesel":33.0,"dieselh":20.2,"sem":"s2"},{"frota":"PU28","op":"8094","alvo":50.0,"ini":"06-11-26 04:38","fim":"06-11-26 10:52","area":257.67,"adeq":242.29,"acima":5.13,"abaixo":10.24,"pct":94.03,"vol":12823.7,"trab":64.3,"diesel":87.0,"dieselh":21.7,"sem":"s2"},{"frota":"PU23","op":"0307","alvo":50.0,"ini":"05-11-26 06:12","fim":"07-11-26 06:52","area":539.34,"adeq":491.41,"acima":27.17,"abaixo":20.8,"pct":91.11,"vol":27126.1,"trab":66.5,"diesel":178.6,"dieselh":21.5,"sem":"s2"},{"frota":"PU28","op":"8104","alvo":50.0,"ini":"05-11-26 04:57","fim":"05-11-26 09:44","area":213.98,"adeq":184.34,"acima":10.73,"abaixo":18.91,"pct":86.15,"vol":10643.1,"trab":70.5,"diesel":67.4,"dieselh":20.0,"sem":"s2"},{"frota":"PU24","op":"8095","alvo":50.0,"ini":"04-11-26 08:38","fim":"04-11-26 10:09","area":53.09,"adeq":44.01,"acima":6.5,"abaixo":2.59,"pct":82.9,"vol":2741.0,"trab":63.3,"diesel":18.4,"dieselh":19.2,"sem":"s2"},{"frota":"PU23","op":"8074","alvo":50.0,"ini":"04-11-26 08:37","fim":"04-11-26 16:01","area":140.81,"adeq":128.76,"acima":6.69,"abaixo":5.36,"pct":91.44,"vol":7068.3,"trab":71.4,"diesel":45.0,"dieselh":21.4,"sem":"s2"},{"frota":"PU28","op":"8095","alvo":50.0,"ini":"04-11-26 08:18","fim":"04-11-26 11:40","area":83.47,"adeq":76.96,"acima":2.23,"abaixo":4.3,"pct":92.2,"vol":4154.3,"trab":53.8,"diesel":39.7,"dieselh":22.0,"sem":"s2"},{"frota":"PU28","op":"8092","alvo":50.0,"ini":"04-11-26 06:11","fim":"04-11-26 07:15","area":40.98,"adeq":37.56,"acima":1.2,"abaixo":2.21,"pct":91.65,"vol":2038.9,"trab":69.0,"diesel":15.9,"dieselh":21.6,"sem":"s2"},{"frota":"PU24","op":"8046","alvo":50.0,"ini":"04-11-26 05:55","fim":"04-11-26 07:40","area":48.2,"adeq":41.79,"acima":4.31,"abaixo":2.09,"pct":86.7,"vol":2470.0,"trab":43.6,"diesel":15.6,"dieselh":20.4,"sem":"s2"},{"frota":"PU23","op":"8039","alvo":50.0,"ini":"03-11-26 09:09","fim":"03-11-26 16:05","area":158.93,"adeq":152.66,"acima":4.0,"abaixo":2.29,"pct":96.05,"vol":8000.5,"trab":58.6,"diesel":49.8,"dieselh":21.4,"sem":"s2"},{"frota":"PU28","op":"8046","alvo":50.0,"ini":"03-11-26 07:35","fim":"04-11-26 05:28","area":66.11,"adeq":54.36,"acima":3.56,"abaixo":8.18,"pct":82.23,"vol":3281.4,"trab":44.5,"diesel":22.5,"dieselh":21.2,"sem":"s2"},{"frota":"PU23","op":"0160","alvo":50.0,"ini":"01-11-26 14:26","fim":"03-11-26 08:26","area":142.5,"adeq":135.07,"acima":4.98,"abaixo":2.46,"pct":94.79,"vol":7177.6,"trab":65.9,"diesel":46.6,"dieselh":20.7,"sem":"s1"},{"frota":"PU28","op":"8044","alvo":50.0,"ini":"01-11-26 11:04","fim":"03-11-26 06:38","area":118.27,"adeq":102.36,"acima":5.08,"abaixo":10.85,"pct":86.55,"vol":5874.3,"trab":76.3,"diesel":39.2,"dieselh":20.1,"sem":"s1"},{"frota":"PU24","op":"8044","alvo":50.0,"ini":"01-11-26 10:30","fim":"04-11-26 05:40","area":80.52,"adeq":66.88,"acima":11.27,"abaixo":2.37,"pct":83.06,"vol":4649.6,"trab":37.3,"diesel":28.4,"dieselh":19.6,"sem":"s1"},{"frota":"PU19","op":"0058","alvo":50.0,"ini":"01-11-26 09:23","fim":"06-11-26 08:48","area":45.99,"adeq":31.7,"acima":9.25,"abaixo":5.06,"pct":68.93,"vol":2426.0,"trab":8.2,"diesel":17.1,"dieselh":22.4,"sem":"s1"},{"frota":"PU24","op":"8052","alvo":50.0,"ini":"01-11-26 06:56","fim":"01-11-26 07:11","area":11.48,"adeq":9.9,"acima":1.4,"abaixo":0.18,"pct":86.24,"vol":616.0,"trab":75.8,"diesel":4.1,"dieselh":20.8,"sem":"s1"},{"frota":"PU28","op":"8027","alvo":47.0,"ini":"29-10-26 06:00","fim":"29-10-26 07:31","area":60.92,"adeq":53.38,"acima":2.15,"abaixo":5.41,"pct":87.62,"vol":2845.2,"trab":71.6,"diesel":22.1,"dieselh":20.5,"sem":"s1"},{"frota":"PU19","op":"8027","alvo":47.0,"ini":"29-10-26 05:45","fim":"29-10-26 07:13","area":69.51,"adeq":52.18,"acima":9.81,"abaixo":7.54,"pct":75.07,"vol":3330.3,"trab":77.0,"diesel":23.6,"dieselh":20.9,"sem":"s1"},{"frota":"PU23","op":"8020","alvo":50.0,"ini":"28-10-26 09:23","fim":"28-10-26 09:46","area":25.57,"adeq":23.68,"acima":1.13,"abaixo":0.74,"pct":92.61,"vol":1285.3,"trab":94.8,"diesel":8.2,"dieselh":22.4,"sem":"s1"},{"frota":"PU24","op":"8020","alvo":50.0,"ini":"28-10-26 09:10","fim":"28-10-26 11:25","area":62.3,"adeq":59.22,"acima":2.68,"abaixo":0.4,"pct":95.06,"vol":3144.2,"trab":89.8,"diesel":18.5,"dieselh":21.5,"sem":"s1"},{"frota":"PU23","op":"8001","alvo":50.0,"ini":"28-10-26 07:57","fim":"28-10-26 08:31","area":30.95,"adeq":28.95,"acima":1.21,"abaixo":0.78,"pct":93.54,"vol":1569.3,"trab":78.5,"diesel":9.9,"dieselh":22.4,"sem":"s1"},{"frota":"PU24","op":"8001","alvo":50.0,"ini":"28-10-26 06:12","fim":"28-10-26 08:21","area":126.98,"adeq":121.71,"acima":4.34,"abaixo":0.96,"pct":95.85,"vol":6415.2,"trab":75.3,"diesel":37.6,"dieselh":23.2,"sem":"s1"},{"frota":"PU24","op":"8000","alvo":47.0,"ini":"28-10-26 05:36","fim":"28-10-26 05:39","area":2.86,"adeq":2.8,"acima":0.05,"abaixo":0.02,"pct":97.9,"vol":139.9,"trab":100.0,"diesel":0.8,"dieselh":20.7,"sem":"s1"},{"frota":"PU23","op":"8000","alvo":50.0,"ini":"27-10-26 05:55","fim":"27-10-26 07:54","area":86.88,"adeq":78.75,"acima":4.81,"abaixo":3.37,"pct":90.64,"vol":4387.8,"trab":66.8,"diesel":27.5,"dieselh":20.9,"sem":"s1"},{"frota":"PU24","op":"8000","alvo":50.0,"ini":"27-10-26 05:42","fim":"28-10-26 05:36","area":120.02,"adeq":113.31,"acima":5.81,"abaixo":0.9,"pct":94.41,"vol":6070.2,"trab":68.7,"diesel":36.7,"dieselh":20.6,"sem":"s1"},{"frota":"PU28","op":"8003","alvo":50.0,"ini":"27-10-26 04:40","fim":"28-10-26 05:57","area":130.07,"adeq":113.89,"acima":5.28,"abaixo":10.86,"pct":87.56,"vol":6459.9,"trab":61.2,"diesel":45.1,"dieselh":20.9,"sem":"s1"},{"frota":"PU24","op":"7991","alvo":50.0,"ini":"26-10-26 09:18","fim":"03-11-26 06:42","area":53.63,"adeq":46.13,"acima":6.73,"abaixo":0.78,"pct":86.02,"vol":3708.3,"trab":30.3,"diesel":16.7,"dieselh":20.2,"sem":"s1"},{"frota":"PU23","op":"7991","alvo":50.0,"ini":"26-10-26 08:36","fim":"26-10-26 10:15","area":79.98,"adeq":75.88,"acima":2.2,"abaixo":1.92,"pct":94.87,"vol":4009.0,"trab":70.0,"diesel":24.6,"dieselh":21.3,"sem":"s1"}],"excluidos":[6.94,7]};
 const MAQ = ["PU19","PU23","PU24","PU28"];
-const ROT = {atual:"23 a 27/11", anterior:"16 a 22/11", total:"11 a 27/11"};
+const COR = {PU19:"graf-1",PU23:"graf-2",PU24:"graf-3",PU28:"graf-4"};
+const CLS = {PU19:"c19",PU23:"c23",PU24:"c24",PU28:"c28"};
+const SEM = D.semanas.map(s=>s[0]), ROT = Object.fromEntries(D.semanas); ROT.todas = "26/10 a 27/11";
 const META = 95;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue("--"+n).trim();
 function n(x,c){ if(x==null||isNaN(x)) return "–"; return Number(x).toLocaleString("pt-BR",{minimumFractionDigits:c==null?1:c,maximumFractionDigits:c==null?1:c}); }
-function pontos(x){ return n(x,1)+(Math.abs(x)<2?" ponto":" pontos"); }
 function pct(x){ return n(x,1)+"%"; }
+function pontos(x){ return n(x,1)+(Math.abs(x)<2?" ponto":" pontos"); }
 function data(s){ const [d,m,a]=s.slice(0,8).split("-"); return d+"/"+m+"/20"+a; }
+function dm(s){ return s.slice(0,5).replace("-","/"); }
+function chave(s){ return s.slice(6,8)+s.slice(3,5)+s.slice(0,2)+s.slice(9); }
 function ic(id){ return '<svg class="nd-ic" aria-hidden="true"><use href="#i-'+id+'"/></svg>'; }
 function situacao(a){
   if(a>=META) return {cls:"ok",txt:"Na meta",ic:"circle-check",st:"bom"};
@@ -231,31 +260,78 @@ function situacao(a){
   if(a>=85) return {cls:"aviso",txt:"Atenção",ic:"triangle-alert",st:"aviso"};
   return {cls:"erro",txt:"Abaixo do esperado",ic:"circle-x",st:"ruim"};
 }
-let periodo = "atual";
+function resumo(rs){
+  const A=rs.reduce((s,r)=>s+r.area,0); if(!A) return null;
+  const sum=k=>rs.reduce((s,r)=>s+r[k],0), horas=rs.reduce((s,r)=>s+(r.dieselh?r.diesel/r.dieselh:0),0);
+  return {n:rs.length,area:A,adeqha:sum("adeq"),abha:sum("abaixo"),acha:sum("acima"),adeq:100*sum("adeq")/A,ab:100*sum("abaixo")/A,ac:100*sum("acima")/A,dose:sum("vol")/A,dh:horas?sum("diesel")/horas:null};
+}
+const daSem = s => r => s==="todas" || r.sem===s;
+function de(m,s){ return resumo(D.ops.filter(r=>r.frota===m && daSem(s)(r))); }
+
+let semana = SEM[SEM.length-1], sel = MAQ.slice();
+const ativas = () => MAQ.filter(m=>sel.includes(m));
+
+/* filtros */
+document.getElementById("seg-semana").innerHTML = SEM.map(s=>'<button type="button" data-s="'+s+'" aria-pressed="'+(s===semana)+'">'+ROT[s]+'</button>').join("")+'<button type="button" data-s="todas" aria-pressed="false">Todas<small>26/10 a 27/11</small></button>';
+document.getElementById("seg-semana").addEventListener("click",e=>{const b=e.target.closest("button[data-s]"); if(!b) return; semana=b.dataset.s; document.querySelectorAll("#seg-semana button").forEach(x=>x.setAttribute("aria-pressed",x===b)); tudo();});
+function lerMaq(){
+  sel = [...document.querySelectorAll("#sel-maq .nd-filtro")].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.dataset.m);
+}
+document.getElementById("sel-maq").addEventListener("click",e=>{
+  const b=e.target.closest(".nd-filtro"); if(!b) return;
+  /* nadiana.js troca o aria-pressed; sem ele, troca aqui */
+  setTimeout(()=>{
+    if(!window.Nadiana) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true");
+    lerMaq();
+    if(!sel.length){ b.setAttribute("aria-pressed","true"); lerMaq(); if(window.Nadiana&&Nadiana.aviso) Nadiana.aviso("Deixe pelo menos um pulverizador ligado"); }
+    tudo();
+  },0);
+});
+document.getElementById("todas-maq").addEventListener("click",()=>{ document.querySelectorAll("#sel-maq .nd-filtro").forEach(b=>b.setAttribute("aria-pressed","true")); lerMaq(); tudo(); });
+
+function semAnterior(s){ const i=SEM.indexOf(s); return i>0?SEM[i-1]:null; }
+function txtSemana(s){ return s==="todas" ? "Nas 5 semanas (26/10 a 27/11)" : "De "+ROT[s]; }
+
+function textoResumo(){
+  const l = ativas().map(m=>({m,r:de(m,semana)})).filter(x=>x.r).sort((a,b)=>b.r.adeq-a.r.adeq);
+  const el=document.getElementById("resumo-txt");
+  if(!l.length){ el.textContent = txtSemana(semana)+", os pulverizadores escolhidos não aplicaram."; return; }
+  const meta = l.filter(x=>x.r.adeq>=META).map(x=>x.m);
+  const metaTxt = meta.length ? (meta.join(" e ")+(meta.length>1?" bateram":" bateu")+" a meta de 95%.") : (l.length>1?"Nenhum bateu a meta de 95%.":"Não bateu a meta de 95%.");
+  const erro = r => r.ab>=r.ac ? pct(r.ab)+" da área ficou abaixo da dose" : pct(r.ac)+" da área ficou acima da dose";
+  if(l.length===1){ const x=l[0]; el.textContent = txtSemana(semana)+", o "+x.m+" acertou a dose em "+pct(x.r.adeq)+" da área. "+metaTxt+" O erro maior: "+erro(x.r)+"."; return; }
+  const b=l[0], p=l[l.length-1];
+  el.textContent = txtSemana(semana)+", o "+b.m+" foi o mais preciso, com "+pct(b.r.adeq)+". O "+p.m+" ficou por último, com "+pct(p.r.adeq)+": "+erro(p.r)+". "+metaTxt;
+}
 
 function kpis(){
-  const t=D.resumo.TODOS[periodo], ant=D.resumo.TODOS.anterior;
-  const dif = periodo==="atual" ? t.adeq-ant.adeq : null;
-  const naMeta = MAQ.filter(m=>D.resumo[m][periodo].adeq>=META).length;
+  const rs=D.ops.filter(r=>sel.includes(r.frota)&&daSem(semana)(r)), t=resumo(rs);
+  const ant=semAnterior(semana), ta = ant ? resumo(D.ops.filter(r=>sel.includes(r.frota)&&r.sem===ant)) : null;
+  if(!t){ document.getElementById("kpis").innerHTML='<div class="nd-cartao"><p class="nd-corpo" style="margin:0">Sem aplicações nesta semana para os pulverizadores escolhidos.</p></div>'; return; }
+  const dif = ta ? t.adeq-ta.adeq : null;
+  const naMeta = ativas().filter(m=>{const r=de(m,semana); return r&&r.adeq>=META;}).length;
   const cards = [
-    {rot:"Área aplicada", val:n(t.area,2), un:"ha", var:t.n+" aplicações das 4 máquinas"},
-    {rot:"Adequação geral", val:n(t.adeq,1), un:"%", var: dif==null ? "Meta: 95% da área" : (dif>=0?"Subiu ":"Caiu ")+pontos(Math.abs(dif))+" sobre a semana anterior", barra:t.adeq},
+    {rot:"Área aplicada", val:n(t.area,2), un:"ha", var:t.n+" aplicações"},
+    {rot:"Adequação", val:n(t.adeq,1), un:"%", var: dif==null ? "Meta: 95% da área" : (Math.abs(dif)<0.05?"Igual à semana anterior":(dif>0?"Subiu ":"Caiu ")+pontos(Math.abs(dif))+" sobre a semana anterior"), barra:t.adeq},
     {rot:"Abaixo da dose", val:n(t.abha,2), un:"ha", var:pct(t.ab)+" da área: faltou produto"},
     {rot:"Acima da dose", val:n(t.acha,2), un:"ha", var:pct(t.ac)+" da área: sobrou produto"},
-    {rot:"Máquinas na meta", val:String(naMeta), un:"de 4", var:"Dose real média: "+n(t.dose,2)+" L/ha (alvo 50)"}
+    {rot:"Na meta", val:String(naMeta), un:"de "+sel.length, var:"Dose real média: "+n(t.dose,2)+" L/ha"}
   ];
   document.getElementById("kpis").innerHTML = cards.map(c=>'<div class="nd-cartao"><div class="nd-kpi"><span class="rot">'+c.rot+'</span><span class="val">'+c.val+'<small>'+c.un+'</small></span><span class="var">'+c.var+'</span></div>'+(c.barra!=null?'<div class="nd-barra" aria-hidden="true"><i style="--v:'+c.barra+'%"></i></div>':'')+'</div>').join("");
 }
 
 function ranking(){
-  const lista = MAQ.map(m=>({m, r:D.resumo[m][periodo], a:D.resumo[m].anterior, at:D.resumo[m].atual})).sort((x,y)=>y.r.adeq-x.r.adeq);
-  document.getElementById("rank-sub").textContent = "Do mais preciso ao menos preciso, de "+ROT[periodo]+"."+(periodo==="atual"?" A variação compara com a semana anterior.":"");
+  const ant=semAnterior(semana);
+  const lista = ativas().map(m=>({m, r:de(m,semana), a:ant?de(m,ant):null})).filter(x=>x.r).sort((x,y)=>y.r.adeq-x.r.adeq);
+  const fora = ativas().filter(m=>!de(m,semana));
+  document.getElementById("rank-sub").textContent = "Do mais preciso ao menos preciso, "+(semana==="todas"?"nas 5 semanas":"de "+ROT[semana])+"."+(ant?" A variação compara com a semana anterior ("+ROT[ant]+").":"")+(fora.length?" "+fora.join(" e ")+" não aplicou nesta semana.":"");
   document.getElementById("ranking").innerHTML = lista.map((x,i)=>{
     const s=situacao(x.r.adeq), r=x.r;
     let delta="";
-    if(periodo==="atual"){ const d=r.adeq-x.a.adeq; const cls=Math.abs(d)<0.05?"igual":(d>0?"sobe":"cai");
+    if(x.a){ const d=r.adeq-x.a.adeq; const cls=Math.abs(d)<0.05?"igual":(d>0?"sobe":"cai");
       delta='<span class="delta '+cls+'">'+(cls==="igual"?"Igual":(d>0?"Subiu ":"Caiu ")+pontos(Math.abs(d)))+' sobre a semana anterior ('+pct(x.a.adeq)+')</span>'; }
-    return '<article class="nd-cartao maq">'+
+    else if(ant) delta='<span class="delta igual">Não aplicou na semana anterior</span>';
+    return '<article class="nd-cartao maq '+CLS[x.m]+'">'+
       '<div class="cab"><div><span class="pos">'+(i+1)+'º lugar</span><h3>'+x.m+'</h3></div><span class="nd-pill '+s.cls+'">'+ic(s.ic)+s.txt+'</span></div>'+
       '<div class="grande"><b>'+pct(r.adeq)+'</b><span>da área na dose certa</span></div>'+delta+
       '<div class="trilho" role="img" aria-label="Abaixo '+pct(r.ab)+', adequado '+pct(r.adeq)+', acima '+pct(r.ac)+'"><i class="c-ab" style="width:'+r.ab+'%"></i><i class="c-ad" style="width:'+r.adeq+'%"></i><i class="c-ac" style="width:'+r.ac+'%"></i></div>'+
@@ -269,20 +345,42 @@ function ranking(){
 const linhaMeta = { id:"ndMeta", afterDatasetsDraw(ch, a, op){
   if(!op || op.valor==null) return;
   const hz = ch.options.indexAxis==="y", esc = hz?ch.scales.x:ch.scales.y, ar=ch.chartArea, ctx=ch.ctx;
-  const p = esc.getPixelForValue(op.valor), cor = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+  const p = esc.getPixelForValue(op.valor), cor = css("ink");
   ctx.save(); ctx.strokeStyle=cor; ctx.lineWidth=1.5; ctx.setLineDash([5,4]); ctx.beginPath();
   if(hz){ ctx.moveTo(p,ar.top); ctx.lineTo(p,ar.bottom); } else { ctx.moveTo(ar.left,p); ctx.lineTo(ar.right,p); }
-  ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=cor; ctx.font="600 12px "+getComputedStyle(document.documentElement).getPropertyValue("--font-body");
-  if(hz){ ctx.textAlign="left"; ctx.fillText(op.texto, p+4, ar.top+10); } else if(op.esquerda){ ctx.textAlign="left"; ctx.fillText(op.texto, ar.left+2, p-5); } else { ctx.textAlign="right"; ctx.fillText(op.texto, ar.right, p-5); }
+  ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=cor; ctx.font="600 12px "+css("font-body");
+  if(hz){ ctx.textAlign="left"; ctx.fillText(op.texto, p+4, ar.top+10); } else { ctx.textAlign="right"; ctx.fillText(op.texto, ar.right, p-5); }
   ctx.restore();
 }};
-let gFora, gSem, gVazao;
+const faixaSel = { id:"ndFaixa", beforeDatasetsDraw(ch, a, op){
+  if(!op || op.indice==null || op.indice<0) return;
+  const x=ch.scales.x, ar=ch.chartArea, n=ch.data.labels.length, w=(ar.right-ar.left)/n*0.7;
+  const c=x.getPixelForValue(op.indice); ch.ctx.save(); ch.ctx.fillStyle=css("line2"); ch.ctx.fillRect(c-w/2, ar.top, w, ar.bottom-ar.top); ch.ctx.restore();
+}};
+let gEvo, gFora, gVazao;
+function graficoEvo(){
+  const ms=ativas();
+  const cfg = NadianaGraficos.linhas({rotulos:SEM.map(s=>ROT[s]), unidade:"%", series:ms.map(m=>({nome:m, token:COR[m], dados:SEM.map(s=>{const r=de(m,s); return r?+r.adeq.toFixed(1):null;})}))});
+  cfg.data.datasets.forEach(d=>{ d.pointRadius=4; d.tension=0; d.spanGaps=true; });
+  cfg.options.scales.y.beginAtZero=false; cfg.options.scales.y.min=60; cfg.options.scales.y.max=100; cfg.options.scales.y.ticks.callback=v=>v+"%";
+  cfg.options.plugins.legend.display=false;
+  cfg.options.plugins.ndMeta={valor:95, texto:"Meta 95%"};
+  cfg.options.plugins.ndFaixa={indice:SEM.indexOf(semana)};
+  cfg.options.plugins.tooltip.callbacks.label = ctx=>{ const r=de(ctx.dataset.label, SEM[ctx.dataIndex]); return " "+ctx.dataset.label+": "+pct(ctx.parsed.y)+(r?" em "+n(r.area,2)+" ha":""); };
+  cfg.plugins.push(linhaMeta, faixaSel);
+  if(gEvo) gEvo.destroy();
+  gEvo = NadianaGraficos.registrar(new Chart(document.getElementById("g-evo"), cfg));
+  document.getElementById("leg-evo").innerHTML = ms.map(m=>'<span class="'+CLS[m]+'"><i class="traco"></i>'+m+'</span>').join("")+'<span><i class="linha"></i>Meta 95%</span>';
+  document.getElementById("g-evo").setAttribute("aria-label","Adequação por semana. "+ms.map(m=>m+": "+SEM.map(s=>{const r=de(m,s);return ROT[s]+" "+(r?pct(r.adeq):"sem aplicação");}).join(", ")).join(". "));
+}
 function graficoFora(){
-  const ordem = MAQ.slice().sort((x,y)=>(D.resumo[y][periodo].ab+D.resumo[y][periodo].ac)-(D.resumo[x][periodo].ab+D.resumo[x][periodo].ac));
+  const ms=ativas().filter(m=>de(m,semana));
+  const ordem = ms.sort((x,y)=>{const a=de(x,semana),b=de(y,semana); return (b.ab+b.ac)-(a.ab+a.ac);});
   const cfg = NadianaGraficos.barras({rotulos:ordem, horizontal:true, unidade:"%", rotuloNaPonta:false,
-    series:[{nome:"Abaixo da dose", dados:ordem.map(m=>D.resumo[m][periodo].ab), token:"graf-2"},{nome:"Acima da dose", dados:ordem.map(m=>D.resumo[m][periodo].ac), token:"graf-3"}]});
+    series:[{nome:"Abaixo da dose", dados:ordem.map(m=>+de(m,semana).ab.toFixed(1)), token:"graf-6"},{nome:"Acima da dose", dados:ordem.map(m=>+de(m,semana).ac.toFixed(1)), token:"graf-8"}]});
   cfg.options.scales.x.stacked=true; cfg.options.scales.y.stacked=true;
-  cfg.options.scales.x.ticks.callback = v=>v+"%"; cfg.options.scales.x.max = 20;
+  const maxv=Math.max(20,...ordem.map(m=>{const r=de(m,semana);return Math.ceil((r.ab+r.ac)/5)*5;}));
+  cfg.options.scales.x.ticks.callback = v=>v+"%"; cfg.options.scales.x.max = maxv;
   cfg.options.plugins.legend.display=false;
   cfg.options.plugins.ndMeta={valor:5, texto:"Meta"};
   cfg.options.plugins.tooltip.callbacks.footer = it=>"Total fora da dose: "+pct(it.reduce((s,x)=>s+x.parsed.x,0));
@@ -290,61 +388,71 @@ function graficoFora(){
   cfg.data.datasets.forEach(d=>{d.maxBarThickness=28; d.borderRadius=0;});
   if(gFora) gFora.destroy();
   gFora = NadianaGraficos.registrar(new Chart(document.getElementById("g-fora"), cfg));
-  document.getElementById("g-fora").setAttribute("aria-label","Área fora da dose, "+ROT[periodo]+": "+ordem.map(m=>m+" "+pct(D.resumo[m][periodo].ab)+" abaixo e "+pct(D.resumo[m][periodo].ac)+" acima").join("; "));
-}
-function graficoSemana(){
-  const cfg = NadianaGraficos.barras({rotulos:MAQ, unidade:"%",
-    series:[{nome:"16 a 22/11", dados:MAQ.map(m=>D.resumo[m].anterior.adeq), token:"graf-outros"},{nome:"23 a 27/11", dados:MAQ.map(m=>D.resumo[m].atual.adeq), token:"graf-1"}]});
-  cfg.options.scales.y.min=0; cfg.options.scales.y.max=100; cfg.options.scales.y.ticks.callback=v=>v+"%";
-  cfg.options.plugins.legend.display=false;
-  cfg.options.plugins.ndMeta={valor:95, texto:"Meta 95%", esquerda:true};
-  cfg.plugins.push(linhaMeta);
-  /* valor em cima de cada barra */
-  cfg.plugins.push({id:"valores", afterDatasetsDraw(ch){ if(ch.width<480) return; const ctx=ch.ctx; ctx.save(); ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(); ctx.font="600 12px "+getComputedStyle(document.documentElement).getPropertyValue("--font-body"); ctx.textAlign="center"; ctx.textBaseline="bottom";
-    const fundo=getComputedStyle(document.documentElement).getPropertyValue("--panel").trim(), tinta=ctx.fillStyle;
-    ch.data.datasets.forEach((ds,i)=>ch.getDatasetMeta(i).data.forEach((el,j)=>{ const t=n(ds.data[j],1), w=ctx.measureText(t).width+6; ctx.fillStyle=fundo; ctx.fillRect(el.x-w/2, el.y-19, w, 16); ctx.fillStyle=tinta; ctx.fillText(t, el.x, el.y-4); })); ctx.restore(); }});
-  cfg.options.layout={padding:{top:18}};
-  gSem = NadianaGraficos.registrar(new Chart(document.getElementById("g-sem"), cfg));
-  document.getElementById("g-sem").setAttribute("aria-label","Adequação por semana: "+MAQ.map(m=>m+" "+pct(D.resumo[m].anterior.adeq)+" para "+pct(D.resumo[m].atual.adeq)).join("; "));
+  document.getElementById("fora-sub").textContent = "Parte da área abaixo e acima da dose, "+(semana==="todas"?"nas 5 semanas":"de "+ROT[semana])+". Quanto menor, melhor. Para bater a meta, o total tem que ficar em até 5%.";
+  document.getElementById("g-fora").setAttribute("aria-label","Área fora da dose: "+ordem.map(m=>m+" "+pct(de(m,semana).ab)+" abaixo e "+pct(de(m,semana).ac)+" acima").join("; "));
 }
 function graficoVazao(){
+  const ms=ativas();
   const faixas=[[0,"até 30"],[30,"30 a 40"],[40,"40 a 45"],[45,"45 a 50"],[50,"50 a 55"],[55,"55 a 60"],[60,"60 a 65"],[65,"65 a 70"],[70,"70 ou mais"]];
-  const series = MAQ.map(m=>{ const mp={}; D.vazao[m].forEach(([k,a,p])=>mp[k]=[a,p]); return {nome:m, dados:faixas.map(([k])=>mp[k]?mp[k][1]:null), areas:faixas.map(([k])=>mp[k]?mp[k][0]:0)}; });
-  const cfg = NadianaGraficos.linhas({rotulos:faixas.map(f=>f[1]+" L/min"), unidade:"%", series:series.map(s=>({nome:s.nome,dados:s.dados}))});
-  cfg.data.datasets.forEach(d=>{ d.pointRadius=3; d.spanGaps=true; d.tension=0; d.cubicInterpolationMode="monotone"; });
+  const series = ms.map(m=>{ const mp={}; D.vazao[m].forEach(([k,a,p])=>mp[k]=[a,p]); return {nome:m, token:COR[m], dados:faixas.map(([k])=>mp[k]?mp[k][1]:null), areas:faixas.map(([k])=>mp[k]?mp[k][0]:0)}; });
+  const cfg = NadianaGraficos.linhas({rotulos:faixas.map(f=>f[1]+" L/min"), unidade:"%", series:series.map(s=>({nome:s.nome,dados:s.dados,token:s.token}))});
+  cfg.data.datasets.forEach(d=>{ d.pointRadius=3; d.spanGaps=true; d.tension=0; });
   cfg.options.scales.y.min=0; cfg.options.scales.y.max=100; cfg.options.scales.y.ticks.callback=v=>v+"%";
-  cfg.options.scales.y.title={display:true,text:"Adequação"}; cfg.options.scales.x.title={display:true,text:"Vazão média da barra"};
+  cfg.options.scales.x.title={display:true,text:"Vazão média da barra"};
   cfg.options.plugins.legend.display=false;
   cfg.options.plugins.ndMeta={valor:95, texto:"Meta 95%"};
   cfg.options.plugins.tooltip.callbacks.label = ctx=>" "+ctx.dataset.label+": "+pct(ctx.parsed.y)+" em "+n(series[ctx.datasetIndex].areas[ctx.dataIndex],2)+" ha";
   cfg.plugins.push(linhaMeta);
+  if(gVazao) gVazao.destroy();
   gVazao = NadianaGraficos.registrar(new Chart(document.getElementById("g-vazao"), cfg));
-  document.getElementById("leg-vazao").innerHTML = MAQ.map((m,i)=>'<span><i style="background:var(--graf-'+(i+1)+');height:3px;width:16px;border-radius:2px"></i>'+m+'</span>').join("")+'<span><i class="linha"></i>Meta 95%</span>';
+  document.getElementById("leg-vazao").innerHTML = ms.map(m=>'<span class="'+CLS[m]+'"><i class="traco"></i>'+m+'</span>').join("")+'<span><i class="linha"></i>Meta 95%</span>';
+  document.getElementById("msg-pu28").hidden = !sel.includes("PU28");
 }
 
-/* Mesmo talhão */
+/* Matriz semana x pulverizador */
+function matriz(){
+  const tb=document.getElementById("tab-matriz"), cols=SEM.concat(["todas"]);
+  const cl = s => (s===semana?' col-sel':'');
+  tb.tHead.innerHTML='<tr><th scope="col">Pulverizador</th>'+cols.map(s=>'<th scope="col" class="n'+cl(s)+'">'+(s==="todas"?"5 semanas":ROT[s])+'</th>').join("")+'</tr>';
+  const cel=(r,s)=> r ? '<td class="n'+cl(s)+'"><span class="marca st-'+situacao(r.adeq).st+'">'+(situacao(r.adeq).st!=="bom"?ic(situacao(r.adeq).ic):"")+pct(r.adeq)+'</span><span class="sub">'+n(r.area,2)+' ha</span></td>' : '<td class="n vazio'+cl(s)+'">–<span class="sub">sem aplicação</span></td>';
+  tb.tBodies[0].innerHTML = ativas().map(m=>'<tr><th scope="row"><span class="maqcel '+CLS[m]+'"><i></i>'+m+'</span></th>'+cols.map(s=>cel(de(m,s),s)).join("")+'</tr>').join("");
+  tb.tFoot.innerHTML = '<tr><td>'+(sel.length===4?"Os 4 juntos":"Escolhidos juntos")+'</td>'+cols.map(s=>{const r=resumo(D.ops.filter(o=>sel.includes(o.frota)&&daSem(s)(o))); return r?'<td class="n'+cl(s)+'">'+pct(r.adeq)+'<span class="sub">'+n(r.area,2)+' ha</span></td>':'<td class="n'+cl(s)+'">–</td>';}).join("")+'</tr>';
+}
+
+/* Mesma operação */
 function comparativo(){
-  const linhas = Object.entries(D.compart).map(([op,l])=>({op,l,ini:l[0].ini})).sort((a,b)=>{ const k=s=>s.slice(6,8)+s.slice(3,5)+s.slice(0,2); return k(b.ini).localeCompare(k(a.ini))||a.op.localeCompare(b.op); });
-  const vit={}, part={}; MAQ.forEach(m=>{vit[m]=0;part[m]=0;});
-  const tb = document.querySelector("#tab-comp");
-  tb.tHead.innerHTML = '<tr><th scope="col">Operação</th><th scope="col">Data</th>'+MAQ.map(m=>'<th scope="col" class="n">'+m+'</th>').join("")+'<th scope="col" class="n">Diferença</th></tr>';
+  const ms=ativas(), grupos={};
+  D.ops.filter(r=>ms.includes(r.frota)&&daSem(semana)(r)).forEach(r=>{ const k=r.op+"|"+r.alvo+"|"+r.sem; (grupos[k]=grupos[k]||[]).push(r); });
+  const linhas = Object.entries(grupos).map(([k,l])=>({op:k.split("|")[0], alvo:+k.split("|")[1], l, ini:l.map(r=>r.ini).sort((a,b)=>chave(a).localeCompare(chave(b)))[0]}))
+    .filter(x=>new Set(x.l.map(r=>r.frota)).size>1).sort((a,b)=>chave(b.ini).localeCompare(chave(a.ini))||a.op.localeCompare(b.op));
+  const vit={}, part={}; ms.forEach(m=>{vit[m]=0;part[m]=0;});
+  const tb=document.getElementById("tab-comp");
+  document.getElementById("lado-sub").textContent = "A comparação mais justa: a mesma operação feita por dois ou mais dos pulverizadores escolhidos, "+(semana==="todas"?"em qualquer das 5 semanas":"de "+ROT[semana])+", quase sempre no mesmo dia. Em destaque, a melhor adequação de cada linha.";
+  if(ms.length<2 || !linhas.length){
+    tb.tHead.innerHTML=""; tb.tFoot.innerHTML="";
+    tb.tBodies[0].innerHTML='<tr><td>'+(ms.length<2?"Ligue pelo menos dois pulverizadores no filtro para comparar.":"Nesta semana, os pulverizadores escolhidos não fizeram a mesma operação. Escolha outra semana ou \"Todas\".")+'</td></tr>';
+    document.getElementById("vitorias").innerHTML=""; return;
+  }
+  tb.tHead.innerHTML = '<tr><th scope="col">Operação</th><th scope="col">Data</th>'+ms.map(m=>'<th scope="col" class="n"><span class="maqcel '+CLS[m]+'"><i></i>'+m+'</span></th>').join("")+'<th scope="col" class="n">Diferença</th></tr>';
   tb.tBodies[0].innerHTML = linhas.map(x=>{
-    const best = x.l.reduce((a,b)=>b.pct>a.pct?b:a), worst=x.l.reduce((a,b)=>b.pct<a.pct?b:a);
-    vit[best.frota]++; x.l.forEach(y=>part[y.frota]++);
-    return '<tr><th scope="row" style="font-weight:600;text-align:left">'+x.op+'</th><td>'+data(x.ini).slice(0,5)+'</td>'+MAQ.map(m=>{
-      const y=x.l.find(z=>z.frota===m); if(!y) return '<td class="n vazio">–</td>';
-      const b=y===best; return '<td class="n'+(b?' melhor':'')+'">'+(b?'<span class="marca">'+ic("circle-check")+'<span class="nd-sr">Melhor: </span>':'')+pct(y.pct)+(b?'</span>':'')+'<span class="sub">'+n(y.area,2)+' ha</span></td>';
-    }).join("")+'<td class="n">'+n(best.pct-worst.pct,1)+' pontos</td></tr>';
+    const porM={}; x.l.forEach(r=>{ if(!porM[r.frota]) porM[r.frota]=[]; porM[r.frota].push(r); });
+    const val={}; Object.keys(porM).forEach(m=>val[m]=resumo(porM[m]));
+    const ks=Object.keys(val), best=ks.reduce((a,b)=>val[b].adeq>val[a].adeq?b:a), worst=ks.reduce((a,b)=>val[b].adeq<val[a].adeq?b:a);
+    vit[best]++; ks.forEach(m=>part[m]++);
+    return '<tr><th scope="row" style="font-weight:600;text-align:left">'+x.op+(x.alvo!==50?' <span class="muted" style="font-weight:400">'+n(x.alvo,0)+' L/ha</span>':'')+'</th><td>'+dm(x.ini)+'</td>'+ms.map(m=>{
+      const r=val[m]; if(!r) return '<td class="n vazio">–</td>';
+      const b=m===best; return '<td class="n'+(b?' melhor':'')+'">'+(b?'<span class="marca">'+ic("circle-check")+'<span class="nd-sr">Melhor: </span>':'')+pct(r.adeq)+(b?'</span>':'')+'<span class="sub">'+n(r.area,2)+' ha</span></td>';
+    }).join("")+'<td class="n">'+pontos(val[best].adeq-val[worst].adeq)+'</td></tr>';
   }).join("");
-  tb.tFoot.innerHTML = '<tr><td colspan="2">Vezes em que foi a melhor</td>'+MAQ.map(m=>'<td class="n">'+vit[m]+' de '+part[m]+'</td>').join("")+'<td></td></tr>';
-  document.getElementById("vitorias").innerHTML = MAQ.slice().sort((a,b)=>vit[b]/part[b]-vit[a]/part[a]).map(m=>'<div class="nd-cartao"><div class="nd-kpi"><span class="rot">'+m+'</span><span class="val">'+vit[m]+'<small>de '+part[m]+' operações</small></span><span class="var">em que foi a melhor</span></div><div class="nd-barra" aria-hidden="true"><i style="--v:'+(100*vit[m]/part[m])+'%"></i></div></div>').join("");
+  tb.tFoot.innerHTML = '<tr><td colspan="2">Vezes em que foi o melhor</td>'+ms.map(m=>'<td class="n">'+vit[m]+' de '+part[m]+'</td>').join("")+'<td></td></tr>';
+  document.getElementById("vitorias").innerHTML = ms.filter(m=>part[m]).sort((a,b)=>vit[b]/part[b]-vit[a]/part[a]).map(m=>'<div class="nd-cartao"><div class="nd-kpi"><span class="rot">'+m+'</span><span class="val">'+vit[m]+'<small>de '+part[m]+' operações</small></span><span class="var">em que foi o melhor</span></div><div class="nd-barra" aria-hidden="true"><i style="--v:'+(100*vit[m]/part[m])+'%"></i></div></div>').join("");
 }
 
 /* Todas as aplicações */
-let filtro="", ordem={k:"ini",dir:-1};
+let ordem={k:"ini",dir:-1};
 const COLS=[
-  {k:"ini",t:"Data",f:r=>data(r.ini)+' <span class="muted">'+r.ini.slice(9)+'</span>',v:r=>r.ini.slice(6,8)+r.ini.slice(3,5)+r.ini.slice(0,2)+r.ini.slice(9)},
-  {k:"frota",t:"Máquina",f:r=>r.frota},
+  {k:"ini",t:"Data",f:r=>data(r.ini)+' <span class="muted">'+r.ini.slice(9)+'</span>',v:r=>chave(r.ini)},
+  {k:"frota",t:"Pulverizador",f:r=>'<span class="maqcel '+CLS[r.frota]+'"><i></i>'+r.frota+'</span>'},
   {k:"op",t:"Operação",f:r=>r.op},
   {k:"alvo",t:"Alvo",n:1,f:r=>n(r.alvo,0)+" L/ha"},
   {k:"area",t:"Área",n:1,f:r=>n(r.area,2)+" ha"},
@@ -355,31 +463,32 @@ const COLS=[
   {k:"dieselh",t:"Diesel",n:1,f:r=>n(r.dieselh,1)+" L/h"}
 ];
 function tabelaOps(){
-  const tb=document.querySelector("#tab-ops");
+  const tb=document.getElementById("tab-ops");
   tb.tHead.innerHTML='<tr>'+COLS.map(c=>'<th scope="col"'+(c.n?' class="n"':'')+' aria-sort="'+(ordem.k===c.k?(ordem.dir>0?"ascending":"descending"):"none")+'"><button type="button" data-k="'+c.k+'">'+c.t+'</button></th>').join("")+'</tr>';
   const col=COLS.find(c=>c.k===ordem.k), val=col.v||(r=>r[col.k]);
-  const sel=D.ops.filter(r=>(!filtro||r.frota===filtro)&&(periodo==="total"||r.sem===periodo));
-  sel.sort((a,b)=>{const x=val(a),y=val(b);return (x>y?1:x<y?-1:0)*ordem.dir;});
-  tb.tBodies[0].innerHTML=sel.map(r=>'<tr>'+COLS.map(c=>'<td'+(c.n?' class="n"':'')+'>'+c.f(r)+'</td>').join("")+'</tr>').join("");
-  const A=sel.reduce((s,r)=>s+r.area,0), ad=sel.reduce((s,r)=>s+r.adeq,0), ab=sel.reduce((s,r)=>s+r.abaixo,0), ac=sel.reduce((s,r)=>s+r.acima,0), vol=sel.reduce((s,r)=>s+r.vol,0);
-  tb.tFoot.innerHTML= sel.length?'<tr><td colspan="4">Total</td><td class="n">'+n(A,2)+' ha</td><td class="n">'+pct(100*ad/A)+'</td><td class="n">'+pct(100*ab/A)+'</td><td class="n">'+pct(100*ac/A)+'</td><td class="n">'+n(vol/A,2)+' L/ha</td><td></td></tr>':'';
-  document.getElementById("cont-ops").textContent = sel.length+" aplicações de "+ROT[periodo];
+  const lista=D.ops.filter(r=>sel.includes(r.frota)&&daSem(semana)(r));
+  lista.sort((a,b)=>{const x=val(a),y=val(b);return (x>y?1:x<y?-1:0)*ordem.dir;});
+  tb.tBodies[0].innerHTML=lista.length?lista.map(r=>'<tr>'+COLS.map(c=>'<td'+(c.n?' class="n"':'')+'>'+c.f(r)+'</td>').join("")+'</tr>').join(""):'<tr><td colspan="10">Sem aplicações nesta semana para os pulverizadores escolhidos.</td></tr>';
+  const t=resumo(lista);
+  tb.tFoot.innerHTML= t?'<tr><td colspan="4">Total</td><td class="n">'+n(t.area,2)+' ha</td><td class="n">'+pct(t.adeq)+'</td><td class="n">'+pct(t.ab)+'</td><td class="n">'+pct(t.ac)+'</td><td class="n">'+n(t.dose,2)+' L/ha</td><td></td></tr>':'';
+  document.getElementById("cont-ops").textContent = lista.length+" aplicações · "+(semana==="todas"?"26/10 a 27/11":ROT[semana])+" · "+sel.join(", ");
 }
-document.querySelector("#tab-ops").addEventListener("click",e=>{const b=e.target.closest("th button"); if(!b) return; const k=b.dataset.k; ordem = ordem.k===k?{k,dir:-ordem.dir}:{k,dir:(k==="frota"||k==="op")?1:-1}; tabelaOps(); document.querySelector('#tab-ops th button[data-k="'+k+'"]').focus();});
+document.getElementById("tab-ops").addEventListener("click",e=>{const b=e.target.closest("th button"); if(!b) return; const k=b.dataset.k; ordem = ordem.k===k?{k,dir:-ordem.dir}:{k,dir:(k==="frota"||k==="op")?1:-1}; tabelaOps(); document.querySelector('#tab-ops th button[data-k="'+k+'"]').focus();});
 
 function relatorios(){
-  const tb=document.querySelector("#tab-rel");
-  tb.tHead.innerHTML='<tr><th scope="col">Arquivo</th><th scope="col">Máquina</th><th scope="col">Datas das operações</th><th scope="col" class="n">Operações</th><th scope="col" class="n">Área</th><th scope="col" class="n">Adequação</th></tr>';
-  const ord=D.relatorios.slice().sort((a,b)=>a.frota.localeCompare(b.frota)||(a.tipo==="atual"?-1:1));
-  tb.tBodies[0].innerHTML=ord.map(r=>'<tr><td>'+r.arquivo+'.pdf</td><td>'+r.frota+'</td><td>'+data(r.de).slice(0,5)+' a '+data(r.ate).slice(0,5)+'</td><td class="n">'+r.n+'</td><td class="n">'+n(r.area,2)+' ha</td><td class="n">'+pct(r.adeq)+'</td></tr>').join("");
+  const tb=document.getElementById("tab-rel");
+  tb.tHead.innerHTML='<tr><th scope="col">Arquivo</th><th scope="col">Pulverizador</th><th scope="col">Datas das operações</th><th scope="col" class="n">Operações</th><th scope="col" class="n">Área</th><th scope="col" class="n">Adequação</th></tr>';
+  const nome=a=>a.replace(/^Pu/,"PU")+".pdf";
+  tb.tBodies[0].innerHTML=D.relatorios.map(r=>{const A=r.area; return '<tr><td>'+nome(r.arquivo)+'</td><td><span class="maqcel '+CLS[r.frota]+'"><i></i>'+r.frota+'</span></td><td>'+dm(r.de)+' a '+dm(r.ate)+'</td><td class="n">'+r.n+'</td><td class="n">'+n(A,2)+' ha</td><td class="n">'+pct(r.adeq)+'</td></tr>';}).join("");
+  document.getElementById("li-exc").textContent = "Ficaram de fora os registros com taxa-alvo de 0 e 1 L/ha ("+n(D.excluidos[0],2)+" ha, quase todos do PU28), que não são aplicação de calda.";
 }
 
-function tudo(){ kpis(); ranking(); graficoFora(); tabelaOps(); }
-document.getElementById("seg-periodo").addEventListener("click",e=>{const b=e.target.closest("button[data-p]"); if(!b) return; periodo=b.dataset.p; document.querySelectorAll("#seg-periodo button").forEach(x=>x.setAttribute("aria-pressed",x===b)); tudo();});
-document.getElementById("seg-maq").addEventListener("click",e=>{const b=e.target.closest("button[data-f]"); if(!b) return; filtro=b.dataset.f; document.querySelectorAll("#seg-maq button").forEach(x=>x.setAttribute("aria-pressed",x===b)); tabelaOps();});
-
+function tudo(){
+  textoResumo(); kpis(); ranking(); graficoEvo(); graficoFora(); matriz(); comparativo(); graficoVazao(); tabelaOps();
+  document.querySelectorAll("#acoes [data-m]").forEach(a=>a.hidden=!sel.includes(a.dataset.m));
+}
 NadianaGraficos.aplicar();
-tudo(); graficoSemana(); graficoVazao(); comparativo(); relatorios();
+relatorios(); tudo();
 </script>
 </body>
 </html>
