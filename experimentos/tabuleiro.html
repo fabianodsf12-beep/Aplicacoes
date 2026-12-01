@@ -53,7 +53,8 @@ details[open] > summary > .seta{transform:rotate(180deg)}
 .nd-campo .un span{color:var(--muted);font-weight:500;white-space:nowrap}
 .dica{font-size:13.5px;color:var(--muted);margin:0}
 .trs{display:flex;flex-direction:column;gap:var(--space-3)}
-.tr{position:relative;display:grid;grid-template-columns:32px 60px minmax(0,1fr) 84px 44px;grid-template-areas:"c k n d x";gap:var(--space-2);align-items:end}
+.tr{position:relative;display:grid;grid-template-columns:32px 72px 120px minmax(0,1fr) 44px;grid-template-areas:"c k d . x" "n n n n n";gap:var(--space-2);align-items:end;padding-bottom:var(--space-3);border-bottom:1px solid var(--line2)}
+.tr .nm textarea.nd-inp{min-height:44px;padding:var(--space-2) var(--space-3);line-height:1.35;resize:none;overflow:hidden}
 /* cor do tratamento: o quadradinho abre a paleta da base (graf-1 a graf-8 e cinza) */
 .tr .cor-btn{grid-area:c;width:32px;height:44px;padding:0;border:0;background:transparent;border-radius:var(--radius-md);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .tr .cor-btn .cor{width:24px;height:24px;border-radius:var(--radius-sm);background:var(--c);border:1px solid var(--line);box-shadow:0 0 0 0 var(--brand);transition:box-shadow var(--dur-media) var(--curva)}
@@ -70,7 +71,7 @@ details[open] > summary > .seta{transform:rotate(180deg)}
 .paleta .dica{max-width:340px}
 .tr .rm[aria-disabled="true"]{opacity:.45}
 .tr .k{grid-area:k}.tr .nm{grid-area:n}.tr .ds{grid-area:d}.tr .rm{grid-area:x;margin-bottom:2px}
-@media (max-width:520px){.paleta{right:0;width:auto;max-width:none}.paleta-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.tr{grid-template-columns:32px 72px minmax(0,1fr) 44px;grid-template-areas:"c k d x" ". n n n";padding-bottom:var(--space-3);border-bottom:1px solid var(--line2)}}
+@media (max-width:520px){.paleta{right:0;width:auto;max-width:none}.paleta-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.tr{grid-template-columns:32px 72px minmax(0,1fr) 44px;grid-template-areas:"c k d x" "n n n n"}}
 .tr .nd-campo{font-size:12.5px}
 .tr .nd-inp{padding:0 var(--space-2)}
 /* aplicações: calda de cada tratamento por dia; tanques = caldas iguais juntas */
@@ -802,14 +803,16 @@ $("pista1").value = S.pontoA ? Math.round(S.pista1) : "";
   S.unid = "L/ha"; delete S.vazao;
   renderTrats();
 }
+function crescer(el){ el.style.height = "auto"; if (el.scrollHeight) el.style.height = el.scrollHeight + 2 + "px"; } // o campo do nome cresce com o texto (passo fechado: mede quando abrir)
 function renderTrats(){
   $("trs").innerHTML = S.trats.map((t, i) => `<div class="tr">
     <button class="cor-btn" type="button" data-cor="${i}" aria-haspopup="dialog" aria-expanded="false" aria-label="Cor de ${esc(t.cod)}: ${esc(nomeCor(i))}. Trocar a cor"><span class="cor" style="--c:${corTrat(i)}"></span></button>
     <label class="nd-campo k">Código<input class="nd-inp" data-i="${i}" data-k="cod" value="${esc(t.cod)}" maxlength="4" autocomplete="off"></label>
-    <label class="nd-campo nm">Nome<input class="nd-inp" data-i="${i}" data-k="nome" value="${esc(t.nome)}" autocomplete="off" placeholder="Produto"></label>
+    <label class="nd-campo nm">Nome<textarea class="nd-inp" data-i="${i}" data-k="nome" rows="1" autocomplete="off" placeholder="Produto e dose, por exemplo Stay Up 0,3 L/ha">${esc(t.nome)}</textarea></label>
     <label class="nd-campo ds">Vazão (L/ha)<input class="nd-inp" data-i="${i}" data-k="dose" value="${esc(t.dose)}" inputmode="decimal" placeholder="a definir"></label>
     <button class="nd-btn icone leve rm" type="button" data-rm="${i}" aria-label="Remover ${esc(t.nome || t.cod)}" ${S.trats.length <= 2 ? 'aria-disabled="true" title="Mínimo de 2 tratamentos"' : ""}><svg class="nd-ic" aria-hidden="true"><use href="#i-trash-2"/></svg></button>
   </div>`).join("");
+  $("trs").querySelectorAll("textarea").forEach(crescer);
   $("btnAddTr").disabled = S.trats.length >= MAX_TRATS;
   const n = S.trats.length;
   [...$("modo").children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.modo)));
@@ -992,6 +995,9 @@ $("btnMedir").addEventListener("click", () => {
   $("mapMsg").textContent = "Toque no primeiro ponto, em cima de uma linha de plantio.";
   if (window.innerWidth < 1100) $("mapa").scrollIntoView({behavior:"smooth", block:"center"});
 });
+$("trs").addEventListener("input", e => { if (e.target.matches("textarea")) crescer(e.target); });
+document.querySelector('details[data-dobra="trat"]').addEventListener("toggle", e => { if (e.target.open) $("trs").querySelectorAll("textarea").forEach(crescer); });
+$("trs").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("textarea")) { e.preventDefault(); e.target.blur(); } }); // Enter confirma o nome (não quebra linha)
 $("trs").addEventListener("change", e => {
   const el = e.target, i = +el.dataset.i, k = el.dataset.k; if (!S.trats[i] || !k) return;
   let v = el.value.trim();
