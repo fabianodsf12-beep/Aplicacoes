@@ -161,6 +161,9 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding-block:0 32px}
 .btn.baixa:disabled{opacity:.45;cursor:not-allowed}
 .srow .who{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;align-items:center;min-height:44px;cursor:pointer}
 .srow.on{border-color:var(--green);background:var(--soft)}
+.editbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:16px;padding:10px 16px;border:1px solid var(--green);border-radius:10px;background:var(--soft)}
+.editbar b{font-family:var(--display);font-size:18px;color:var(--title)}
+.editbar p{margin:2px 0 0;font-size:14px;color:var(--ink)}
 @media (max-width:560px){.sbar .n{display:none}.sbar{justify-content:space-between}}
 .btn.sm{min-height:44px}
 .btn.danger{color:#fff;background:var(--bad);border-color:var(--bad)}
@@ -209,6 +212,10 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding-block:0 32px}
 </nav>
 
 <div class="view" id="view-novo">
+<div class="editbar" id="editbar" role="status" hidden>
+  <div><b id="edit-t"></b><p id="edit-m"></p></div>
+  <button type="button" class="btn sm" id="edit-x">Cancelar edição</button>
+</div>
 <div class="cols">
   <div class="stack">
     <section class="card" aria-labelledby="h1">
@@ -868,12 +875,12 @@ function sheetChanged() {
 }
 function limpaBtns() {
   const b = q => document.querySelector(`[data-limpa="${q}"]`);
-  b("sheet").hidden = !pool.sheet; b("tif").hidden = !pool.rasters.length;
+  b("sheet").hidden = !pool.sheet; b("tif").hidden = !pool.rasters.length && !pool.ras;
 }
 document.querySelectorAll("[data-limpa]").forEach(b => b.addEventListener("click", async e => {
   e.stopPropagation();
   if (b.dataset.limpa === "sheet") { pool.sheet = null; $("f-row").hidden = true; slot("sheet", "wait", "Aguardando", "", ""); renderRead(); vazaoHint(); }
-  else { pool.rasters = []; pool.ras = null; pool.path = null; slot("tif", "wait", "Aguardando", "", ""); if (pool.shp) await readGeo(); }
+  else { pool.rasters = []; pool.ras = null; pool.path = null; pool.detSalvo = null; pool.tifNomes = null; slot("tif", "wait", "Aguardando", "", ""); if (pool.shp) await readGeo(); }
   limpaBtns(); validate();
 }));
 $("f-row").addEventListener("click", e => e.stopPropagation());
@@ -901,8 +908,8 @@ async function readGeo() {
     slot("tif", "got", "Recebido", pool.rasters.map(t => t.name).join(", "), "Lendo o mapa…");
     try { hdr = Core.tiffHeader(pool.rasters[0].buf); } catch (e) { slot("tif", "err", "Erro", pool.rasters.map(t => t.name).join(", "), e.message); pool.ras = null; }
   }
-  pool.rings = null; pool.lonlat = null;
-  if (pool.shp) {
+  if (!(pool.shp && pool.shp.salvo)) { pool.rings = null; pool.lonlat = null; }
+  if (pool.shp && !pool.shp.salvo) {
     try {
       const raw = Core.parseShp(pool.shp.buf);
       const geo = !/PROJCS/i.test(pool.shp.prj) && raw[0].every(([x, y]) => Math.abs(x) <= 180 && Math.abs(y) <= 90);
@@ -918,12 +925,14 @@ async function readGeo() {
       pool.rings = rings; pool.shpHa = Core.ringsArea(rings) / 1e4;
       slot("shp", "ok", "Lido", pool.shp.name, `Limite com ${nf(pool.shpHa, 2)} ha`);
     } catch (e) { slot("shp", "err", "Erro", pool.shp.name, e.message); }
+    if (!hdr && pool.ras) pool.path = pool.rings ? Core.ringsPath(pool.rings, pool.ras.frame) : null;
   }
   if (hdr) {
     try {
       $("prog").hidden = false;
       pool.ras = await Core.processRasters(pool.rasters, pool.rings, f => { $("prog").firstElementChild.style.width = Math.round(f * 100) + "%"; $("busy-bar").style.width = Math.round((0.28 + 0.72 * f) * 100) + "%"; });
       pool.path = pool.rings ? Core.ringsPath(pool.rings, pool.ras.frame) : null;
+      pool.detSalvo = null; pool.tifNomes = null;
       slot("tif", "ok", "Lido", pool.rasters.map(t => t.name).join(", "), `${nf(pool.ras.sprayedHa, 2)} ha com bico aberto em ${nf(pool.ras.coveredHa, 2)} ha percorridos`);
     } catch (e) { pool.ras = null; slot("tif", "err", "Erro", pool.rasters.map(t => t.name).join(", "), e.message); }
     $("prog").hidden = true;
@@ -984,7 +993,7 @@ function model() {
     allPriced: priced.length === prods.length,
     tk: {c: Math.ceil(conv / tanque), l: Math.ceil(VOL / tanque)},
     sheet: r, ras, path: pool.path, shpHa: pool.shp && pool.rings ? pool.shpHa : null, lonlat: pool.lonlat,
-    files: {sheet: pool.sheet.name, shp: pool.shp && pool.shp.name, tif: pool.rasters.map(t => t.name)}
+    files: {sheet: pool.sheet.name, shp: pool.shp && pool.shp.name, tif: pool.rasters.length ? pool.rasters.map(t => t.name) : pool.tifNomes || []}
   };
   M.rateField = VOL / TOTAL; M.rateSpot = APL ? VOL / APL : null;
   const a = M.alerts = [], u = r.units || {};
@@ -1487,14 +1496,14 @@ $("gen").onclick = async () => {
     await step("Desenhando o mapa de infestação", 0.38);
     drawMap($("cv-dens"), "dens", M);
     await step("Preparando o detalhe ampliado", 0.52);
-    const det = await makeDetail(M).catch(() => null);
+    const det = pool.rasters.length ? await makeDetail(M).catch(() => null) : pool.detSalvo || null;
     await step("Montando a capa", 0.64);
     await logoReady;
     const doc = await buildPDF(M, $("cv-pts"), $("cv-dens"), det, step);
     await step("Finalizando o arquivo PDF", 0.93);
     const blob = doc.output("blob");
     await step("Pronto", 1);
-    LAST = {blob, name: fileName(M), M};
+    LAST = {blob, name: fileName(M), M, det, base: {sheet: pool.sheet, shp: pool.shp && {name: pool.shp.name}, rings: pool.rings, shpHa: pool.shpHa, lonlat: pool.lonlat, ras: pool.ras, path: pool.path, tifNomes: M.files.tif}};
     window.__lastPdf = blob;
     $("r-sub").textContent = `Fazenda ${M.fazenda} · Talhão ${M.talhao}${M.data ? " · " + M.data : ""} · PDF com ${doc.getNumberOfPages()} páginas`;
     $("r-kpis").innerHTML = [
@@ -1518,7 +1527,7 @@ $("gen").onclick = async () => {
 const cap = name => window.claude && window.claude.use ? window.claude.use(name) : Promise.resolve(null);
 const norm2 = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const isId = s => /^[0-9a-f]{32}$/.test(String(s || ""));
-let DBS = null, ASSETS = null, SAVED = [], savedState = "loading", pendingDel = null, toastT = null;
+let DBS = null, ASSETS = null, SAVED = [], savedState = "loading", pendingDel = null, toastT = null, EDIT = null;
 const SEL = new Set();
 let VISIVEIS = [];
 
@@ -1530,6 +1539,7 @@ function saveBtnState() {
   const b = $("save-rep"), ok = DBS && ASSETS;
   b.disabled = !ok;
   b.title = ok ? "" : "Para salvar, abra a página no claude.ai com permissão de edição do artefato.";
+  b.textContent = EDIT ? "Salvar alterações" : "Salvar relatório";
 }
 function resetForm() {
   ["f-fazenda", "f-talhao", "f-vazao", "f-tanque"].forEach(id => { $(id).value = ""; });
@@ -1538,26 +1548,40 @@ function resetForm() {
   ["sheet", "shp", "tif"].forEach(id => slot(id, "wait", "Aguardando", "", "")); limpaBtns();
   $("f-row").hidden = true; $("read-chips").hidden = true; $("vazao-hint").hidden = true;
   $("result").hidden = true; $("save-msg").textContent = ""; LAST = null; window.__lastPdf = null;
+  pool.detSalvo = null; pool.tifNomes = null; EDIT = null; editBar();
   validate(); window.scrollTo({top: 0});
 }
 async function saveReport() {
   if (!LAST || !DBS || !ASSETS) return;
   const b = $("save-rep"); b.disabled = true; b.textContent = "Salvando…";
-  const M = LAST.M, step = busy("Salvando relatório…");
+  const M = LAST.M, step = busy(EDIT ? "Salvando alterações…" : "Salvando relatório…"), novos = [];
   try {
-    await step("Enviando o PDF", 0.3);
-    const up = await ASSETS.upload(LAST.blob, {type: "application/pdf"});
+    await step("Enviando o PDF", 0.25);
+    const up = await ASSETS.upload(LAST.blob, {type: "application/pdf"}); novos.push(up.id);
+    /* dados já lidos dos arquivos, para poder editar depois sem carregar tudo de novo */
+    await step("Guardando os dados para editar depois", 0.5);
+    let pac = null;
+    try {
+      const json = await empacota(LAST);
+      if (json.size < 19 * 1024 * 1024) { pac = await ASSETS.upload(json, {type: "application/json"}); novos.push(pac.id); }
+    } catch (e) { pac = null; }
     await step("Registrando nos salvos", 0.8);
     const rec = {
       fazenda: M.fazenda, talhao: M.talhao, data: M.data, maquina: M.maquina || "", modo: M.modo,
       areaTalhao: M.TOTAL, areaAplicada: M.APL, agua: M.saved, economia: M.sp, rsTot: M.rsTot,
       vazao: M.vazao, tanque: M.tanque, produtos: M.prods.map(p => ({n: p.n, d: p.d, u: p.u, preco: p.price})),
-      pdf: up.id, arquivo: LAST.name, tamanho: up.sizeBytes, criadoEm: new Date().toISOString()
+      pdf: up.id, pacote: pac ? pac.id : null, arquivo: LAST.name, tamanho: up.sizeBytes + (pac ? pac.sizeBytes : 0),
+      criadoEm: EDIT ? EDIT.criadoEm || new Date().toISOString() : new Date().toISOString()
     };
-    try { await DBS.collection("relatorios").add(rec); }
-    catch (e) { await ASSETS.delete(up.id).catch(() => {}); throw e; }
+    if (EDIT) rec.editadoEm = new Date().toISOString();
+    const antigo = EDIT;
+    try {
+      if (antigo) await DBS.doc("relatorios/" + antigo.id).set(rec);
+      else await DBS.collection("relatorios").add(rec);
+    } catch (e) { for (const id of novos) await ASSETS.delete(id).catch(() => {}); throw e; }
+    if (antigo) for (const id of [antigo.pdf, antigo.pacote]) if (isId(id) && !novos.includes(id)) await ASSETS.delete(id).catch(() => {});
     resetForm();
-    toast(`Relatório salvo: Fazenda ${esc(M.fazenda)} · Talhão ${esc(M.talhao)}. <a href="#salvos">Ver salvos</a>`);
+    toast(`${antigo ? "Alterações salvas" : "Relatório salvo"}: Fazenda ${esc(M.fazenda)} · Talhão ${esc(M.talhao)}.${pac ? "" : " Sem os dados para editar depois."} <a href="#salvos">Ver salvos</a>`);
   } catch (e) {
     const c = e && e.code;
     $("save-msg").textContent = c === "quota_or_state" || c === "quota_exceeded" ? "O espaço do artefato está cheio. Exclua relatórios antigos em Salvos e tente de novo."
@@ -1566,7 +1590,83 @@ async function saveReport() {
       : `Não foi possível salvar (${c || "erro"}). Clique em Salvar para tentar de novo.`;
   }
   unbusy();
-  b.textContent = "Salvar relatório"; saveBtnState();
+  saveBtnState();
+}
+
+/* ---------- pacote de edição: o que foi lido dos arquivos, em JSON ---------- */
+const gz = async u8 => {
+  if (!window.CompressionStream) return {z: 0, b: u8};
+  return {z: 1, b: new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer())};
+};
+const ungz = async (u8, z) => z ? new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()) : u8;
+const toB64 = u8 => new Promise((ok, falha) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = falha; fr.readAsDataURL(new Blob([u8])); });
+const fromB64 = async b => new Uint8Array(await (await fetch("data:application/octet-stream;base64," + b)).arrayBuffer());
+async function bin(u8) { const g = await gz(u8); return {z: g.z, n: u8.length, b: await toB64(g.b)}; }
+async function unbin(o) { return ungz(await fromB64(o.b), o.z); }
+async function empacota(L) {
+  const B = L.base, r = B.ras;
+  const ras = {...r, q: await bin(r.q), pts: {...r.pts, f: await bin(r.pts.f)}};
+  const det = L.det ? {png: L.det.cv.toDataURL("image/png"), size: L.det.size, gx: L.det.gx, gy: L.det.gy, frac: L.det.frac} : null;
+  const pac = {versao: 1, sheet: B.sheet, shp: B.shp, rings: B.rings, shpHa: B.shpHa, lonlat: B.lonlat, path: B.path, tifNomes: B.tifNomes, ras, det};
+  return new Blob([JSON.stringify(pac)], {type: "application/json"});
+}
+async function desempacota(pac) {
+  const ras = {...pac.ras, q: await unbin(pac.ras.q), pts: {...pac.ras.pts, f: await unbin(pac.ras.pts.f)}};
+  let det = null;
+  if (pac.det && /^data:image\/png;base64,/.test(pac.det.png)) {
+    const img = new Image(); img.src = pac.det.png; await img.decode();
+    const cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    cv.getContext("2d").drawImage(img, 0, 0);
+    det = {cv, size: pac.det.size, gx: pac.det.gx, gy: pac.det.gy, frac: pac.det.frac};
+  }
+  return {ras, det};
+}
+
+/* ---------- editar um relatório salvo ---------- */
+function editBar() {
+  $("editbar").hidden = !EDIT; saveBtnState();
+  if (!EDIT) return;
+  $("edit-t").textContent = `Editando: Fazenda ${EDIT.fazenda} · Talhão ${EDIT.talhao}`;
+  $("edit-m").textContent = EDIT.semPacote
+    ? "Este relatório foi salvo antes de existir a edição. Os dados do formulário já estão preenchidos; carregue de novo a planilha, o mapa e o limite do talhão. Ao salvar, ele substitui o antigo."
+    : "Os arquivos e os dados já estão carregados. Mude o que precisar, gere o PDF de novo e clique em Salvar alterações: ele substitui o antigo.";
+}
+$("edit-x").onclick = () => { resetForm(); location.hash = "#salvos"; };
+async function editar(r) {
+  sMsg("");
+  const step = busy("Abrindo o relatório…");
+  try {
+    let dados = null;
+    if (isId(r.pacote)) {
+      await step("Buscando os dados salvos", 0.3);
+      const res = await fetch("/_blob/" + r.pacote);
+      if (!res.ok) throw {code: "http_" + res.status};
+      await step("Lendo o mapa", 0.6);
+      const pac = await res.json();
+      dados = {pac, ...(await desempacota(pac))};
+    }
+    resetForm();
+    $("f-fazenda").value = r.fazenda || ""; $("f-talhao").value = r.talhao || "";
+    $("f-vazao").value = r.vazao != null ? String(r.vazao) : ""; $("f-tanque").value = r.tanque != null ? String(r.tanque) : "";
+    products = (r.produtos || []).map(p => ({n: p.n || "", d: p.d != null ? String(p.d) : "", u: p.u || "L", p: p.preco != null ? String(p.preco) : ""}));
+    if (!products.length) products = [{n: "", d: "", u: "L", p: ""}];
+    renderProducts();
+    if (dados) {
+      const P = dados.pac;
+      pool.sheet = P.sheet; sheetChanged(); slot("sheet", "ok", "Do salvo", pool.sheet.name, $("slot-sheet").querySelector(".msg").textContent);
+      if (P.shp) { pool.shp = {name: P.shp.name, salvo: true}; pool.rings = P.rings; pool.shpHa = P.shpHa; pool.lonlat = P.lonlat; slot("shp", "ok", "Do salvo", P.shp.name, `Limite com ${nf(P.shpHa, 2)} ha`); }
+      pool.ras = dados.ras; pool.path = P.path; pool.detSalvo = dados.det; pool.tifNomes = P.tifNomes || [];
+      slot("tif", "ok", "Do salvo", pool.tifNomes.join(", "), `${nf(pool.ras.sprayedHa, 2)} ha com bico aberto em ${nf(pool.ras.coveredHa, 2)} ha percorridos`);
+      limpaBtns();
+    }
+    EDIT = {id: r.id, fazenda: r.fazenda, talhao: r.talhao, pdf: r.pdf, pacote: r.pacote, criadoEm: r.criadoEm, semPacote: !dados};
+    editBar(); validate();
+    unbusy();
+    location.hash = "#novo"; window.scrollTo({top: 0});
+  } catch (e) {
+    unbusy();
+    sMsg(`Não foi possível abrir este relatório para editar (${esc(e && e.code || "erro")}). Tente de novo.`);
+  }
 }
 $("save-rep").onclick = saveReport;
 
@@ -1584,13 +1684,13 @@ function renderSaved() {
   if (!rows.length) { list.innerHTML = `<p class="empty">Nenhum relatório encontrado para “${esc($("q").value.trim())}”.</p>`; return; }
   const when = s => { const d = new Date(s); return isNaN(d) ? "—" : d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}); };
   list.innerHTML = rows.map(r => `<div class="srow${SEL.has(r.id) ? " on" : ""}">
-    <label class="who"><input type="checkbox" data-sel="${esc(r.id)}"${SEL.has(r.id) ? " checked" : ""}${isId(r.pdf) ? "" : " disabled"} aria-label="Selecionar Fazenda ${esc(r.fazenda)}, Talhão ${esc(r.talhao)}"><div><div class="t">Fazenda ${esc(r.fazenda)} · Talhão ${esc(r.talhao)}</div><div class="m">Aplicação em ${esc(r.data || "—")}${r.maquina ? " · " + esc(r.maquina) : ""} · salvo em ${when(r.criadoEm)}</div></div></label>
+    <label class="who"><input type="checkbox" data-sel="${esc(r.id)}"${SEL.has(r.id) ? " checked" : ""}${isId(r.pdf) ? "" : " disabled"} aria-label="Selecionar Fazenda ${esc(r.fazenda)}, Talhão ${esc(r.talhao)}"><div><div class="t">Fazenda ${esc(r.fazenda)} · Talhão ${esc(r.talhao)}</div><div class="m">Aplicação em ${esc(r.data || "—")}${r.maquina ? " · " + esc(r.maquina) : ""} · salvo em ${when(r.criadoEm)}${r.editadoEm ? " · editado em " + when(r.editadoEm) : ""}</div></div></label>
     <div><div class="k">Área aplicada</div><div class="v">${nf(+r.areaAplicada, 2)} de ${nf(+r.areaTalhao, 2)} ha</div></div>
     <div><div class="k">Água economizada</div><div class="v">${nf(+r.agua)} L · ${pct(+r.economia)}</div></div>
     <div><div class="k">Herbicida economizado</div><div class="v">${r.rsTot != null ? brl(+r.rsTot) : pct(+r.economia)}</div></div>
     <div class="act">${pendingDel === r.id
       ? `<span class="hint">Excluir este relatório?</span><button type="button" class="btn sm danger" data-delok="${esc(r.id)}">Excluir</button><button type="button" class="btn sm" data-delno="1">Cancelar</button>`
-      : ASSETS ? `<button type="button" class="btn sm x" data-del="${esc(r.id)}">Excluir</button>` : ""}</div>
+      : ASSETS ? `<button type="button" class="btn sm" data-edit="${esc(r.id)}">Editar</button><button type="button" class="btn sm x" data-del="${esc(r.id)}">Excluir</button>` : ""}</div>
   </div>`).join("");
 }
 function sMsg(html) { const m = $("s-msg"); m.hidden = !html; m.innerHTML = html || ""; }
@@ -1598,6 +1698,7 @@ $("q").addEventListener("input", renderSaved);
 $("slist").addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
   const find = id => SAVED.find(r => r.id === id);
+  if (t.dataset.edit) { const r = find(t.dataset.edit); if (r) editar(r); return; }
   if (t.dataset.del) { pendingDel = t.dataset.del; renderSaved(); return; }
   if (t.dataset.delno) { pendingDel = null; renderSaved(); return; }
   if (t.dataset.delok) {
@@ -1605,7 +1706,8 @@ $("slist").addEventListener("click", async e => {
     t.disabled = true;
     try {
       await DBS.doc("relatorios/" + r.id).delete();
-      if (ASSETS && isId(r.pdf)) await ASSETS.delete(r.pdf).catch(() => {});
+      if (ASSETS) for (const id of [r.pdf, r.pacote]) if (isId(id)) await ASSETS.delete(id).catch(() => {});
+      if (EDIT && EDIT.id === r.id) resetForm();
       sMsg(`Relatório da Fazenda ${esc(r.fazenda)} · Talhão ${esc(r.talhao)} excluído.`);
     } catch (err) { sMsg(`Não foi possível excluir (${esc(err && err.code || "erro")}).`); renderSaved(); }
     return;
