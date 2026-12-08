@@ -13,13 +13,13 @@
 :root{
   --petrol:#01252B;--leaf:#04954D;--green:#007637;--green2:#04B365;
   --bg:#F2F5F3;--panel:#FFFFFF;--head:#FFFFFF;--ink:#16252B;--title:#01252B;--muted:#56666B;--line:#D9E2DE;
-  --soft:#E8F5EC;--field:#F6F9F7;--warn-bg:#FFF4D6;--warn:#7A5200;--bad:#B3261E;--bad-bg:#FCE8E6;
+  --soft:#E8F5EC;--field:#F6F9F7;--warn-bg:#FFF4D6;--warn:#7A5200;--bad:#B3261E;--bad-bg:#FCE8E6;--on-green:#FFFFFF;
   --conv:#A3AEAA;--spot:#D87332;
   --display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
   --body:'Barlow','Segoe UI',system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0D191D;--panel:#14242A;--head:#14242A;--ink:#E3ECEA;--title:#E3ECEA;--muted:#9FB2B0;--line:#24383E;--soft:#163328;--field:#10202A;--warn-bg:#3A3015;--warn:#F0C65A;--bad:#F2A097;--bad-bg:#3D1F1C;--green:#04B365;--conv:#6E7C78;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0D191D;--panel:#14242A;--head:#14242A;--ink:#E3ECEA;--title:#E3ECEA;--muted:#9FB2B0;--line:#24383E;--soft:#163328;--field:#10202A;--warn-bg:#3A3015;--warn:#F0C65A;--bad:#F2A097;--bad-bg:#3D1F1C;--green:#04B365;--conv:#6E7C78;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0D191D;--panel:#14242A;--head:#14242A;--ink:#E3ECEA;--title:#E3ECEA;--muted:#9FB2B0;--line:#24383E;--soft:#163328;--field:#10202A;--warn-bg:#3A3015;--warn:#F0C65A;--bad:#F2A097;--bad-bg:#3D1F1C;--on-green:#0D191D;--green:#04B365;--conv:#6E7C78;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D191D;--panel:#14242A;--head:#14242A;--ink:#E3ECEA;--title:#E3ECEA;--muted:#9FB2B0;--line:#24383E;--soft:#163328;--field:#10202A;--warn-bg:#3A3015;--warn:#F0C65A;--bad:#F2A097;--bad-bg:#3D1F1C;--on-green:#0D191D;--green:#04B365;--conv:#6E7C78;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
@@ -152,6 +152,17 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding-block:0 32px}
 .srow .v{font-weight:600;font-variant-numeric:tabular-nums}
 .srow .act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .btn.sm{font-size:14px;padding:7px 12px}
+.sbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.sbar .n{flex:1 1 auto;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
+.chk input,.srow .who input{width:22px;height:22px;margin:0;accent-color:var(--green);cursor:pointer;flex:none}
+.chk input:focus-visible,.srow .who input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.btn.baixa{background:var(--green);border-color:var(--green);color:var(--on-green);min-height:44px}
+.btn.baixa:disabled{opacity:.45;cursor:not-allowed}
+.srow .who{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;align-items:center;min-height:44px;cursor:pointer}
+.srow.on{border-color:var(--green);background:var(--soft)}
+@media (max-width:560px){.sbar .n{display:none}.sbar{justify-content:space-between}}
+.btn.sm{min-height:44px}
 .btn.danger{color:#fff;background:var(--bad);border-color:var(--bad)}
 .empty{color:var(--muted);font-size:15px;padding:18px;border:1.5px dashed var(--line);border-radius:10px;text-align:center}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--petrol);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);font-size:15px}
@@ -280,6 +291,11 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding-block:0 32px}
   <div class="saved-top">
     <div class="ch"><div><h2 id="hs">Relatórios salvos</h2><p>Todos os relatórios guardados neste artefato, do mais novo para o mais antigo</p></div></div>
     <input id="q" type="search" placeholder="Buscar fazenda, talhão, data ou produto" aria-label="Buscar relatórios salvos" autocomplete="off">
+  </div>
+  <div class="sbar" id="sbar" hidden>
+    <label class="chk"><input type="checkbox" id="sel-all"> Selecionar todos</label>
+    <span class="n" id="sel-n" aria-live="polite">Marque os relatórios que quer baixar</span>
+    <button type="button" class="btn baixa" id="dl-sel" disabled>Baixar PDF</button>
   </div>
   <p class="hint" id="s-msg" hidden></p>
   <div class="slist" id="slist"><p class="empty">Carregando relatórios salvos…</p></div>
@@ -1503,6 +1519,8 @@ const cap = name => window.claude && window.claude.use ? window.claude.use(name)
 const norm2 = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const isId = s => /^[0-9a-f]{32}$/.test(String(s || ""));
 let DBS = null, ASSETS = null, SAVED = [], savedState = "loading", pendingDel = null, toastT = null;
+const SEL = new Set();
+let VISIVEIS = [];
 
 function toast(html) {
   const el = $("toast"); el.innerHTML = html; el.hidden = false;
@@ -1555,22 +1573,24 @@ $("save-rep").onclick = saveReport;
 function renderSaved() {
   $("cnt").hidden = !SAVED.length; $("cnt").textContent = SAVED.length;
   const list = $("slist");
+  $("sbar").hidden = savedState !== "ok" || !SAVED.length; VISIVEIS = [];
   if (savedState === "off") { list.innerHTML = `<p class="empty">Os relatórios salvos aparecem com a página aberta no claude.ai ou no app do Claude.</p>`; return; }
   if (savedState === "error") { list.innerHTML = `<p class="empty">Não foi possível carregar os relatórios salvos. Recarregue a página.</p>`; return; }
   if (savedState === "loading") return;
   if (!SAVED.length) { list.innerHTML = `<p class="empty">Nenhum relatório salvo ainda. Gere um relatório em <a href="#novo">Novo relatório</a> e clique em Salvar.</p>`; return; }
   const q = norm2($("q").value.trim());
   const rows = SAVED.filter(r => !q || norm2([r.fazenda, "talhao " + r.talhao, r.data, r.maquina, (r.produtos || []).map(p => p.n).join(" ")].join(" ")).includes(q));
+  VISIVEIS = rows; selBar();
   if (!rows.length) { list.innerHTML = `<p class="empty">Nenhum relatório encontrado para “${esc($("q").value.trim())}”.</p>`; return; }
   const when = s => { const d = new Date(s); return isNaN(d) ? "—" : d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}); };
-  list.innerHTML = rows.map(r => `<div class="srow">
-    <div class="who"><div class="t">Fazenda ${esc(r.fazenda)} · Talhão ${esc(r.talhao)}</div><div class="m">Aplicação em ${esc(r.data || "—")}${r.maquina ? " · " + esc(r.maquina) : ""} · salvo em ${when(r.criadoEm)}</div></div>
+  list.innerHTML = rows.map(r => `<div class="srow${SEL.has(r.id) ? " on" : ""}">
+    <label class="who"><input type="checkbox" data-sel="${esc(r.id)}"${SEL.has(r.id) ? " checked" : ""}${isId(r.pdf) ? "" : " disabled"} aria-label="Selecionar Fazenda ${esc(r.fazenda)}, Talhão ${esc(r.talhao)}"><div><div class="t">Fazenda ${esc(r.fazenda)} · Talhão ${esc(r.talhao)}</div><div class="m">Aplicação em ${esc(r.data || "—")}${r.maquina ? " · " + esc(r.maquina) : ""} · salvo em ${when(r.criadoEm)}</div></div></label>
     <div><div class="k">Área aplicada</div><div class="v">${nf(+r.areaAplicada, 2)} de ${nf(+r.areaTalhao, 2)} ha</div></div>
     <div><div class="k">Água economizada</div><div class="v">${nf(+r.agua)} L · ${pct(+r.economia)}</div></div>
     <div><div class="k">Herbicida economizado</div><div class="v">${r.rsTot != null ? brl(+r.rsTot) : pct(+r.economia)}</div></div>
     <div class="act">${pendingDel === r.id
       ? `<span class="hint">Excluir este relatório?</span><button type="button" class="btn sm danger" data-delok="${esc(r.id)}">Excluir</button><button type="button" class="btn sm" data-delno="1">Cancelar</button>`
-      : `<button type="button" class="btn sm dark" data-dl="${esc(r.id)}"${isId(r.pdf) ? "" : " disabled"}>Baixar PDF</button>${ASSETS ? `<button type="button" class="btn sm x" data-del="${esc(r.id)}">Excluir</button>` : ""}`}</div>
+      : ASSETS ? `<button type="button" class="btn sm x" data-del="${esc(r.id)}">Excluir</button>` : ""}</div>
   </div>`).join("");
 }
 function sMsg(html) { const m = $("s-msg"); m.hidden = !html; m.innerHTML = html || ""; }
@@ -1590,22 +1610,87 @@ $("slist").addEventListener("click", async e => {
     } catch (err) { sMsg(`Não foi possível excluir (${esc(err && err.code || "erro")}).`); renderSaved(); }
     return;
   }
-  if (t.dataset.dl) {
-    const r = find(t.dataset.dl); if (!r || !isId(r.pdf)) return;
-    const label = t.textContent; t.disabled = true; t.textContent = "Preparando…"; sMsg("");
-    try {
-      const res = await fetch("/_blob/" + r.pdf);
-      if (!res.ok) throw {code: "http_" + res.status};
-      const blob = await res.blob();
-      const dl = await cap("downloads");
-      if (!dl) throw {code: "unavailable"};
-      await dl.save({filename: r.arquivo || "Relatorio WEED-IT.pdf", data: blob});
-    } catch (err) {
-      if (!(err && err.code === "declined")) sMsg(`Não foi possível baixar daqui. <a href="/_blob/${r.pdf}" target="_blank" rel="noopener">Abrir o PDF numa nova aba</a>.`);
-    }
-    t.disabled = false; t.textContent = label;
-  }
 });
+
+/* ---------- seleção e download de um ou vários PDFs ---------- */
+function selBar() {
+  const n = SEL.size, vis = VISIVEIS.filter(r => isId(r.pdf)), marcados = vis.filter(r => SEL.has(r.id)).length;
+  const all = $("sel-all");
+  all.checked = vis.length > 0 && marcados === vis.length; all.indeterminate = marcados > 0 && marcados < vis.length;
+  all.disabled = !vis.length;
+  $("sel-n").textContent = !n ? "Marque os relatórios que quer baixar" : n === 1 ? "1 relatório selecionado" : `${n} relatórios selecionados · vão num PDF só`;
+  const b = $("dl-sel"); b.disabled = !n;
+  b.textContent = n > 1 ? `Baixar ${n} em um PDF` : "Baixar PDF";
+}
+$("slist").addEventListener("change", e => {
+  const c = e.target.closest("input[data-sel]"); if (!c) return;
+  if (c.checked) SEL.add(c.dataset.sel); else SEL.delete(c.dataset.sel);
+  c.closest(".srow").classList.toggle("on", c.checked); selBar();
+});
+$("sel-all").addEventListener("change", e => {
+  VISIVEIS.filter(r => isId(r.pdf)).forEach(r => e.target.checked ? SEL.add(r.id) : SEL.delete(r.id));
+  renderSaved();
+});
+let pdfLib = null;
+function carregaPdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return pdfLib || (pdfLib = new Promise((ok, falha) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
+    sc.onload = () => window.PDFLib ? ok(window.PDFLib) : falha({code: "pdflib"});
+    sc.onerror = () => { pdfLib = null; falha({code: "pdflib"}); };
+    document.head.appendChild(sc);
+  }));
+}
+const semAcento = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\\/:*?"<>|]/g, "-");
+function nomeJunto(rs) {
+  const faz = [...new Set(rs.map(r => r.fazenda))], hoje = new Date().toLocaleDateString("pt-BR").replace(/\//g, "-");
+  return semAcento(`Relatorios WEED-IT - ${faz.length === 1 ? faz[0] : "varias fazendas"} - ${rs.length} relatorios - ${hoje}.pdf`);
+}
+async function baixaSelecionados() {
+  /* na ordem da lista (do mais novo para o mais antigo) */
+  const rs = SAVED.filter(r => SEL.has(r.id) && isId(r.pdf));
+  if (!rs.length) return;
+  const b = $("dl-sel"), label = b.textContent; b.disabled = true; b.textContent = "Preparando…"; sMsg("");
+  const step = rs.length > 1 ? busy(`Juntando ${rs.length} relatórios…`) : null;
+  let url = null;
+  try {
+    const blobs = [];
+    for (let i = 0; i < rs.length; i++) {
+      if (step) await step(`Buscando o PDF ${i + 1} de ${rs.length}`, (i + 0.5) / (rs.length + 1));
+      const res = await fetch("/_blob/" + rs[i].pdf);
+      if (!res.ok) throw {code: "http_" + res.status, r: rs[i]};
+      blobs.push(await res.blob());
+    }
+    let blob = blobs[0], nome = rs[0].arquivo || "Relatorio WEED-IT.pdf";
+    if (rs.length > 1) {
+      await step("Juntando num arquivo só", rs.length / (rs.length + 1));
+      const {PDFDocument} = await carregaPdfLib();
+      const out = await PDFDocument.create();
+      for (const bl of blobs) {
+        const src = await PDFDocument.load(await bl.arrayBuffer());
+        (await out.copyPages(src, src.getPageIndices())).forEach(pg => out.addPage(pg));
+      }
+      out.setTitle(`Relatórios WEED-IT (${rs.length})`); out.setProducer("Nadiana Agronegócios");
+      blob = new Blob([await out.save()], {type: "application/pdf"}); nome = nomeJunto(rs);
+      await step("Pronto", 1);
+    }
+    url = URL.createObjectURL(blob);
+    const dl = await cap("downloads");
+    if (!dl) throw {code: "unavailable"};
+    if (step) unbusy();
+    await dl.save({filename: nome, data: blob});
+  } catch (err) {
+    if (step) unbusy();
+    const c = err && err.code;
+    if (c === "declined") {}
+    else if (c === "pdflib") sMsg("Não foi possível carregar a ferramenta que junta os PDFs. Confira a internet e tente de novo.");
+    else if (url) sMsg(`Não foi possível baixar daqui. <a href="${url}" target="_blank" rel="noopener">Abrir o PDF numa nova aba</a>.`);
+    else sMsg(`Não foi possível buscar o PDF${err && err.r ? ` da Fazenda ${esc(err.r.fazenda)} · Talhão ${esc(err.r.talhao)}` : ""}. Tente de novo.`);
+  }
+  b.textContent = label; b.disabled = !SEL.size;
+}
+$("dl-sel").onclick = baixaSelecionados;
 
 function route() {
   const s = location.hash === "#salvos";
@@ -1623,6 +1708,7 @@ renderProducts(); validate(); route(); saveBtnState();
   if (!DBS) { savedState = "off"; renderSaved(); return; }
   DBS.collection("relatorios").orderBy("criadoEm", "desc").onSnapshot(snap => {
     SAVED = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    [...SEL].forEach(id => { if (!SAVED.some(r => r.id === id)) SEL.delete(id); });
     savedState = "ok"; renderSaved();
   }, () => { savedState = "error"; renderSaved(); });
 })();
