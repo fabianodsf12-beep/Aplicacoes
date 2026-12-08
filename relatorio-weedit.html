@@ -1309,7 +1309,11 @@ async function buildPDF(M, cvP, cvD, det, onStep = async () => {}) {
     ["Calda por hectare do talhão", nf(M.vazao, 1) + " L/ha", nf(M.rateField, 1) + " L/ha", nPct(M.sp)],
     ["Abastecimentos (tanque de " + nf(M.tanque) + " L)", String(M.tk.c), String(M.tk.l), `${M.tk.c - M.tk.l} a menos`]
   ];
-  if (hasRS) cmpRows.push(["Custo com herbicida", brl(M.rsConv), brl(M.rsLoc), `${brl(M.rsTot)} (${nPct(M.sp)})`]);
+  /* custo por hectare: na área total (talhão) e só na área onde o WEED-IT aplicou */
+  const haC = M.rsConv / M.TOTAL, haT = M.rsLoc / M.TOTAL, haA = M.APL ? M.rsLoc / M.APL : null;
+  if (hasRS) cmpRows.push(["Custo com herbicida", brl(M.rsConv), brl(M.rsLoc), `${brl(M.rsTot)} (${nPct(M.sp)})`],
+    ["Custo por hectare · área total", brl(haC) + "/ha", brl(haT) + "/ha", `${brl(haC - haT)}/ha (${nPct(M.sp)})`],
+    ["Custo por hectare · área aplicada", brl(haC) + "/ha", haA != null ? brl(haA) + "/ha" : "—", `só nos ${nf(M.APL, 2)} ha aplicados`]);
   const RH = 7.1, OPS_H = 14 + 31 + 2;  /* título da seção (com folga) + 2 linhas de quadros + espaço */
   const hCmp = 7 + 7.5 + cmpRows.length * RH + 8, hProd = 7 + 7.5 + M.prods.length * RH + (hasRS ? 11 : 0) + 6;
   const room = BOTTOM - y;
@@ -1352,6 +1356,12 @@ async function buildPDF(M, cvP, cvD, det, onStep = async () => {}) {
     F("C7", 11, C.petrol, 0.2); T("TOTAL ECONOMIZADO EM HERBICIDA", ML + 3, y + 7);
     F("C7", 13, C.greenText); T(brl(M.rsTot), R - 3, y + 7.2, {align: "right"});
     y += 11;
+    if (!showCmp) {
+      ensure(7);
+      F("B4", 8.6, C.ink);
+      T(`Custo por hectare: convencional ${brl(haC)}/ha · WEED-IT ${brl(haT)}/ha na área total e ${haA != null ? brl(haA) : "—"}/ha na área aplicada (${nf(M.APL, 2)} ha).`, ML + 3, y + 4.5);
+      y += 7;
+    }
   }
   y += 6;
 
@@ -1532,7 +1542,8 @@ $("gen").onclick = async () => {
       ["Área aplicada", nf(M.APL, 2), "ha", `${pct(M.APL / M.TOTAL)} de ${nf(M.TOTAL, 2)} ha`],
       ["Água economizada", nf(M.saved), "L", `${pct(M.sp)} menos calda`],
       M.rsTot != null ? ["Herbicida economizado", "R$ " + nf(M.rsTot, 0), "", `${pct(M.sp)} menos produto`] : ["Herbicida economizado", nf(M.sp * 100, 1), "%", "menos produto"],
-      ["Abastecimentos evitados", nf(M.tk.c - M.tk.l), "", `${M.tk.c} → ${M.tk.l} tanques de ${nf(M.tanque)} L`]
+      ["Abastecimentos evitados", nf(M.tk.c - M.tk.l), "", `${M.tk.c} → ${M.tk.l} tanques de ${nf(M.tanque)} L`],
+      ...(M.rsTot != null ? [["Custo por hectare", "R$ " + nf(M.rsLoc / M.TOTAL, 2), "/ha", `WEED-IT na área total · R$ ${nf(M.rsLoc / M.APL, 2)}/ha na área aplicada`]] : [])
     ].map(([l, v, u, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}${u ? `<small>${u}</small>` : ""}</div><div class="s">${s}</div></div>`).join("");
     $("r-alerts").hidden = !M.alerts.length;
     $("r-alerts").innerHTML = M.alerts.map(a => `<p class="note" style="margin:0"><b>Confira antes de enviar:</b> ${esc(a)}</p>`).join("");
