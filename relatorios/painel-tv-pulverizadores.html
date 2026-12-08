@@ -216,10 +216,10 @@ main{min-height:0;padding:1rem var(--margem-tela);overflow:hidden}
 </section>
 
 <section class="tela t2" id="tela-3" role="tabpanel" aria-label="Por semana" hidden>
-  <div class="cx"><h2>Adequação por semana</h2><p class="sub">Em cada célula, a adequação e a área aplicada. A coluna destacada é a semana escolhida.</p>
+  <div class="cx"><h2>Adequação por semana</h2><p class="sub">Últimas 6 semanas e a safra. Em cada célula, a adequação e a área aplicada; a coluna destacada é a semana escolhida.</p>
     <div class="legq"><span><i style="background:var(--brand-soft)"></i>Na meta: 90% ou mais</span><span><i style="background:var(--warn-bg)"></i>Atenção: 85 a 90%</span><span><i style="background:var(--bad-bg)"></i>Menos de 85%</span><span>PU27: meta 55%</span></div>
     <div class="tab-wrap"><table class="tab" id="tab-matriz"></table></div></div>
-  <div class="cx"><h2>Área fora da dose</h2><p class="sub" id="fora-sub"></p><div class="leg"><span class="c-ab"><i class="q"></i>Abaixo da dose</span><span class="c-ac"><i class="q"></i>Acima da dose</span><span><i class="linha"></i>Meta: até 10%</span></div><div class="graf"><canvas id="g-fora" role="img"></canvas></div></div>
+  <div class="cx"><h2>Área fora da dose</h2><p class="sub" id="fora-sub"></p><div class="leg" style="justify-content:space-between"><span class="c-ab"><i class="q"></i>← Abaixo da dose (faltou)</span><span><i class="linha"></i>Limite de 10% de cada lado · à direita, o total fora</span><span class="c-ac">Acima da dose (sobrou) →<i class="q"></i></span></div><div class="graf"><canvas id="g-fora" role="img"></canvas></div></div>
 </section>
 
 <section class="tela t3" id="tela-4" role="tabpanel" aria-label="Velocidade" hidden>
@@ -331,18 +331,31 @@ function tela1(){
 
 /* tela 2 */
 function tela2(){
-  const cols=SEM.concat(["todas"]), cl=s=>s===semana?" sel":"", tb=document.getElementById("tab-matriz");
+  const ult=SEM.slice(-6), cols=(SEM.includes(semana)&&!ult.includes(semana)?[semana]:[]).concat(ult,["todas"]), cl=s=>s===semana?" sel":"", tb=document.getElementById("tab-matriz");
   const cel=(r,s,m)=>{ if(!r) return '<td class="'+cl(s)+'">–<span class="s">sem aplicação</span></td>'; const st=situacao(r.adeq,m); return '<td class="big '+q(r.adeq,m)+cl(s)+'"><span class="m">'+(st.st!=="bom"?ic(st.ic):"")+pct(r.adeq)+'</span><span class="s">'+n(r.area,0)+' ha</span></td>'; };
   tb.innerHTML='<thead><tr><th>Pulverizador</th>'+cols.map(s=>'<th class="'+cl(s)+'">'+(s==="todas"?"Safra":ROT[s])+'</th>').join("")+'</tr></thead><tbody>'+
     ativas().map(m=>'<tr><td><span class="maqcel '+CLS[m]+'"><i></i>'+m+'</span></td>'+cols.map(s=>cel(de(m,s),s,m)).join("")+'</tr>').join("")+'</tbody><tfoot><tr><td>Juntos</td>'+
     cols.map(s=>{const r=resumo(D.ops.filter(o=>sel.includes(o.frota)&&daSem(s)(o))); return '<td class="'+cl(s)+'">'+(r?pct(r.adeq)+'<span class="s">'+n(r.area,0)+' ha</span>':"–")+'</td>';}).join("")+'</tr></tfoot>';
   const ms=ativas().filter(m=>de(m,semana)).sort((x,y)=>{const a=de(x,semana),b=de(y,semana);return (b.ab+b.ac)-(a.ab+a.ac);});
-  document.getElementById("fora-sub").textContent="Parte da área abaixo e acima da dose, "+txtSem(semana)+". Quanto menor, melhor.";
-  const cfg=NadianaGraficos.barras({rotulos:ms,horizontal:true,unidade:"%",rotuloNaPonta:false,series:[{nome:"Abaixo da dose",dados:ms.map(m=>+de(m,semana).ab.toFixed(1)),token:"graf-6"},{nome:"Acima da dose",dados:ms.map(m=>+de(m,semana).ac.toFixed(1)),token:"graf-8"}]});
-  cfg.options.scales.x.stacked=true; cfg.options.scales.y.stacked=true; cfg.options.scales.x.max=Math.max(25,...ms.map(m=>{const r=de(m,semana);return Math.ceil((r.ab+r.ac)/5)*5;})); cfg.options.scales.x.ticks.callback=v=>v+"%";
-  cfg.options.plugins.legend.display=false; cfg.options.plugins.ndMeta={valor:100-META,texto:"Meta"}; cfg.options.plugins.tooltip.callbacks.footer=it=>"Fora da dose: "+pct(it.reduce((s,x)=>s+x.parsed.x,0));
-  cfg.data.datasets.forEach(d=>{d.maxBarThickness=40;d.borderRadius=0;}); cfg.plugins.push(linhaMeta); grafico("g-fora",cfg);
-  document.getElementById("g-fora").setAttribute("aria-label","Área fora da dose: "+ms.map(m=>m+" "+pct(de(m,semana).ab)+" abaixo e "+pct(de(m,semana).ac)+" acima").join("; "));
+  const R=ms.map(m=>de(m,semana)), lim=Math.max(15,...R.map(r=>Math.ceil(Math.max(r.ab,r.ac)/5)*5+5)), fs=parseFloat(getComputedStyle(document.documentElement).fontSize);
+  document.getElementById("fora-sub").textContent="Parte da área abaixo e acima da dose, "+txtSem(semana)+". Quanto mais perto do centro, melhor. A meta vale para o total: até 10% fora"+(ms.some(metaPropria)?" (PU27: até 45%)":"")+".";
+  const limites={id:"limFora",afterDatasetsDraw(ch){ const x=ch.scales.x, ar=ch.chartArea, c=ch.ctx, ink=css("ink"), fonte=css("font-body"); c.save();
+    c.strokeStyle=ink; c.lineWidth=2; c.setLineDash([7,6]); [-10,10].forEach(v=>{const p=x.getPixelForValue(v); c.beginPath(); c.moveTo(p,ar.top); c.lineTo(p,ar.bottom); c.stroke();});
+    c.setLineDash([]); c.lineWidth=2.5; const z=x.getPixelForValue(0); c.beginPath(); c.moveTo(z,ar.top); c.lineTo(z,ar.bottom); c.stroke();
+    c.fillStyle=ink; c.font="600 "+Math.round(fs*.8)+"px "+fonte; c.textAlign="center"; c.fillText("−10%",x.getPixelForValue(-10),ar.top-6); c.fillText("+10%",x.getPixelForValue(10),ar.top-6);
+    const rot=(t,px,py,al)=>{ c.font="600 "+Math.round(fs*.85)+"px "+fonte; const w=c.measureText(t).width+8, h=fs*1.05; c.fillStyle=css("panel"); c.fillRect(al==="right"?px-w+4:px-4,py-h*.7,w,h); c.fillStyle=ink; c.textAlign=al; c.fillText(t,px,py+fs*.25); };
+    ch.getDatasetMeta(0).data.forEach((b,i)=>rot(n(R[i].ab,1)+"%",b.x-6,b.y,"right"));
+    ch.getDatasetMeta(1).data.forEach((b,i)=>{ rot(n(R[i].ac,1)+"%",b.x+6,b.y,"left"); c.fillStyle=css("muted"); c.font="600 "+Math.round(fs*.85)+"px "+fonte; c.textAlign="left"; c.fillText("fora: "+n(R[i].ab+R[i].ac,1)+"%",ar.right+10,b.y+fs*.3); });
+    c.restore(); }};
+  const cfg={type:"bar",data:{labels:ms.map(m=>metaPropria(m)?[m,"meta "+n(metaDe(m),0)+"%"]:m),datasets:[
+      {label:"Abaixo da dose",data:R.map(r=>-+r.ab.toFixed(1)),backgroundColor:css("graf-6"),_token:"graf-6",borderRadius:{topLeft:5,bottomLeft:5},borderSkipped:false,maxBarThickness:42},
+      {label:"Acima da dose",data:R.map(r=>+r.ac.toFixed(1)),backgroundColor:css("graf-8"),_token:"graf-8",borderRadius:{topRight:5,bottomRight:5},borderSkipped:false,maxBarThickness:42}]},
+    options:{indexAxis:"y",maintainAspectRatio:false,layout:{padding:{top:fs*1.4,right:fs*6.5}},
+      scales:{x:{stacked:true,min:-lim,max:lim,ticks:{stepSize:5,callback:v=>Math.abs(v)+"%"},grid:{color:css("line2")}},y:{stacked:true,grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+c.dataset.label+": "+pct(Math.abs(c.parsed.x)),footer:it=>"Fora da dose: "+pct(R[it[0].dataIndex].ab+R[it[0].dataIndex].ac)}}}},
+    plugins:[limites]};
+  grafico("g-fora",cfg);
+  document.getElementById("g-fora").setAttribute("aria-label","Área fora da dose: "+ms.map((m,i)=>m+" "+pct(R[i].ab)+" abaixo e "+pct(R[i].ac)+" acima, "+pct(R[i].ab+R[i].ac)+" no total").join("; "));
 }
 
 /* tela 3 */

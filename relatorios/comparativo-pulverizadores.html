@@ -88,6 +88,9 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
 .legenda-fixa i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .legenda-fixa i.traco{height:3px;width:16px;border-radius:2px;background:var(--c)}
 .legenda-fixa i.linha{height:0;border-top:2px dashed var(--ink);border-radius:0;width:18px}
+.lados-fora{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.lados-fora span{display:inline-flex;align-items:center;gap:6px}
+.lados-fora i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .nd-grafico.alto{height:clamp(300px,24vw,460px)}
 
 /* tabelas */
@@ -256,8 +259,9 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
     </section>
     <section class="nd-cartao grande" aria-labelledby="t-fora">
       <div class="sec-cab"><h2 id="t-fora">Área fora da dose</h2><p id="fora-sub">Parte da área abaixo e acima da dose. Quanto menor, melhor. Para bater a meta, o total tem que ficar em até 10%.</p></div>
-      <div class="legenda-fixa" aria-hidden="true"><span><i class="c-ab"></i>Abaixo da dose</span><span><i class="c-ac"></i>Acima da dose</span><span><i class="linha"></i>Meta: até 10%</span></div>
+      <div class="lados-fora" aria-hidden="true"><span><i class="c-ab"></i>← Abaixo da dose (faltou produto)</span><span>Acima da dose (sobrou produto) →<i class="c-ac"></i></span></div>
       <div class="nd-grafico alto"><canvas id="g-fora" role="img"></canvas></div>
+      <div class="legenda-fixa" aria-hidden="true"><span><i class="linha"></i>Limite de 10% de cada lado</span><span>À direita: o total fora da dose (abaixo + acima)</span></div>
     </section>
   </div>
 
@@ -522,20 +526,35 @@ function graficoEvo(){
 function graficoFora(){
   const ms=ativas().filter(m=>de(m,semana));
   const ordem = ms.sort((x,y)=>{const a=de(x,semana),b=de(y,semana); return (b.ab+b.ac)-(a.ab+a.ac);});
-  const cfg = NadianaGraficos.barras({rotulos:ordem, horizontal:true, unidade:"%", rotuloNaPonta:false,
-    series:[{nome:"Abaixo da dose", dados:ordem.map(m=>+de(m,semana).ab.toFixed(1)), token:"graf-6"},{nome:"Acima da dose", dados:ordem.map(m=>+de(m,semana).ac.toFixed(1)), token:"graf-8"}]});
-  cfg.options.scales.x.stacked=true; cfg.options.scales.y.stacked=true;
-  const maxv=Math.max(25,...ordem.map(m=>{const r=de(m,semana);return Math.ceil((r.ab+r.ac)/5)*5;}));
-  cfg.options.scales.x.ticks.callback = v=>v+"%"; cfg.options.scales.x.max = maxv;
-  cfg.options.plugins.legend.display=false;
-  cfg.options.plugins.ndMeta={valor:100-META, texto:"Meta"};
-  cfg.options.plugins.tooltip.callbacks.footer = it=>"Total fora da dose: "+pct(it.reduce((s,x)=>s+x.parsed.x,0));
-  cfg.plugins.push(linhaMeta);
-  cfg.data.datasets.forEach(d=>{d.maxBarThickness=28; d.borderRadius=0;});
+  const R = ordem.map(m=>de(m,semana));
+  const lim = Math.max(15, ...R.map(r=>Math.ceil(Math.max(r.ab,r.ac)/5)*5+5));
+  const fmt1 = v=>n(v,1);
+  const estreito = document.getElementById("g-fora").parentElement.clientWidth < 560;
+  const rotulos = ordem.map(m=>metaPropria(m)&&!estreito?[m,"meta "+n(metaDe(m),0)+"%"]:m);
+  const limites = { id:"limFora", afterDatasetsDraw(ch){
+    const x=ch.scales.x, ar=ch.chartArea, c=ch.ctx, ink=css("ink"), fonte=css("font-body"); c.save();
+    c.strokeStyle=ink; c.lineWidth=1.5; c.setLineDash([6,5]);
+    [-10,10].forEach(v=>{ const p=x.getPixelForValue(v); c.beginPath(); c.moveTo(p,ar.top); c.lineTo(p,ar.bottom); c.stroke(); });
+    c.setLineDash([]); c.lineWidth=2; const z=x.getPixelForValue(0); c.beginPath(); c.moveTo(z,ar.top); c.lineTo(z,ar.bottom); c.stroke();
+    c.fillStyle=ink; c.font="600 12px "+fonte; c.textAlign="center";
+    c.fillText("−10%",x.getPixelForValue(-10),ar.top-6); c.fillText("+10%",x.getPixelForValue(10),ar.top-6);
+    const rot=(t,px,py,al)=>{ c.font="600 13px "+fonte; const w=c.measureText(t).width+8; c.fillStyle=css("panel"); c.fillRect(al==="right"?px-w+4:px-4,py-11,w,16); c.fillStyle=ink; c.textAlign=al; c.fillText(t,px,py+1); };
+    if(!estreito) ch.getDatasetMeta(0).data.forEach((b,i)=>rot(fmt1(R[i].ab)+"%", b.x-6, b.y+3, "right"));
+    ch.getDatasetMeta(1).data.forEach((b,i)=>{ if(!estreito) rot(fmt1(R[i].ac)+"%", b.x+6, b.y+3, "left");
+      c.fillStyle=css("muted"); c.font="500 12.5px "+fonte; c.textAlign="left"; c.fillText((estreito?"":"fora: ")+fmt1(R[i].ab+R[i].ac)+"%", ar.right+8, b.y+4); });
+    c.restore(); }};
+  const cfg = {type:"bar",
+    data:{labels:rotulos, datasets:[
+      {label:"Abaixo da dose", data:R.map(r=>-+r.ab.toFixed(1)), backgroundColor:css("graf-6"), _token:"graf-6", borderRadius:{topLeft:4,bottomLeft:4}, borderSkipped:false, maxBarThickness:26},
+      {label:"Acima da dose", data:R.map(r=>+r.ac.toFixed(1)), backgroundColor:css("graf-8"), _token:"graf-8", borderRadius:{topRight:4,bottomRight:4}, borderSkipped:false, maxBarThickness:26}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, layout:{padding:{top:18,right:estreito?48:84}},
+      scales:{x:{stacked:true, min:-lim, max:lim, ticks:{stepSize:estreito?10:5, callback:v=>Math.abs(v)+"%"}, grid:{color:css("line2")}}, y:{stacked:true, grid:{display:false}}},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>" "+c.dataset.label+": "+pct(Math.abs(c.parsed.x)), footer:it=>"Total fora da dose: "+pct(R[it[0].dataIndex].ab+R[it[0].dataIndex].ac)}}}},
+    plugins:[limites]};
   if(gFora) gFora.destroy();
   gFora = NadianaGraficos.registrar(new Chart(document.getElementById("g-fora"), cfg));
-  document.getElementById("fora-sub").textContent = "Parte da área abaixo e acima da dose, "+(semana==="todas"?"na safra":"de "+ROT[semana])+". Quanto menor, melhor. Para bater a meta, o total tem que ficar em até 10%. Abaixo e acima são estimados quando o relatório do dia não separa.";
-  document.getElementById("g-fora").setAttribute("aria-label","Área fora da dose: "+ordem.map(m=>m+" "+pct(de(m,semana).ab)+" abaixo e "+pct(de(m,semana).ac)+" acima").join("; "));
+  document.getElementById("fora-sub").textContent = "Parte da área abaixo e acima da dose, "+(semana==="todas"?"na safra":"de "+ROT[semana])+". Quanto mais perto do centro, melhor. A meta de 90% vale para o total: até 10% fora da dose, somando os dois lados"+(ms.some(metaPropria)?" (PU27, meta própria de 55%: até 45%)":"")+".";
+  document.getElementById("g-fora").setAttribute("aria-label","Área fora da dose: "+ordem.map((m,i)=>m+" "+pct(R[i].ab)+" abaixo e "+pct(R[i].ac)+" acima, "+pct(R[i].ab+R[i].ac)+" no total").join("; "));
 }
 function graficoVazao(){
   const ms=ativas().filter(m=>D.det.some(r=>r.frota===m&&daSem(semana)(r)&&opOk(r)&&r.vz));
