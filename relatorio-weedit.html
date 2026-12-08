@@ -595,8 +595,9 @@ async function processRasters(rasters, rings, onProgress = () => {}) {
   const cov = new Float32Array(gw * gh), spr = new Float32Array(gw * gh), pts = new Float32Array(pw * ph);
   const hist = new Float64Array(256);
   let total = hs.reduce((a, h) => a + h.offsets.length, 0), done = 0, lastYield = Date.now();
+  const maior = new Float32Array(gw * gh);  /* a maior área que um só mapa cobre em cada quadrado: o resto é sobreposição de dias */
   for (const h of hs) {
-    const pa = h.sx * h.sy, nod = h.nodata == null ? 0 : h.nodata;
+    const pa = h.sx * h.sy, nod = h.nodata == null ? 0 : h.nodata, viu = hs.length > 1 ? new Float32Array(gw * gh) : null;
     const colG = new Int32Array(h.w), colP = new Int32Array(h.w), rowG = new Int32Array(h.h), rowP = new Int32Array(h.h);
     for (let c = 0; c < h.w; c++) { const x = h.ox + (c + 0.5) * h.sx - minX; colG[c] = Math.min(gw - 1, x / CELL | 0); colP[c] = Math.min(pw - 1, x / pc | 0); }
     for (let r = 0; r < h.h; r++) { const y = maxY - (h.oy - (r + 0.5) * h.sy); rowG[r] = Math.min(gh - 1, y / CELL | 0) * gw; rowP[r] = Math.min(ph - 1, y / pc | 0) * pw; }
@@ -612,7 +613,7 @@ async function processRasters(rasters, rings, onProgress = () => {}) {
           if (v === nod) continue;
           cnt[v]++;
           const C = tx + c, g = rg + colG[C];
-          cov[g] += pa;
+          cov[g] += pa; if (viu) viu[g] += pa;
           if (v > 1) { spr[g] += pa; pts[rp + colP[C]] += pa; }
         }
       }
@@ -621,7 +622,9 @@ async function processRasters(rasters, rings, onProgress = () => {}) {
       if (Date.now() - lastYield > 30) { onProgress(done / total); await new Promise(res => setTimeout(res)); lastYield = Date.now(); }
     }
     for (let v = 0; v < 256; v++) hist[v] += cnt[v] * pa;
+    if (viu) for (let i = 0; i < viu.length; i++) if (viu[i] > maior[i]) maior[i] = viu[i];
   }
+  let dobra = 0; if (hs.length > 1) for (let i = 0; i < cov.length; i++) dobra += cov[i] - maior[i];
   onProgress(1);
   const q = new Uint8Array(gw * gh).fill(255);
   const dist = [0, 1, 2, 3, 4].map(() => ({field_ha: 0, sprayed_ha: 0}));
@@ -642,6 +645,7 @@ async function processRasters(rasters, rings, onProgress = () => {}) {
     pts: {pw, ph, pc, f: pf},
     coveredHa: hist.reduce((a, v) => a + v, 0) / 1e4,
     sprayedHa: classes.reduce((a, c) => a + c.ha, 0),
+    overlapHa: dobra / 1e4,
     classes
   };
 }
@@ -930,15 +934,24 @@ async function readGeo() {
         if (!u) u = {zone: Math.floor((pool.lonlat[0] + 180) / 6) + 1, south: pool.lonlat[1] < 0};
         rings = raw.map(ring => ring.map(([x, y]) => Core.utmForward(x, y, u.zone, u.south)));
       }
+      /* o "polígono da máquina" do WEED-IT traz as manchas aplicadas (milhares de anéis), não o contorno do talhão */
+      if (rings.length > 300) throw {naoLimite: `Este arquivo tem ${nf(rings.length)} polígonos: são as manchas onde o bico abriu, não o contorno do talhão. Ele não foi usado; o mapa sai sem a linha do limite.`};
       pool.rings = rings; pool.shpHa = Core.ringsArea(rings) / 1e4;
       slot("shp", "ok", "Lido", pool.shp.name, `Limite com ${nf(pool.shpHa, 2)} ha`);
-    } catch (e) { slot("shp", "err", "Erro", pool.shp.name, e.message); }
+    } catch (e) {
+      if (e && e.naoLimite) { const nome = pool.shp.name; pool.shp = null; pool.rings = null; pool.lonlat = null; slot("shp", "err", "Não usado", nome, e.naoLimite); }
+      else slot("shp", "err", "Erro", pool.shp.name, e.message);
+    }
     if (!hdr && pool.ras) pool.path = pool.rings ? Core.ringsPath(pool.rings, pool.ras.frame) : null;
   }
   if (hdr) {
     try {
       $("prog").hidden = false;
       pool.ras = await Core.processRasters(pool.rasters, pool.rings, f => { $("prog").firstElementChild.style.width = Math.round(f * 100) + "%"; $("busy-bar").style.width = Math.round((0.28 + 0.72 * f) * 100) + "%"; });
+      if (pool.rings && pool.shp && !pool.shp.salvo && pool.shpHa < pool.ras.coveredHa * 0.4) {
+        const nome = pool.shp.name; pool.shp = null; pool.rings = null; pool.lonlat = null;
+        slot("shp", "err", "Não usado", nome, `O limite tem ${nf(pool.shpHa, 2)} ha e o mapa mostra ${nf(pool.ras.coveredHa, 2)} ha percorridos: não parece o contorno deste talhão. O mapa sai sem a linha do limite.`);
+      }
       pool.path = pool.rings ? Core.ringsPath(pool.rings, pool.ras.frame) : null;
       pool.detSalvo = null; pool.tifNomes = null;
       slot("tif", "ok", "Lido", pool.rasters.map(t => t.name).join(", "), `${nf(pool.ras.sprayedHa, 2)} ha com bico aberto em ${nf(pool.ras.coveredHa, 2)} ha percorridos`);
@@ -1011,6 +1024,8 @@ function model() {
     a.push(`A pressão aparece como ${nf(r.pressao, 2)} kPa, valor baixo demais para pulverização. Provavelmente a unidade correta é bar.`);
   if (Math.abs(ras.sprayedHa / APL - 1) > 0.02)
     a.push(`A área aplicada no mapa (${nf(ras.sprayedHa, 2)} ha) difere da planilha (${nf(APL, 2)} ha). O relatório usa a planilha.`);
+  if (ras.overlapHa > Math.max(0.5, ras.coveredHa * 0.01))
+    a.push(`Os mapas de dias diferentes se sobrepõem em cerca de ${nf(ras.overlapHa, 1)} ha: essa parte foi percorrida mais de uma vez e entra em dobro na área percorrida.`);
   if (r.dias && M.shpHa && TOTAL > M.shpHa * 1.03)
     a.push(`Os ${r.dias} dias somam ${nf(TOTAL, 2)} ha percorridos, mais que o limite do talhão (${nf(M.shpHa, 2)} ha). Se parte da área foi percorrida nos dois dias, essa parte entrou duas vezes na conta.`);
   else if (M.shpHa && Math.abs(M.shpHa / TOTAL - 1) > 0.03)
@@ -1211,7 +1226,7 @@ async function buildPDF(M, cvP, cvD, det, onStep = async () => {}) {
   const mpc = mapBox(cvP, ML, y, CW, 214, "mapP", urlP);
   y += mpc.bh + 7;
   let lx = ML;
-  [[C.orange, "Pontos onde o WEED-IT aplicou"], [C.field, "Sem aplicação"], [C.petrol, "Limite do talhão", true]].forEach(([c, txt, line]) => {
+  [[C.orange, "Pontos onde o WEED-IT aplicou"], [C.field, "Sem aplicação"], ...(M.path ? [[C.petrol, "Limite do talhão", true]] : [])].forEach(([c, txt, line]) => {
     if (line) { doc.setDrawColor(c); doc.setLineWidth(0.7); doc.line(lx, y - 1.3, lx + 5, y - 1.3); } else box(lx, y - 3, 5, 3.6, c, 0.6);
     F("B4", 9, C.ink); T(txt, lx + 7, y); lx += 7 + doc.getTextWidth(txt) + 10;
   });
@@ -1389,7 +1404,7 @@ async function buildPDF(M, cvP, cvD, det, onStep = async () => {}) {
     F("C6", 9, C.muted, 0.5); T("LEGENDA", x, yy); yy += 6;
     yy += legendRow(x, yy, C.orange, "Bico aberto: planta daninha detectada");
     yy += legendRow(x, yy, C.field, "Sem aplicação");
-    yy += legendRow(x, yy, C.petrol, "Limite do talhão", true);
+    if (M.path) yy += legendRow(x, yy, C.petrol, "Limite do talhão", true);
     return yy;
   };
   const detailAt = (x, yy, sq, tw, tx, ty, mp) => {
@@ -1429,7 +1444,7 @@ async function buildPDF(M, cvP, cvD, det, onStep = async () => {}) {
   const legend2 = (x, yy) => {
     F("C6", 9, C.muted, 0.5); T("PARTE DO QUADRADO APLICADA", x, yy); yy += 6;
     MAP.ramp.forEach((c, i) => { yy += legendRow(x, yy, c, BIN_LABELS[i]); });
-    yy += legendRow(x, yy, C.petrol, "Limite do talhão", true);
+    if (M.path) yy += legendRow(x, yy, C.petrol, "Limite do talhão", true);
     return yy;
   };
   const bars2 = (x, yy, w) => {
