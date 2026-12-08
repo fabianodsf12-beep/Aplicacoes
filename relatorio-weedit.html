@@ -1607,9 +1607,10 @@ const gz = async u8 => {
 };
 const ungz = async (u8, z) => z ? new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()) : u8;
 const toB64 = u8 => new Promise((ok, falha) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = falha; fr.readAsDataURL(new Blob([u8])); });
-const fromB64 = async b => new Uint8Array(await (await fetch("data:application/octet-stream;base64," + b)).arrayBuffer());
+/* sem fetch de "data:": a regra de segurança do visualizador bloqueia */
+const fromB64 = b => { const t = atob(b), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
 async function bin(u8) { const g = await gz(u8); return {z: g.z, n: u8.length, b: await toB64(g.b)}; }
-async function unbin(o) { return ungz(await fromB64(o.b), o.z); }
+async function unbin(o) { return ungz(fromB64(o.b), o.z); }
 async function empacota(L) {
   const B = L.base, r = B.ras;
   const ras = {...r, q: await bin(r.q), pts: {...r.pts, f: await bin(r.pts.f)}};
