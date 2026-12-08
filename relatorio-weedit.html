@@ -80,6 +80,9 @@ input.n{text-align:right;font-variant-numeric:tabular-nums}
 .slots{display:grid;gap:12px}
 .slot{border:1.5px dashed var(--line);border-radius:10px;padding:14px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--field);transition:border-color .15s,background .15s;cursor:pointer}
 .slot.over{border-color:var(--green);background:var(--soft)}
+.slot .limpa{margin-top:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.slot .limpa:hover{border-color:var(--green)}
+.slot .limpa:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .slot.ok{border-style:solid;border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
 .slot.err{border-style:solid;border-color:var(--bad)}
 .slot .ic{width:40px;height:40px;border-radius:9px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center}
@@ -162,6 +165,16 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding-block:0 32px}
 .busy .bar{width:100%;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
 .busy .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:3px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}.spin{animation-duration:2.5s}}
+/* Tela que se adapta: a página ocupa a largura da tela (até 2.560 px), com margem que cresce com ela;
+   campos e números ganham colunas quando sobra espaço; os dois mapas ficam lado a lado com a altura visível.
+   O PDF não muda. */
+:root{--margem:clamp(16px,2vw,48px)}
+.wrap{max-width:2560px;padding-left:max(var(--margem),env(safe-area-inset-left,0px));padding-right:max(var(--margem),env(safe-area-inset-right,0px))}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.maps{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.maps canvas{max-height:calc(100dvh - 140px);object-fit:contain}
+.saved-top input{max-width:min(100%,480px)}
 </style>
 
 <header>
@@ -220,8 +233,8 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding-block:0 32px}
     <div class="slots">
       <div class="slot" id="slot-sheet" role="button" tabindex="0">
         <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11M15 9v11"/></svg></span>
-        <div><div class="top"><h3>Planilha de resultados</h3><span class="st wait">Aguardando</span></div><div class="d">.xlsx · volume, área aplicada, velocidade</div><div class="fn"></div><div class="msg"></div><select id="f-row" aria-label="Linha da planilha" hidden></select></div>
-        <input type="file" accept=".xlsx,.xls,.csv,.zip" hidden>
+        <div><div class="top"><h3>Planilha de resultados</h3><span class="st wait">Aguardando</span></div><div class="d">.xlsx · volume, área aplicada, velocidade</div><div class="fn"></div><div class="msg"></div><select id="f-row" aria-label="Linha da planilha" hidden></select><button type="button" class="limpa" data-limpa="sheet" hidden>Tirar planilhas</button></div>
+        <input type="file" accept=".xlsx,.xls,.csv,.zip" multiple hidden>
       </div>
       <div class="slot" id="slot-shp" role="button" tabindex="0">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7l6-3 9 3 1 10-7 4-8-3z"/><circle cx="10" cy="4" r="1.3"/><circle cx="19" cy="7" r="1.3"/></svg></span>
@@ -230,11 +243,11 @@ footer{font-size:13px;color:var(--muted);text-align:center;padding-block:0 32px}
       </div>
       <div class="slot" id="slot-tif" role="button" tabindex="0">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
-        <div><div class="top"><h3>Mapa de aplicação</h3><span class="st wait">Aguardando</span></div><div class="d">.zip dos mapas (.tif)</div><div class="fn"></div><div class="msg"></div></div>
+        <div><div class="top"><h3>Mapa de aplicação</h3><span class="st wait">Aguardando</span></div><div class="d">.zip dos mapas (.tif)</div><div class="fn"></div><div class="msg"></div><button type="button" class="limpa" data-limpa="tif" hidden>Tirar mapas</button></div>
         <input type="file" accept=".zip,.tif,.tiff" multiple hidden>
       </div>
     </div>
-    <p class="dropall">Pode também soltar os três arquivos juntos em qualquer lugar da página. Eles são lidos só neste navegador.</p>
+    <p class="dropall">Pode também soltar os três arquivos juntos em qualquer lugar da página. Aplicação feita em mais de um dia: solte os arquivos de todos os dias, juntos ou um depois do outro, e o relatório soma tudo. Os arquivos são lidos só neste navegador.</p>
   </section>
 </div>
 
@@ -746,7 +759,7 @@ async function readFiles(list, only, step) {
     slot(only, "err", "Erro", list.map(f => f.name).join(", "), {sheet: "Nenhuma planilha .xlsx encontrada.", shp: "Nenhum shapefile (.shp) encontrado.", tif: "Nenhum mapa .tif encontrado."}[only]);
     return;
   }
-  if (sheets.length) { await step("Lendo a planilha", 0.18); readSheet(sheets[0]); }
+  if (sheets.length) { await step(sheets.length > 1 ? "Lendo as planilhas" : "Lendo a planilha", 0.18); readSheets(sheets); }
   if (shps.length) {
     const s = shps[0], base = s.name.replace(/\.shp$/i, "").toLowerCase();
     const p = prjs.find(x => x.name.replace(/\.prj$/i, "").toLowerCase() === base) || prjs[0];
@@ -754,32 +767,101 @@ async function readFiles(list, only, step) {
   }
   if (tifs.length) {
     const app = tifs.filter(t => /_app\.tiff?$/i.test(t.name));
-    pool.rasters = (app.length ? app : tifs).map(t => ({name: t.name.split("/").pop(), path: t.name, buf: t.buf}));
+    const novos = (app.length ? app : tifs).map(t => ({name: t.name.split("/").pop(), path: t.name, buf: t.buf}));
+    const igual = (a, b) => a.name === b.name && a.buf.byteLength === b.buf.byteLength;
+    pool.rasters = pool.rasters.concat(novos.filter(t => !pool.rasters.some(o => igual(o, t))));
   }
   if (shps.length || tifs.length) { await step(tifs.length ? "Lendo o mapa de aplicação" : "Lendo o limite do talhão", 0.28); await readGeo(); }
   validate();
 }
-function readSheet(s) {
-  slot("sheet", "got", "Recebido", s.name.split("/").pop(), "Lendo…");
-  try {
-    const wb = XLSX.read(s.buf, {cellDates: true});
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: true});
-    pool.sheet = {name: s.name.split("/").pop(), recs: Core.parseSheet(rows), row: 0};
-    sheetChanged();
-  } catch (e) { pool.sheet = null; slot("sheet", "err", "Erro", s.name.split("/").pop(), e.message); $("f-row").hidden = true; renderRead(); }
+function readSheets(list) {
+  const nomes = list.map(s => s.name.split("/").pop());
+  slot("sheet", "got", "Recebido", nomes.join(", "), "Lendo…");
+  const prev = pool.sheet || {names: [], recs: []};
+  let recs = prev.recs.slice(), names = prev.names.slice(), erro = null;
+  for (const s of list) {
+    const nome = s.name.split("/").pop();
+    try {
+      const wb = XLSX.read(s.buf, {cellDates: true});
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: true});
+      const novos = Core.parseSheet(rows).filter(r => !recs.some(o => mesmaLinha(o, r)));
+      recs = recs.concat(novos);
+      if (!names.includes(nome)) names.push(nome);
+    } catch (e) { erro = `${nome}: ${e.message}`; }
+  }
+  if (!recs.length) { pool.sheet = null; slot("sheet", "err", "Erro", nomes.join(", "), erro || "a planilha não tem linhas de dados"); $("f-row").hidden = true; renderRead(); limpaBtns(); return; }
+  recs.sort((a, b) => dataNum(a.data) - dataNum(b.data));
+  pool.sheet = {names, name: names.join(", "), recs, row: recs.length > 1 ? "all" : 0, erro};
+  sheetChanged();
 }
-function sheetRec() { return pool.sheet ? pool.sheet.recs[pool.sheet.row] : null; }
+const mesmaLinha = (a, b) => a.data === b.data && a.aplicados === b.aplicados && a.volume === b.volume && a.total === b.total;
+function dataNum(d) {
+  const m = String(d || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? +m[3] * 1e4 + +m[2] * 100 + +m[1] : 0;
+}
+/* Junta as linhas de vários dias num registro só: áreas e volumes somados,
+   economia de volume recalculada pelo volume de referência de cada dia,
+   velocidade e pressão pela média ponderada pela área percorrida. */
+function juntaDias(recs) {
+  const soma = k => recs.every(r => r[k] == null) ? null : recs.reduce((a, r) => a + (r[k] || 0), 0);
+  const pesa = k => { const v = recs.filter(r => r[k] != null && r.total); const w = v.reduce((a, r) => a + r.total, 0); return w ? v.reduce((a, r) => a + r[k] * r.total, 0) / w : null; };
+  const igual = k => recs.every(r => r[k] === recs[0][k]) ? recs[0][k] : null;
+  const datas = [...new Set(recs.map(r => r.data).filter(Boolean))];
+  const total = soma("total"), aplicados = soma("aplicados"), volume = soma("volume");
+  let econVol = null;
+  if (recs.every(r => r.econVol != null && r.econVol < 1 && r.volume != null)) {
+    const ref = recs.reduce((a, r) => a + r.volume / (1 - r.econVol), 0);
+    econVol = ref ? 1 - volume / ref : null;
+  }
+  const comEfic = recs.every(r => r.efic && r.total);
+  return {
+    units: recs[0].units, cliente: recs[0].cliente,
+    data: juntaDatas(datas),
+    modo: igual("modo") ?? [...new Set(recs.map(r => r.modo).filter(Boolean))].join(" / "),
+    total, aplicados, volume, taxa: null, econVol,
+    econArea: total && aplicados != null ? 1 - aplicados / total : null,
+    vel: pesa("vel"), pressao: pesa("pressao"), sens: igual("sens"), margem: igual("margem"),
+    efic: comEfic ? total / recs.reduce((a, r) => a + r.total / r.efic, 0) : null,
+    dias: recs.length
+  };
+}
+/* "16 e 17/10/2026", "16 a 20/10/2026" ou datas completas quando o mês muda. */
+function juntaDatas(d) {
+  if (d.length < 2) return d[0] || "";
+  const ini = d[0], fim = d[d.length - 1], sep = d.length === 2 ? " e " : " a ";
+  const mi = String(ini).match(/^(\d{1,2})\/(\d{1,2}\/\d{4})$/), mf = String(fim).match(/^(\d{1,2})\/(\d{1,2}\/\d{4})$/);
+  return mi && mf && mi[2] === mf[2] ? mi[1] + sep + fim : ini + sep + fim;
+}
+function sheetRec() {
+  if (!pool.sheet) return null;
+  return pool.sheet.row === "all" ? juntaDias(pool.sheet.recs) : pool.sheet.recs[pool.sheet.row];
+}
 function sheetChanged() {
   const r = sheetRec(), n = pool.sheet.recs.length;
-  slot("sheet", "ok", "Lido", pool.sheet.name, `${r.data || "sem data"} · ${nf(r.aplicados, 2)} ha aplicados · ${nf(r.volume, 1)} L`);
+  const qtd = pool.sheet.names.length > 1 ? `${pool.sheet.names.length} planilhas · ` : "";
+  slot("sheet", "ok", "Lido", pool.sheet.name, qtd + (r.dias ? `${r.dias} dias juntos · ` : "") + `${r.data || "sem data"} · ${nf(r.aplicados, 2)} ha aplicados · ${nf(r.volume, 1)} L` + (pool.sheet.erro ? ` · Não li ${pool.sheet.erro}` : ""));
   const sel = $("f-row"); sel.hidden = n < 2;
-  if (n > 1) sel.innerHTML = pool.sheet.recs.map((x, i) => `<option value="${i}"${i === pool.sheet.row ? " selected" : ""}>Linha ${i + 1}: ${esc(x.data)} · ${nf(x.aplicados, 2)} ha</option>`).join("");
+  if (n > 1) {
+    const j = juntaDias(pool.sheet.recs);
+    sel.innerHTML = `<option value="all"${pool.sheet.row === "all" ? " selected" : ""}>Todos os dias juntos (${n} linhas) · ${nf(j.aplicados, 2)} ha</option>` +
+      pool.sheet.recs.map((x, i) => `<option value="${i}"${i === pool.sheet.row ? " selected" : ""}>Só a linha ${i + 1}: ${esc(x.data)} · ${nf(x.aplicados, 2)} ha</option>`).join("");
+  }
   const c = Core.splitCliente(r.cliente);
   if (!$("f-fazenda").value.trim() && c.fazenda) { $("f-fazenda").value = c.fazenda; }
-  renderRead(); vazaoHint();
+  renderRead(); vazaoHint(); limpaBtns();
 }
+function limpaBtns() {
+  const b = q => document.querySelector(`[data-limpa="${q}"]`);
+  b("sheet").hidden = !pool.sheet; b("tif").hidden = !pool.rasters.length;
+}
+document.querySelectorAll("[data-limpa]").forEach(b => b.addEventListener("click", async e => {
+  e.stopPropagation();
+  if (b.dataset.limpa === "sheet") { pool.sheet = null; $("f-row").hidden = true; slot("sheet", "wait", "Aguardando", "", ""); renderRead(); vazaoHint(); }
+  else { pool.rasters = []; pool.ras = null; pool.path = null; slot("tif", "wait", "Aguardando", "", ""); if (pool.shp) await readGeo(); }
+  limpaBtns(); validate();
+}));
 $("f-row").addEventListener("click", e => e.stopPropagation());
-$("f-row").addEventListener("change", e => { pool.sheet.row = +e.target.value; sheetChanged(); validate(); });
+$("f-row").addEventListener("change", e => { pool.sheet.row = e.target.value === "all" ? "all" : +e.target.value; sheetChanged(); validate(); });
 
 function renderRead() {
   const r = sheetRec(), el = $("read-chips");
@@ -830,6 +912,7 @@ async function readGeo() {
     } catch (e) { pool.ras = null; slot("tif", "err", "Erro", pool.rasters.map(t => t.name).join(", "), e.message); }
     $("prog").hidden = true;
   }
+  limpaBtns();
 }
 
 for (const id of ["sheet", "shp", "tif"]) {
@@ -895,7 +978,9 @@ function model() {
     a.push(`A pressão aparece como ${nf(r.pressao, 2)} kPa, valor baixo demais para pulverização. Provavelmente a unidade correta é bar.`);
   if (Math.abs(ras.sprayedHa / APL - 1) > 0.02)
     a.push(`A área aplicada no mapa (${nf(ras.sprayedHa, 2)} ha) difere da planilha (${nf(APL, 2)} ha). O relatório usa a planilha.`);
-  if (M.shpHa && Math.abs(M.shpHa / TOTAL - 1) > 0.03)
+  if (r.dias && M.shpHa && TOTAL > M.shpHa * 1.03)
+    a.push(`Os ${r.dias} dias somam ${nf(TOTAL, 2)} ha percorridos, mais que o limite do talhão (${nf(M.shpHa, 2)} ha). Se parte da área foi percorrida nos dois dias, essa parte entrou duas vezes na conta.`);
+  else if (M.shpHa && Math.abs(M.shpHa / TOTAL - 1) > 0.03)
     a.push(`O limite do talhão tem ${nf(M.shpHa, 2)} ha, diferente da área percorrida informada pelo equipamento (${nf(TOTAL, 2)} ha).`);
   if (M.refEq && Math.abs(vazao / M.refEq - 1) > 0.1)
     a.push(`O equipamento calculou ${pct(r.econVol, 2)} de economia, o que equivale a uma vazão convencional de ${nf(M.refEq, 1)} L/ha. Este relatório usa a vazão recomendada informada (${nf(vazao, 1)} L/ha).`);
@@ -1080,7 +1165,7 @@ async function buildPDF(M, cvP, cvD, det, onStep = async () => {}) {
   const tx = ML + lvW + 2 * pad + 9;
   F("C7", 19, C.white); T("Relatório de Aplicação Localizada", tx, 19.5);
   F("B4", 9, C.onPetrol); T("WEED-IT · quanto de água e herbicida foi economizado", tx, 25.5);
-  const chips = [["FAZENDA", M.fazenda], ["TALHÃO", M.talhao], ["DATA DA APLICAÇÃO", M.data || "—"], ["EQUIPAMENTO", M.maquina || "—"]];
+  const chips = [["FAZENDA", M.fazenda], ["TALHÃO", M.talhao], [M.sheet.dias ? "DATAS DA APLICAÇÃO" : "DATA DA APLICAÇÃO", M.data || "—"], ["EQUIPAMENTO", M.maquina || "—"]];
   const cwid = CW / 4;
   chips.forEach(([k, v], i) => {
     const x = ML + i * cwid;
@@ -1432,7 +1517,7 @@ function resetForm() {
   ["f-fazenda", "f-talhao", "f-vazao", "f-tanque"].forEach(id => { $(id).value = ""; });
   products = [{n: "", d: "", u: "L", p: ""}]; renderProducts();
   Object.assign(pool, {sheet: null, shp: null, rasters: [], ras: null, rings: null, lonlat: null, path: null});
-  ["sheet", "shp", "tif"].forEach(id => slot(id, "wait", "Aguardando", "", ""));
+  ["sheet", "shp", "tif"].forEach(id => slot(id, "wait", "Aguardando", "", "")); limpaBtns();
   $("f-row").hidden = true; $("read-chips").hidden = true; $("vazao-hint").hidden = true;
   $("result").hidden = true; $("save-msg").textContent = ""; LAST = null; window.__lastPdf = null;
   validate(); window.scrollTo({top: 0});
