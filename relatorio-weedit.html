@@ -540,6 +540,15 @@ const FIELDS = [
   ["efic", h => h.startsWith("eficiencia")],
   ["margem", h => h.startsWith("margem")]
 ];
+/* Pressão sempre em kPa. O WEED-IT escreve "kPa" no cabeçalho, mas grava o valor em bar (2,67);
+   abaixo de 50 o valor só pode ser bar (pulverização trabalha entre 100 e 600 kPa). */
+function pressaoKpa(o) {
+  if (o.pressaoKpa || o.pressao == null) return o;
+  const u = String((o.units || {}).pressao || "").toLowerCase(), v = o.pressao;
+  o.pressao = u === "psi" ? v * 6.894757 : u === "mpa" ? v * 1000 : u === "bar" || v < 50 ? v * 100 : v;
+  o.pressaoKpa = true;
+  return o;
+}
 function parseSheet(rows) {
   const hi = rows.findIndex(r => r && r.some(c => norm(c).startsWith("hectares aplicados") || norm(c).startsWith("volume")));
   if (hi < 0) throw new Error("não encontrei as colunas do WEED-IT na planilha");
@@ -559,6 +568,7 @@ function parseSheet(rows) {
     if (o.data instanceof Date) o.data = o.data.toLocaleDateString("pt-BR", {timeZone: "UTC"});
     else if (typeof o.data === "number") o.data = new Date(Math.round((o.data - 25569) * 864e5)).toLocaleDateString("pt-BR", {timeZone: "UTC"});
     for (const k of ["econVol", "econArea"]) if (o[k] != null && o[k] > 1) o[k] /= 100;
+    pressaoKpa(o);
     out.push(o);
   }
   if (!out.length) throw new Error("a planilha não tem linhas de dados");
@@ -690,7 +700,7 @@ async function rasterCrop(rasters, x0, yTop, size) {
   return null;
 }
 
-return {tiffHeader, tiffChunk, lzw, parseShp, utmOfEpsg, utmForward, ringsArea, parseSheet, splitCliente, processRasters, ringsPath, rasterCrop, BINS, CELL};
+return {pressaoKpa, tiffHeader, tiffChunk, lzw, parseShp, utmOfEpsg, utmForward, ringsArea, parseSheet, splitCliente, processRasters, ringsPath, rasterCrop, BINS, CELL};
 })();
 if (typeof module !== "undefined") module.exports = Core;
 
@@ -1020,8 +1030,6 @@ function model() {
   const a = M.alerts = [], u = r.units || {};
   if (r.taxa != null && ![M.rateField, M.rateSpot].some(v => v && Math.abs(r.taxa / v - 1) < 0.1))
     a.push(`A taxa de aplicação da planilha (${nf(r.taxa, 2)} L/ha) não corresponde a volume ÷ área (${nf(M.rateField, 2)} L/ha no talhão; ${nf(M.rateSpot, 1)} L/ha na área aplicada). Ela não foi usada nos cálculos.`);
-  if (r.pressao != null && u.pressao === "kpa" && r.pressao < 50)
-    a.push(`A pressão aparece como ${nf(r.pressao, 2)} kPa, valor baixo demais para pulverização. Provavelmente a unidade correta é bar.`);
   if (Math.abs(ras.sprayedHa / APL - 1) > 0.02)
     a.push(`A área aplicada no mapa (${nf(ras.sprayedHa, 2)} ha) difere da planilha (${nf(APL, 2)} ha). O relatório usa a planilha.`);
   if (ras.overlapHa > Math.max(0.5, ras.coveredHa * 0.01))
@@ -1368,7 +1376,7 @@ async function buildPDF(M, cvP, cvD, det, onStep = async () => {}) {
   const s = M.sheet, hrs = s.efic ? M.TOTAL / s.efic : null;
   const ops = [
     ["Velocidade média", s.vel != null ? nf(s.vel, 1) + " km/h" : "—"],
-    ["Pressão", s.pressao != null ? nf(s.pressao, 2) + ((s.units || {}).pressao === "kpa" ? " (kPa no arquivo)" : "") : "—"],
+    ["Pressão", s.pressao != null ? nf(s.pressao, 0) + " kPa" : "—"],
     ["Eficiência operacional", s.efic != null ? nf(s.efic, 1) + " ha/h" : "—"],
     ["Tempo de operação", hrs != null ? `${Math.floor(hrs)} h ${String(Math.round((hrs % 1) * 60)).padStart(2, "0")} min` : "—"],
     ["Margem de aplicação", s.margem != null ? nf(s.margem) + " cm" : "—"], ["Sensibilidade do sensor", s.sens != null ? nf(s.sens) : "—"],
@@ -1687,7 +1695,7 @@ async function editar(r) {
     renderProducts();
     if (dados) {
       const P = dados.pac;
-      pool.sheet = P.sheet; sheetChanged(); slot("sheet", "ok", "Do salvo", pool.sheet.name, $("slot-sheet").querySelector(".msg").textContent);
+      pool.sheet = P.sheet; pool.sheet.recs.forEach(Core.pressaoKpa); sheetChanged(); slot("sheet", "ok", "Do salvo", pool.sheet.name, $("slot-sheet").querySelector(".msg").textContent);
       if (P.shp) { pool.shp = {name: P.shp.name, salvo: true}; pool.rings = P.rings; pool.shpHa = P.shpHa; pool.lonlat = P.lonlat; slot("shp", "ok", "Do salvo", P.shp.name, `Limite com ${nf(P.shpHa, 2)} ha`); }
       pool.ras = dados.ras; pool.path = P.path; pool.detSalvo = dados.det; pool.tifNomes = P.tifNomes || [];
       slot("tif", "ok", "Do salvo", pool.tifNomes.join(", "), `${nf(pool.ras.sprayedHa, 2)} ha com bico aberto em ${nf(pool.ras.coveredHa, 2)} ha percorridos`);
