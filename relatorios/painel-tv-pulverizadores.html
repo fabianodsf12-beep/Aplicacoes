@@ -79,7 +79,8 @@ main{min-height:0;padding:1rem var(--margem-tela);overflow:hidden}
 .trilho i{display:block;height:100%;background:var(--c)}
 
 /* tabelas */
-.tab-wrap{flex:1;min-height:0;overflow:hidden}
+.tab-wrap{flex:1;min-height:0;overflow:hidden;position:relative}
+@media (max-height:800px) and (min-width:901px){ .t3 .tab td{padding-block:.25rem} .t3 .tab td.big{font-size:1.2rem} }
 .tab{width:100%;border-collapse:collapse;font-size:1.05rem;font-variant-numeric:tabular-nums}
 .tab th{font-size:.8rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:right;padding:.45rem .6rem;border-bottom:1px solid var(--line);background:var(--panel2)}
 .tab th:first-child{text-align:left}
@@ -100,7 +101,25 @@ main{min-height:0;padding:1rem var(--margem-tela);overflow:hidden}
 .legq i{width:.9rem;height:.9rem;border-radius:3px;border:1px solid var(--line);display:inline-block}
 
 .t2{grid-template-columns:1.25fr 1fr}
-.t3{grid-template-columns:1.6fr 1fr}
+.t3{grid-template-columns:1fr 1.3fr}
+/* fora da dose por velocidade */
+.vf-grade{display:grid;grid-template-columns:13rem minmax(0,1fr);column-gap:1.2rem;row-gap:.2rem;align-items:center}
+.vf-esq{display:flex;align-items:center;gap:.8rem}
+.vf-num{font-family:var(--font-display);font-weight:600;font-size:2.8rem;line-height:1;min-width:6.4rem;font-variant-numeric:tabular-nums}
+.vf-num small{font-family:var(--font-body);font-size:1rem;color:var(--muted);font-weight:500;margin-left:.25rem}
+.vf-esq .nd-btn{min-height:2.75rem;font-size:1rem;padding:0 1rem}
+.vf-trilho input{width:100%;height:2.75rem;margin:0;accent-color:var(--brand);cursor:pointer}
+.vf-marcas{position:relative;height:1.1rem;margin:0 8px;font-size:.85rem;color:var(--muted)}
+.vf-marcas span{position:absolute;transform:translateX(-50%)}
+.vf-cab{grid-column:1/-1;font-size:.9rem;color:var(--muted);margin-top:.3rem}
+.vf-nome{font-size:.9rem;color:var(--muted);text-align:right;white-space:nowrap}
+.vf-nome .maqcel{margin-right:.4rem;color:var(--ink);font-weight:600}
+.vf-fx{position:relative;height:1.1rem;margin:0 8px}
+.vf-fx::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line2)}
+.vf-fx i{position:absolute;top:calc(50% - .25rem);height:.5rem;border-radius:.25rem;background:var(--c)}
+.vf-cursor{position:absolute;top:-.2rem;bottom:-.2rem;width:2px;background:var(--ink);transform:translateX(-1px)}
+@media (max-width:900px), (max-height:520px){ .vf-grade{grid-template-columns:minmax(0,1fr)} .vf-nome{text-align:left;margin-top:.3rem} .t3 .graf{height:340px} }
+.leg i.hach{width:.8rem;height:.8rem;border-radius:3px;background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 5px);border:1px solid var(--muted)}
 .t4{grid-template-columns:1.4fr 1fr}
 .t5{grid-template-columns:1fr;grid-template-rows:auto 1fr}
 .t6{grid-template-columns:repeat(5,1fr);grid-template-rows:auto auto 1fr}
@@ -226,8 +245,17 @@ main{min-height:0;padding:1rem var(--margem-tela);overflow:hidden}
   <div class="cx"><h2>Velocidade × adequação</h2><p class="sub" id="vel-sub"></p>
     <div class="legq"><span><i style="background:var(--brand-soft)"></i>Na meta: 90% ou mais</span><span><i style="background:var(--warn-bg)"></i>Atenção: 85 a 90%</span><span><i style="background:var(--bad-bg)"></i>Menos de 85%</span><span>PU27: meta 55%</span></div>
     <div class="tab-wrap"><table class="tab" id="tab-vel"></table></div></div>
-  <div class="cx"><h2>Os escolhidos juntos</h2><p class="sub">Adequação e parte da área em cada faixa de velocidade.</p><div class="graf"><canvas id="g-vel" role="img"></canvas></div>
-    <div class="nd-msg" role="note"><svg class="nd-ic" aria-hidden="true"><use href="#i-info"/></svg><div><b>Devagar, sobra produto</b>Abaixo de 18 km/h é manobra, cabeceira e arranque. Ali o controlador não consegue baixar a vazão.</div></div></div>
+  <div class="cx"><h2>Área fora da dose em cada velocidade</h2><p class="sub" id="vf-sub"></p>
+    <div class="vf-grade">
+      <div class="vf-esq"><output class="vf-num" id="vf-num" for="vf-vel">16<small>km/h</small></output><button class="nd-btn" type="button" id="vf-play" aria-pressed="false">Passar</button></div>
+      <div class="vf-trilho"><input type="range" id="vf-vel" min="10" max="26" step="1" value="16" aria-label="Velocidade" aria-valuetext="16 km/h"><div class="vf-marcas" id="vf-marcas" aria-hidden="true"></div></div>
+      <div class="vf-cab" id="vf-cab"></div>
+    </div>
+    <div class="vf-grade" id="vf-faixas"></div>
+    <div class="leg" style="justify-content:space-between"><span class="c-ab"><i class="q"></i>← Abaixo da dose (faltou)</span><span><i class="linha"></i>Limite de 10% de cada lado</span><span class="c-ac">Acima da dose (sobrou) →<i class="q"></i></span></div>
+    <div class="graf"><canvas id="g-velfora" role="img"></canvas></div>
+    <div class="leg"><span><i class="hach"></i>Menos de 10 ha nessa velocidade: pouca área</span><span>Embaixo do nome: área aplicada nessa velocidade</span></div>
+  </div>
 </section>
 
 <section class="tela t4" id="tela-5" role="tabpanel" aria-label="Vazão" hidden>
@@ -369,12 +397,84 @@ function tela3(){
   const cel=(c,T,m)=>{ if(c.a<.5) return '<td>–</td>'; const ad=100-(c.ab+c.ac)/c.a, st=situacao(ad,m); return '<td class="big '+q(ad,m)+'"><span class="m">'+(st.st!=="bom"?ic(st.ic):"")+pct(ad)+'</span><span class="s">'+n(100*c.a/T.a,0)+'% da área</span></td>'; };
   tb.innerHTML= cm.length ? '<thead><tr><th>Velocidade</th>'+cm.map(m=>'<th><span class="maqcel '+CLS[m]+'"><i></i>'+m+'</span></th>').join("")+'</tr></thead><tbody>'+
     FX.map((f,i)=>cm.some(m=>V[m].d[i].a>=.5)?'<tr><td>'+f[2]+'</td>'+cm.map(m=>cel(V[m].d[i],V[m].t,m)).join("")+'</tr>':"").join("")+'</tbody>' : '<tbody><tr><td>A velocidade só aparece nos relatórios com página por operação, de 26/10 a 06/12.</td></tr></tbody>';
-  const J=velDe(D.det.filter(r=>sel.includes(r.frota)&&daSem(semana)(r)));
-  const B=[[0,17,"Abaixo de 18"],[18,20,"18 a 20"],[21,23,"21 a 23"],[24,99,"24 ou mais"]].map(([lo,hi,l])=>{ let a=0,ab=0,ac=0; D.det.filter(r=>sel.includes(r.frota)&&daSem(semana)(r)).forEach(r=>(r.vel||[]).forEach(([v,x,y,z])=>{ if(v>=lo&&v<=hi){a+=x;ab+=x*y;ac+=x*z;} })); return {l:l+" km/h",ad:a?100-(ab+ac)/a:null,p:J.t.a?100*a/J.t.a:0}; });
-  const cfg=NadianaGraficos.barras({rotulos:B.map(b=>[b.l,n(b.p,0)+"% da área"]),unidade:"%",series:[{nome:"Adequação",dados:B.map(b=>b.ad==null?null:+b.ad.toFixed(1))}]});
-  cfg.options.scales.y.max=100; cfg.options.scales.y.ticks.callback=v=>v+"%"; cfg.options.plugins.ndMeta={valor:META,texto:"Meta 90%",esquerda:true}; cfg.options.plugins.ndRotulo.unidade="%"; cfg.options.layout={padding:{top:28}}; cfg.plugins.push(linhaMeta); grafico("g-vel",cfg);
-  document.getElementById("g-vel").setAttribute("aria-label","Adequação por faixa de velocidade: "+B.map(b=>b.l+" "+pct(b.ad)).join("; "));
+  graficoVelFora();
 }
+
+/* fora da dose por velocidade: barra de velocidade */
+const VF={min:10,max:26,v:16,minHa:10,t:null};
+let gVelFora=null, VFD={}, VFM=[];
+const vfPos=v=>(v-VF.min)/(VF.max-VF.min)*100;
+const vfLim=m=>100-metaDe(m);
+function vfHach(cor){ const c=document.createElement("canvas"); c.width=c.height=8; const x=c.getContext("2d");
+  x.strokeStyle=cor; x.lineWidth=2.5; x.beginPath(); x.moveTo(-2,10); x.lineTo(10,-2); x.moveTo(-2,2); x.lineTo(2,-2); x.moveTo(6,10); x.lineTo(10,6); x.stroke(); return x.createPattern(c,"repeat"); }
+function vfLinha(m,v){ const x=(VFD[m]||{})[v]; return x&&x[0]>0?{ha:x[0],ab:x[1]/x[0],ac:x[2]/x[0]}:{ha:0,ab:0,ac:0}; }
+function graficoVelFora(){
+  VFD={};
+  ativas().forEach(m=>{ const acc={}; D.det.filter(r=>r.frota===m&&daSem(semana)(r)&&r.vel).forEach(r=>r.vel.forEach(([v,a,ab,ac])=>{ v=Math.round(v); const x=acc[v]=acc[v]||[0,0,0]; x[0]+=a; x[1]+=a*ab; x[2]+=a*ac; })); if(Object.values(acc).some(x=>x[0]>0)) VFD[m]=acc; });
+  VFM=ativas().filter(m=>VFD[m]);
+  const total=VFM.reduce((s,m)=>s+Object.values(VFD[m]).reduce((t,x)=>t+x[0],0),0);
+  document.getElementById("vf-sub").textContent=VFM.length?"Arraste a barra ou toque em Passar. Quanto mais perto do centro, melhor. "+(semana==="todas"?"De 26/10 a 06/12":txtSem(semana)[0].toUpperCase()+txtSem(semana).slice(1))+": "+n(total,0)+" ha com velocidade registrada.":"A velocidade só aparece nos relatórios com página por operação, de 26/10 a 06/12.";
+  document.getElementById("vf-cab").textContent="Faixa boa: velocidades com até 10% da área fora da dose"+(VFM.some(metaPropria)?" (PU27: até 45%)":"")+" e pelo menos "+VF.minHa+" ha.";
+  document.getElementById("vf-marcas").innerHTML=[10,12,14,16,18,20,22,24,26].map(v=>'<span style="left:'+vfPos(v)+'%">'+v+'</span>').join("");
+  document.getElementById("vf-faixas").innerHTML=VFM.map(m=>{
+    const ok=[]; for(let v=VF.min; v<=VF.max; v++){ const x=vfLinha(m,v); if(x.ha>=VF.minHa&&x.ab+x.ac<=vfLim(m)) ok.push(v); }
+    const tr=[]; ok.forEach(v=>{ const u=tr[tr.length-1]; if(u&&v===u[1]+1) u[1]=v; else tr.push([v,v]); });
+    const txt=tr.length?tr.map(([a,b])=>a===b?a:a+" a "+b).join(" e ")+" km/h":"nenhuma";
+    const seg=tr.map(([a,b])=>{ const L=Math.max(a-.5,VF.min), R=Math.min(b+.5,VF.max); return '<i style="left:'+vfPos(L)+'%;width:'+(vfPos(R)-vfPos(L))+'%"></i>'; }).join("");
+    return '<div class="vf-nome"><span class="maqcel '+CLS[m]+'"><i></i>'+m+'</span>'+txt+'</div><div class="vf-fx '+CLS[m]+'" aria-hidden="true">'+seg+'<span class="vf-cursor"></span></div>';
+  }).join("");
+  if(gVelFora){ gVelFora.destroy(); gVelFora=null; }
+  if(!VFM.length){ vfParar(); vfMostrar(VF.v); return; }
+  const fs=parseFloat(getComputedStyle(document.documentElement).fontSize); Chart.defaults.font.size=Math.round(fs*.9);
+  const fonte=css("font-body"), ink=css("ink"), estreito=document.getElementById("g-velfora").parentElement.clientWidth<560;
+  const limites={id:"limVelFora",afterDatasetsDraw(ch){ const x=ch.scales.x, ar=ch.chartArea, c=ch.ctx, L=ch.$l||[]; c.save();
+    c.strokeStyle=ink; c.lineWidth=2; c.setLineDash([7,6]);
+    [-10,10].forEach(v=>{ const p=x.getPixelForValue(v); c.beginPath(); c.moveTo(p,ar.top); c.lineTo(p,ar.bottom); c.stroke(); });
+    c.setLineDash([]); c.lineWidth=2.5; const z=x.getPixelForValue(0); c.beginPath(); c.moveTo(z,ar.top); c.lineTo(z,ar.bottom); c.stroke();
+    c.fillStyle=ink; c.font="600 "+Math.round(fs*.8)+"px "+fonte; c.textAlign="center";
+    c.fillText("−10%",x.getPixelForValue(-10)-fs*.3,ar.top-6); c.fillText("+10%",x.getPixelForValue(10)+fs*.3,ar.top-6);
+    const rot=(t,px,py,al)=>{ c.font="600 "+Math.round(fs*.85)+"px "+fonte; const w=c.measureText(t).width+8, h=fs*1.05; c.fillStyle=css("panel"); c.fillRect(al==="right"?px-w+4:px-4,py-h*.7,w,h); c.fillStyle=ink; c.textAlign=al; c.fillText(t,px,py+fs*.25); };
+    ch.getDatasetMeta(1).data.forEach((b,i)=>{ const d=L[i]; if(!d) return;
+      if(!d.ha){ c.fillStyle=css("muted"); c.font="500 "+Math.round(fs*.85)+"px "+fonte; c.textAlign="center"; c.fillText("sem área nessa velocidade",z,b.y+fs*.3); return; }
+      if(!estreito){ const bl=ch.getDatasetMeta(0).data[i];
+        rot(n(d.ab,1)+"%", Math.max(Math.min(bl.x,z)-6, ar.left+fs*3.2), b.y, "right");
+        rot(n(d.ac,1)+"%", Math.min(Math.max(b.x,z)+6, ar.right-fs*3.2), b.y, "left"); }
+      c.fillStyle=css("muted"); c.font="600 "+Math.round(fs*.85)+"px "+fonte; c.textAlign="left"; c.fillText((estreito?"":"fora: ")+n(d.ab+d.ac,1)+"%", ar.right+10, b.y+fs*.3); });
+    c.restore(); }};
+  gVelFora=new Chart(document.getElementById("g-velfora"),{type:"bar",data:{labels:VFM.slice(),datasets:[
+      {label:"Abaixo da dose",data:VFM.map(()=>0),backgroundColor:css("graf-6"),borderRadius:{topLeft:5,bottomLeft:5},borderSkipped:false,maxBarThickness:38},
+      {label:"Acima da dose",data:VFM.map(()=>0),backgroundColor:css("graf-8"),borderRadius:{topRight:5,bottomRight:5},borderSkipped:false,maxBarThickness:38}]},
+    options:{indexAxis:"y",maintainAspectRatio:false,animation:{duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:300},layout:{padding:{top:fs*1.4,right:estreito?fs*3.6:fs*6.5}},
+      scales:{x:{stacked:true,min:-60,max:60,ticks:{stepSize:estreito?20:10,callback:v=>Math.abs(v)+"%"},grid:{color:css("line2")}},y:{stacked:true,grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+c.dataset.label+": "+pct(Math.abs(c.parsed.x)),footer:it=>{const d=gVelFora.$l[it[0].dataIndex]; return "Fora da dose: "+pct(d.ab+d.ac)+" em "+n(d.ha,1)+" ha";}}}}},
+    plugins:[limites]});
+  gVelFora.$est=estreito;
+  vfMostrar(VF.v);
+}
+function vfMostrar(v){
+  VF.v=v; const inp=document.getElementById("vf-vel"); inp.value=v; inp.setAttribute("aria-valuetext",v+" km/h");
+  document.getElementById("vf-num").innerHTML=v+"<small>km/h</small>";
+  document.querySelectorAll(".vf-cursor").forEach(c=>c.style.left=vfPos(v)+"%");
+  if(!gVelFora) return;
+  const L=VFM.map(m=>Object.assign({m},vfLinha(m,v))), cor=(tk,d)=>d.ha&&d.ha<VF.minHa?vfHach(css(tk)):css(tk);
+  gVelFora.$l=L;
+  gVelFora.data.labels=L.map(d=>[d.m+(metaPropria(d.m)&&!gVelFora.$est?" · meta "+n(metaDe(d.m),0)+"%":""), n(d.ha,d.ha&&d.ha<10?1:0)+" ha"]);
+  gVelFora.data.datasets[0].data=L.map(d=>-Math.min(+d.ab.toFixed(1),60)); gVelFora.data.datasets[0].backgroundColor=L.map(d=>cor("graf-6",d));
+  gVelFora.data.datasets[1].data=L.map(d=>Math.min(+d.ac.toFixed(1),60));  gVelFora.data.datasets[1].backgroundColor=L.map(d=>cor("graf-8",d));
+  gVelFora.update();
+  document.getElementById("g-velfora").setAttribute("aria-label","Área fora da dose a "+v+" km/h: "+L.map(d=>d.ha?d.m+" "+pct(d.ab)+" abaixo e "+pct(d.ac)+" acima, "+pct(d.ab+d.ac)+" no total, em "+n(d.ha,1)+" ha":d.m+" sem área nessa velocidade").join("; "));
+}
+function vfParar(){ if(VF.t){ clearInterval(VF.t); VF.t=null; } const b=document.getElementById("vf-play"); b.setAttribute("aria-pressed","false"); b.textContent="Passar"; }
+document.getElementById("vf-vel").addEventListener("input",e=>{ vfParar(); vfMostrar(+e.target.value); });
+document.getElementById("vf-play").addEventListener("click",e=>{
+  if(VF.t){ vfParar(); return; }
+  e.currentTarget.setAttribute("aria-pressed","true"); e.currentTarget.textContent="Parar";
+  if(VF.v>=VF.max) vfMostrar(VF.min);
+  VF.t=setInterval(()=>{ if(document.getElementById("tela-4").hidden||VF.v>=VF.max){ vfParar(); return; } vfMostrar(VF.v+1); },1200);
+});
+const vfRetema=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(gVelFora&&!document.getElementById("tela-4").hidden) graficoVelFora(); }));
+document.addEventListener("nd-tema",vfRetema);
+new MutationObserver(vfRetema).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
 /* tela 4 */
 function tela4(){

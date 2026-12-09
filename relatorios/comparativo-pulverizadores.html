@@ -91,6 +91,36 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
 .lados-fora{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
 .lados-fora span{display:inline-flex;align-items:center;gap:6px}
 .lados-fora i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* Fora da dose por velocidade */
+.vf{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--line2);border-radius:var(--radius-lg);background:var(--panel)}
+.vf h3{margin:0;font-family:var(--font-display);font-weight:600;font-size:18px}
+.vf .vf-sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+.vf-grade{display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:var(--space-5);row-gap:6px;align-items:center}
+.vf-esq{display:flex;align-items:center;gap:var(--space-3)}
+.vf-num{font-family:var(--font-display);font-weight:600;font-size:40px;line-height:1;min-width:112px;font-variant-numeric:tabular-nums}
+.vf-num small{font-family:var(--font-body);font-size:16px;color:var(--muted);font-weight:500;margin-left:4px}
+.vf-trilho input{width:100%;height:44px;margin:0;accent-color:var(--brand);cursor:pointer}
+.vf-marcas{position:relative;height:18px;margin:0 8px;font-size:12.5px;color:var(--muted)}
+.vf-marcas span{position:absolute;transform:translateX(-50%)}
+.vf-cab{grid-column:1/-1;font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+.vf-nome{font-size:13.5px;color:var(--muted);text-align:right;white-space:nowrap}
+.vf-nome .maqcel{display:inline-flex;align-items:center;gap:6px;margin-right:8px;color:var(--ink);font-weight:600}
+.vf-nome .maqcel i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.vf-fx{position:relative;height:18px;margin:0 8px}
+.vf-fx::before{content:"";position:absolute;left:0;right:0;top:8px;border-top:1px solid var(--line2)}
+.vf-fx i{position:absolute;top:5px;height:8px;border-radius:4px;background:var(--c)}
+.vf-cursor{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);transform:translateX(-1px)}
+.legenda-fixa i.hach{background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 5px);border:1px solid var(--muted)}
+.vf .nd-grafico{height:clamp(280px,22vw,420px)}
+.vf-aviso{font-size:13.5px;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
+.vf[hidden],.vf-aviso[hidden]{display:none}
+.vf-aviso .nd-ic{flex:0 0 auto;margin-top:2px}
+@media (max-width:640px){
+  .vf{padding:var(--space-3)}
+  .vf-grade{grid-template-columns:minmax(0,1fr)}
+  .vf-nome{text-align:left;margin-top:4px}
+  .vf-num{font-size:34px}
+}
 .nd-grafico.alto{height:clamp(300px,24vw,460px)}
 
 /* tabelas */
@@ -288,6 +318,19 @@ main{display:flex;flex-direction:column;gap:var(--space-6);padding-block:var(--s
 
   <section class="nd-secao" aria-labelledby="t-vel">
     <div class="sec-cab"><h2 id="t-vel">Velocidade × adequação</h2><p id="vel-sub">Quanto cada pulverizador aplicou em cada velocidade e quanto acertou a dose nela. Abaixo da velocidade mínima, o controlador não consegue baixar a vazão e sobra produto. Acima da máxima, a vazão não acompanha e falta produto.</p></div>
+    <div class="vf" id="vf-box">
+      <div><h3 id="t-vf">Área fora da dose em cada velocidade</h3><p class="vf-sub" id="vf-sub"></p></div>
+      <div class="vf-grade">
+        <div class="vf-esq"><output class="vf-num" id="vf-num" for="vf-vel">16<small>km/h</small></output><button class="nd-btn" type="button" id="vf-play" aria-pressed="false">Passar</button></div>
+        <div class="vf-trilho"><input type="range" id="vf-vel" min="10" max="26" step="1" value="16" aria-label="Velocidade" aria-valuetext="16 km/h"><div class="vf-marcas" id="vf-marcas" aria-hidden="true"></div></div>
+        <div class="vf-cab" id="vf-cab"></div>
+      </div>
+      <div class="vf-grade" id="vf-faixas"></div>
+      <div class="lados-fora" aria-hidden="true"><span><i class="c-ab"></i>← Abaixo da dose (faltou produto)</span><span>Acima da dose (sobrou produto) →<i class="c-ac"></i></span></div>
+      <div class="nd-grafico"><canvas id="g-velfora" role="img"></canvas></div>
+      <div class="legenda-fixa" aria-hidden="true"><span><i class="linha"></i>Limite de 10% de cada lado</span><span><i class="hach"></i>Menos de 10 ha nessa velocidade: pouca área, leia com cuidado</span><span>Embaixo do nome: área aplicada nessa velocidade</span></div>
+      <p class="vf-aviso" id="vf-pouca" hidden><svg class="nd-ic" aria-hidden="true"><use href="#i-info"/></svg><span>Com uma semana ou operação só, sobra pouca área em cada velocidade. Para ver a faixa boa de cada máquina, use "Safra".</span></p>
+    </div>
     <div class="legenda-cor" aria-hidden="true"><span><i style="background:var(--brand-soft)"></i>Na meta: 90% ou mais</span><span><i style="background:var(--warn-bg)"></i>Atenção: 85 a 90%</span><span><i style="background:var(--bad-bg)"></i>Abaixo do esperado: menos de 85%</span><span>PU27, meta própria: 55% ou mais · 50 a 55% · menos de 50%</span></div>
     <div class="nd-tabela-wrap"><table class="nd-tabela" id="tab-vel"><caption>Em cada célula: adequação, área abaixo e acima da dose naquela velocidade e a área aplicada nela (em hectares e em % da área do pulverizador). Faixa adequada: a velocidade mínima e máxima que o relatório marca para o pulverizador (mediana das operações).</caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
     <div class="nd-msg" role="note" id="msg-vel"><svg class="nd-ic" aria-hidden="true"><use href="#i-info"/></svg><div><b>O que a velocidade mostra de 26/10 a 06/12</b>Abaixo de 18 km/h, todos erram muito: de 45% (PU19) a 66% (PU24) de adequação, quase sempre com produto sobrando; no PU27, só 25%. É manobra, cabeceira e arranque, de 10% a 17% da área. De 21 a 23 km/h, PU19, PU23 e PU24 acertam de 96% a 99%. O PU28 fica em 94% nessa faixa, mas falta dose em 5,9% da área, contra 2% ou menos nos outros. O PU27 fica em 78%: falta dose em 21% da área mesmo na velocidade de trabalho.</div></div>
@@ -615,6 +658,87 @@ function tabelaVel(){
   tb.tFoot.innerHTML='<tr><td>Todas as velocidades</td>'+comDados.map(m=>{const c=tot[m],ad=100-(c.ab+c.ac)/c.a; return '<td class="n">'+pct(ad)+'<span class="sub">abaixo '+pct(c.ab/c.a)+' · acima '+pct(c.ac/c.a)+'</span><span class="sub">'+n(c.a,1)+' ha</span></td>';}).join("")+'</tr>';
 }
 
+/* Fora da dose por velocidade: barra de velocidade */
+const VF={min:10,max:26,v:16,minHa:10,t:null};
+let gVelFora=null, VFD={}, VFM=[];
+const vfPos=v=>(v-VF.min)/(VF.max-VF.min)*100;
+const vfLim=m=>100-metaDe(m);
+function vfHach(cor){ const c=document.createElement("canvas"); c.width=c.height=8; const x=c.getContext("2d");
+  x.strokeStyle=cor; x.lineWidth=2.5; x.beginPath(); x.moveTo(-2,10); x.lineTo(10,-2); x.moveTo(-2,2); x.lineTo(2,-2); x.moveTo(6,10); x.lineTo(10,6); x.stroke(); return x.createPattern(c,"repeat"); }
+function vfLinha(m,v){ const x=(VFD[m]||{})[v]; return x&&x[0]>0?{ha:x[0],ab:x[1]/x[0],ac:x[2]/x[0]}:{ha:0,ab:0,ac:0}; }
+function graficoVelFora(){
+  VFD={};
+  ativas().forEach(m=>{ const acc={}; D.det.filter(r=>r.frota===m&&daSem(semana)(r)&&opOk(r)&&r.vel).forEach(r=>r.vel.forEach(([v,a,ab,ac])=>{ v=Math.round(v); const x=acc[v]=acc[v]||[0,0,0]; x[0]+=a; x[1]+=a*ab; x[2]+=a*ac; })); if(Object.values(acc).some(x=>x[0]>0)) VFD[m]=acc; });
+  VFM=ativas().filter(m=>VFD[m]);
+  const box=document.getElementById("vf-box"); box.hidden=!VFM.length;
+  if(!VFM.length){ vfParar(); if(gVelFora){gVelFora.destroy(); gVelFora=null;} return; }
+  const total=VFM.reduce((s,m)=>s+Object.values(VFD[m]).reduce((t,x)=>t+x[0],0),0);
+  document.getElementById("vf-pouca").hidden = semana==="todas" && !opSel.size;
+  document.getElementById("vf-sub").textContent="Arraste a barra ou toque em Passar: o gráfico mostra o que aconteceu com a área aplicada em cada velocidade. Quanto mais perto do centro, melhor. "+(semana==="todas"?"De 26/10 a 06/12, só os relatórios com página por operação trazem a velocidade":"De "+ROT[semana])+": "+n(total,0)+" ha.";
+  const temP=VFM.some(metaPropria);
+  document.getElementById("vf-cab").textContent="Faixa boa de cada pulverizador: velocidades com até 10% da área fora da dose"+(temP?" (PU27, meta 55%: até 45%)":"")+" e pelo menos "+VF.minHa+" ha aplicados.";
+  document.getElementById("vf-marcas").innerHTML=[10,12,14,16,18,20,22,24,26].map(v=>'<span style="left:'+vfPos(v)+'%">'+v+'</span>').join("");
+  document.getElementById("vf-faixas").innerHTML=VFM.map(m=>{
+    const ok=[]; for(let v=VF.min; v<=VF.max; v++){ const x=vfLinha(m,v); if(x.ha>=VF.minHa&&x.ab+x.ac<=vfLim(m)) ok.push(v); }
+    const tr=[]; ok.forEach(v=>{ const u=tr[tr.length-1]; if(u&&v===u[1]+1) u[1]=v; else tr.push([v,v]); });
+    const txt=tr.length?tr.map(([a,b])=>a===b?a:a+" a "+b).join(" e ")+" km/h":"nenhuma velocidade";
+    const seg=tr.map(([a,b])=>{ const L=Math.max(a-.5,VF.min), R=Math.min(b+.5,VF.max); return '<i style="left:'+vfPos(L)+'%;width:'+(vfPos(R)-vfPos(L))+'%"></i>'; }).join("");
+    return '<div class="vf-nome"><span class="maqcel '+CLS[m]+'"><i></i>'+m+'</span>'+txt+'</div><div class="vf-fx '+CLS[m]+'" aria-hidden="true">'+seg+'<span class="vf-cursor"></span></div>';
+  }).join("");
+  const estreito=document.getElementById("g-velfora").parentElement.clientWidth<560;
+  const fonte=css("font-body"), ink=css("ink");
+  const limites={id:"limVelFora",afterDatasetsDraw(ch){ const x=ch.scales.x, ar=ch.chartArea, c=ch.ctx, L=ch.$l||[]; c.save();
+    c.strokeStyle=ink; c.lineWidth=1.5; c.setLineDash([6,5]);
+    [-10,10].forEach(v=>{ const p=x.getPixelForValue(v); c.beginPath(); c.moveTo(p,ar.top); c.lineTo(p,ar.bottom); c.stroke(); });
+    c.setLineDash([]); c.lineWidth=2; const z=x.getPixelForValue(0); c.beginPath(); c.moveTo(z,ar.top); c.lineTo(z,ar.bottom); c.stroke();
+    c.fillStyle=ink; c.font="600 12px "+fonte; c.textAlign="center";
+    c.fillText("−10%",x.getPixelForValue(-10)-4,ar.top-6); c.fillText("+10%",x.getPixelForValue(10)+4,ar.top-6);
+    const rot=(t,px,py,al)=>{ c.font="600 13px "+fonte; const w=c.measureText(t).width+8; c.fillStyle=css("panel"); c.fillRect(al==="right"?px-w+4:px-4,py-11,w,16); c.fillStyle=ink; c.textAlign=al; c.fillText(t,px,py+1); };
+    ch.getDatasetMeta(1).data.forEach((b,i)=>{ const d=L[i]; if(!d) return;
+      if(!d.ha){ c.fillStyle=css("muted"); c.font="500 13px "+fonte; c.textAlign="center"; c.fillText("sem área nessa velocidade",z,b.y+4); return; }
+      if(!estreito){ const bl=ch.getDatasetMeta(0).data[i];
+        rot(n(d.ab,1)+"%", Math.max(Math.min(bl.x,z)-6, ar.left+44), b.y+3, "right");
+        rot(n(d.ac,1)+"%", Math.min(Math.max(b.x,z)+6, ar.right-44), b.y+3, "left"); }
+      c.fillStyle=css("muted"); c.font="500 12.5px "+fonte; c.textAlign="left"; c.fillText((estreito?"":"fora: ")+n(d.ab+d.ac,1)+"%", ar.right+8, b.y+4); });
+    c.restore(); }};
+  const cfg={type:"bar",data:{labels:VFM.map(m=>m),datasets:[
+      {label:"Abaixo da dose",data:VFM.map(()=>0),backgroundColor:css("graf-6"),borderRadius:{topLeft:4,bottomLeft:4},borderSkipped:false,maxBarThickness:26},
+      {label:"Acima da dose",data:VFM.map(()=>0),backgroundColor:css("graf-8"),borderRadius:{topRight:4,bottomRight:4},borderSkipped:false,maxBarThickness:26}]},
+    options:{indexAxis:"y",maintainAspectRatio:false,animation:{duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:250},layout:{padding:{top:18,right:estreito?48:84}},
+      scales:{x:{stacked:true,min:-60,max:60,ticks:{stepSize:estreito?20:10,callback:v=>Math.abs(v)+"%"},grid:{color:css("line2")}},y:{stacked:true,grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+c.dataset.label+": "+pct(Math.abs(c.parsed.x)), footer:it=>{const d=gVelFora.$l[it[0].dataIndex]; return "Total fora da dose: "+pct(d.ab+d.ac)+" em "+n(d.ha,1)+" ha";}}}}},
+    plugins:[limites]};
+  if(gVelFora) gVelFora.destroy();
+  gVelFora=new Chart(document.getElementById("g-velfora"),cfg);
+  gVelFora.$estreito=estreito;
+  vfMostrar(VF.v);
+}
+function vfMostrar(v){
+  VF.v=v; const inp=document.getElementById("vf-vel"); inp.value=v; inp.setAttribute("aria-valuetext",v+" km/h");
+  document.getElementById("vf-num").innerHTML=v+"<small>km/h</small>";
+  document.querySelectorAll(".vf-cursor").forEach(c=>c.style.left=vfPos(v)+"%");
+  if(!gVelFora) return;
+  const L=VFM.map(m=>Object.assign({m},vfLinha(m,v))), est=gVelFora.$estreito;
+  const cor=(tk,d)=>d.ha&&d.ha<VF.minHa?vfHach(css(tk)):css(tk);
+  gVelFora.$l=L;
+  gVelFora.data.labels=L.map(d=>[d.m+(metaPropria(d.m)&&!est?" · meta "+n(metaDe(d.m),0)+"%":""), d.ha?n(d.ha,d.ha<10?1:0)+" ha":"0 ha"]);
+  gVelFora.data.datasets[0].data=L.map(d=>-Math.min(+d.ab.toFixed(1),60)); gVelFora.data.datasets[0].backgroundColor=L.map(d=>cor("graf-6",d));
+  gVelFora.data.datasets[1].data=L.map(d=>Math.min(+d.ac.toFixed(1),60));  gVelFora.data.datasets[1].backgroundColor=L.map(d=>cor("graf-8",d));
+  gVelFora.update();
+  document.getElementById("g-velfora").setAttribute("aria-label","Área fora da dose a "+v+" km/h: "+L.map(d=>d.ha?d.m+" "+pct(d.ab)+" abaixo e "+pct(d.ac)+" acima, "+pct(d.ab+d.ac)+" no total, em "+n(d.ha,1)+" ha":d.m+" sem área nessa velocidade").join("; "));
+}
+function vfParar(){ if(VF.t){ clearInterval(VF.t); VF.t=null; } const b=document.getElementById("vf-play"); if(b){ b.setAttribute("aria-pressed","false"); b.textContent="Passar"; } }
+document.getElementById("vf-vel").addEventListener("input",e=>{ vfParar(); vfMostrar(+e.target.value); });
+document.getElementById("vf-play").addEventListener("click",e=>{
+  if(VF.t){ vfParar(); return; }
+  e.currentTarget.setAttribute("aria-pressed","true"); e.currentTarget.textContent="Parar";
+  if(VF.v>=VF.max) vfMostrar(VF.min);
+  VF.t=setInterval(()=>{ if(VF.v>=VF.max){ vfParar(); return; } vfMostrar(VF.v+1); },1000);
+});
+const vfRetema=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(gVelFora) graficoVelFora(); }));
+document.addEventListener("nd-tema",vfRetema);
+new MutationObserver(vfRetema).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
 /* Vazão x velocidade */
 let gVzv, gDmv;
 function vazaoVel(){
@@ -824,7 +948,7 @@ montaSegMes();
 
 function tudo(){
   chipsOps();
-  textoResumo(); kpis(); ranking(); graficoEvo(); graficoFora(); matriz(); calendario(); tabelaVel(); vazaoVel(); comparativo(); graficoVazao(); tabelaOps();
+  textoResumo(); kpis(); ranking(); graficoEvo(); graficoFora(); matriz(); calendario(); graficoVelFora(); tabelaVel(); vazaoVel(); comparativo(); graficoVazao(); tabelaOps();
   document.querySelectorAll("#acoes [data-m]").forEach(a=>a.hidden=!sel.includes(a.dataset.m));
 }
 NadianaGraficos.aplicar();
