@@ -49,6 +49,7 @@ details p{margin:0 0 var(--space-2)}
 .nd-tabela td.acao{width:52px;padding-block:0}
 .faixas th,.faixas td{padding-inline:var(--space-2)}
 .faixas th:first-child,.faixas td:first-child{padding-left:var(--space-3_5)}
+.nc{align-self:flex-start;margin-top:var(--space-1);max-width:100%;white-space:normal}
 #estado{font-size:14px;color:var(--muted)}
 #estado:empty{display:none}
 </style>
@@ -130,6 +131,8 @@ details p{margin:0 0 var(--space-2)}
             <div class="nd-cartao"><div class="nd-kpi"><span class="rot">DMV (Dv0,5)</span><span class="val" id="kDmv">–</span><span class="var" id="kClasse">estimado</span></div></div>
             <div class="nd-cartao"><div class="nd-kpi"><span class="rot">DMN</span><span class="val" id="kDmn">–</span><span class="var">mediana por número</span></div></div>
             <div class="nd-cartao"><div class="nd-kpi"><span class="rot">Amplitude relativa</span><span class="val" id="kAmp">–</span><span class="var" id="kDv">Dv0,1 e Dv0,9</span></div></div>
+            <div class="nd-cartao"><div class="nd-kpi"><span class="rot">V100</span><span class="val" id="kV100">–</span><span class="var">do volume em gotas abaixo de 100 µm</span></div></div>
+            <div class="nd-cartao"><div class="nd-kpi"><span class="rot">Pontos da foto</span><span class="val" id="kRes">–</span><span class="var" id="kMenor">menor gota que aparece</span></div></div>
             <div class="nd-cartao"><div class="nd-kpi"><span class="rot">Volume no cartão</span><span class="val" id="kVol">–</span><span class="var">estimado</span></div></div>
           </div>
           <div class="avisos" id="avisos"></div>
@@ -191,9 +194,9 @@ details p{margin:0 0 var(--space-2)}
 
         <details class="nd-cartao parado">
           <summary>Como o app calcula</summary>
-          <p>O app separa o azul (mancha) do amarelo (papel) pela cor de cada ponto da foto e junta os pontos azuis vizinhos numa mancha. O tamanho do cartão informado dá a escala em milímetros.</p>
+          <p>O app marca como mancha o ponto que é mais azul ou bem mais escuro que o papel em volta, e junta os pontos vizinhos numa mancha. O brilho do papel é medido por partes do cartão, para a sombra não contar como mancha. O tamanho do cartão informado dá a escala em milímetros.</p>
           <p>O papel espalha a gota: a mancha é maior que a gota. O diâmetro da gota é estimado pelo fator de espalhamento do papel hidrossensível: gota = 0,95 × mancha<sup>0,910</sup> (em µm).</p>
-          <p>Cobertura é a área azul sobre a área do cartão. Densidade é o número de manchas por cm². DMV (Dv0,5) é o diâmetro que divide o volume ao meio; DMN divide o número de gotas ao meio. Amplitude relativa = (Dv0,9 − Dv0,1) ÷ Dv0,5.</p>
+          <p>Cobertura é a área azul sobre a área do cartão. Densidade é o número de manchas por cm². DMV (Dv0,5) é o diâmetro que divide o volume ao meio; DMN divide o número de gotas ao meio. Amplitude relativa = (Dv0,9 − Dv0,1) ÷ Dv0,5. V100 é a parte do volume em gotas menores que 100 µm, as que mais sofrem deriva.</p>
           <p>Gotas menores que a resolução da foto não aparecem, e manchas que se encostam contam como uma só. Por isso os valores são estimativas: confira com scanner quando o resultado for para um ensaio.</p>
         </details>
       </div>
@@ -383,32 +386,49 @@ function analisar(){
   var mg = Math.round(Math.min(bx.w, bx.h) * 0.03);
   var x0 = bx.x + mg, y0 = bx.y + mg, w = Math.max(1, bx.w - 2 * mg), h = Math.max(1, bx.h - 2 * mg), n = w * h;
 
-  /* Azul relativo de cada ponto: B / (R + G + B). Papel amarelo ≈ 0,1–0,2; mancha azul ≈ 0,45–0,6.
-     Pontos cinza (fundo, reflexo) ficam fora da conta. */
-  var azul = new Uint8Array(n), valido = new Uint8Array(n), hist = new Array(256).fill(0), hp = new Array(256).fill(0), nv = 0;
-  for (var y = 0; y < h; y++) {
+  /* Cada ponto ganha uma nota de 0 a 255 de "quanto é mancha", pelo mais forte de dois sinais:
+     - azul: B / (R + G + B) acima do papel (o papel hidrossensível fica azul onde a gota cai);
+     - escuro: mais escuro que o papel em volta (mancha muito escura, gabarito impresso).
+     O brilho do papel é medido por blocos, para a sombra na foto não virar mancha. */
+  var L = new Float32Array(n), bl = new Float32Array(n), hb = new Array(256).fill(0), k, y, x;
+  for (y = 0; y < h; y++) {
     var base = ((y0 + y) * W + x0) * 4;
-    for (var x = 0; x < w; x++) {
-      var i = base + x * 4, r = p[i], g = p[i + 1], b = p[i + 2];
-      var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-      var v = Math.round(255 * b / (r + g + b + 1));
-      azul[y * w + x] = v;
-      if (mx - mn >= 25) { valido[y * w + x] = 1; hist[v]++; nv++; }
+    for (x = 0; x < w; x++) {
+      var i = base + x * 4, r = p[i], g = p[i + 1], b = p[i + 2], q = y * w + x;
+      L[q] = 0.3 * r + 0.59 * g + 0.11 * b; bl[q] = b / (r + g + b + 1); hb[Math.min(255, Math.round(bl[q] * 255))]++;
     }
   }
-  /* Cor do papel: mediana dos pontos mais amarelos */
-  var acc = 0, papel = 40; for (var k = 0; k < 256; k++) { acc += hist[k]; if (acc >= nv * 0.25) { papel = k; break; } }
-  /* Cor da mancha: mediana dos pontos acima do corte de Otsu. O limite fica onde o ponto é meio mancha, meio papel. */
-  var ot = Math.max(papel + 26, otsu(hist, nv)), nAc = 0, mancha = papel + 120;
-  for (k = ot + 1; k < 256; k++) nAc += hist[k];
-  if (nAc >= 30) { acc = 0; for (k = ot + 1; k < 256; k++) { acc += hist[k]; if (acc >= nAc / 2) { mancha = k; break; } } }
-  var lim = Math.round(papel + 0.35 * (mancha - papel));
-  lim = Math.max(papel + 20, Math.min(papel + 60, lim));
-  lim = Math.max(1, Math.min(254, lim - (+$("sens").value) * 7));
+  var acc = 0, blPapel = 0.15; for (k = 0; k < 256; k++) { acc += hb[k]; if (acc >= n * 0.25) { blPapel = k / 255; break; } }
+  /* Brilho do papel por bloco (o ponto que fica em 85% dos mais escuros, que é papel enquanto a cobertura não passa de 15% no bloco) */
+  var cel = Math.max(8, Math.round(Math.min(w, h) / 5)), gx = Math.ceil(w / cel), gy = Math.ceil(h / cel), papelL = new Float32Array(gx * gy);
+  for (var cy = 0; cy < gy; cy++) for (var cx = 0; cx < gx; cx++) {
+    var hl = new Uint32Array(256), cont = 0;
+    for (y = cy * cel; y < Math.min(h, (cy + 1) * cel); y++) for (x = cx * cel; x < Math.min(w, (cx + 1) * cel); x++) { hl[Math.min(255, L[y * w + x] | 0)]++; cont++; }
+    acc = 0; for (k = 0; k < 256; k++) { acc += hl[k]; if (acc >= cont * 0.85) break; }
+    papelL[cy * gx + cx] = Math.max(1, k);
+  }
+  function papelEm(x, y){
+    var fx = Math.max(0, Math.min(gx - 1, x / cel - 0.5)), fy = Math.max(0, Math.min(gy - 1, y / cel - 0.5));
+    var ax = Math.floor(fx), ay = Math.floor(fy), bx_ = Math.min(gx - 1, ax + 1), by = Math.min(gy - 1, ay + 1), tx = fx - ax, ty = fy - ay;
+    return (papelL[ay * gx + ax] * (1 - tx) + papelL[ay * gx + bx_] * tx) * (1 - ty) + (papelL[by * gx + ax] * (1 - tx) + papelL[by * gx + bx_] * tx) * ty;
+  }
+  var nota = new Uint8Array(n), hist = new Array(256).fill(0);
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    var q2 = y * w + x, lp = papelEm(x, y);
+    var sAz = (bl[q2] - blPapel) / 0.35, sEsc = (lp - L[q2]) / lp / 0.8;
+    var v = Math.round(255 * Math.max(0, Math.min(1, Math.max(sAz, sEsc))));
+    nota[q2] = v; hist[v]++;
+  }
+  /* Limite: metade da nota típica da mancha, isto é, o ponto que é meio mancha, meio papel */
+  var nAc = 0, mancha = 255; for (k = 129; k < 256; k++) nAc += hist[k];
+  if (nAc >= 30) { acc = 0; for (k = 129; k < 256; k++) { acc += hist[k]; if (acc >= nAc / 2) { mancha = k; break; } } }
+  /* O corte de Otsu separa melhor quando o papel tem meios-tons (foto escura, gabarito impresso) */
+  var lim = Math.max(90, Math.min(160, Math.max(Math.round(mancha * 0.5), otsu(hist, n))));
+  lim = Math.max(20, Math.min(240, lim - (+$("sens").value) * 12));
 
   var m = new Uint8Array(n), nAz = 0;
-  for (k = 0; k < n; k++) if (azul[k] > lim && (valido[k] || azul[k] > 150)) { m[k] = 1; nAz++; }
-  var nCartao = 0; for (k = 0; k < n; k++) if (valido[k] || m[k]) nCartao++;
+  for (k = 0; k < n; k++) if (nota[k] > lim) { m[k] = 1; nAz++; }
+  var nCartao = n;
 
   /* Manchas: pontos azuis vizinhos (8 direções) */
   var rot = new Int32Array(n), pilha = new Int32Array(n), manchas = [], id = 0;
@@ -455,7 +475,7 @@ function analisar(){
     faixas: faixas, vTot: vTot,
     menorGota: gota(2 * Math.sqrt(MINPX / Math.PI) / pxmm * 1000),
     fracPeq: gotas.length ? nPeq / gotas.length : 0,
-    validoFrac: n ? nCartao / n : 0, limite: lim, papel: papel
+    limite: lim, v100: vTot ? faixas[0].v / vTot * 100 : 0
   };
   S.mask = m; S.rot = rot; S.ruido = ruido;
   desenharCartao(); mostrar();
@@ -502,8 +522,18 @@ function mostrar(){
   $("kDmn").innerHTML = R.n ? fmt(R.dmn) + "<small>µm</small>" : "–";
   $("kAmp").textContent = R.n > 1 ? fmt(R.amplitude, 2) : "–";
   $("kDv").textContent = R.n > 1 ? "Dv0,1 " + fmt(R.dv01) + " µm · Dv0,9 " + fmt(R.dv09) + " µm" : "Dv0,1 e Dv0,9";
+  $("kV100").innerHTML = R.n ? fmt(R.v100, 1) + "<small>%</small>" : "–";
+  $("kRes").innerHTML = fmt(R.pxmm, 1) + "<small>por mm</small>";
+  $("kMenor").textContent = "menor gota que aparece: " + fmt(R.menorGota) + " µm";
   $("kVol").innerHTML = fmt(R.volLha, R.volLha < 10 ? 1 : 0) + "<small>L/ha</small>";
 
+  /* Acima de 20% de cobertura as manchas se juntam: os números por gota viram estimativa grosseira */
+  var alta = R.cobertura > 20;
+  ["kDen", "kDmv", "kDmn", "kAmp", "kV100", "kVol"].forEach(function(id){
+    var c = $(id).closest(".nd-kpi"), t = c.querySelector(".nc");
+    if (alta && !t) { t = document.createElement("span"); t.className = "nd-pill aviso nc"; t.innerHTML = ic("triangle-alert") + "Pouco confiável"; c.appendChild(t); }
+    if (!alta && t) t.remove();
+  });
   var st = situacao(R.densidade, a);
   $("situacao").innerHTML = '<span class="nd-pill ' + st.cls + '">' + ic(st.ic) + esc(st.txt) + '</span><span class="nd-muted">' + esc(a.nome) + ": " + (a.max ? a.min + " a " + a.max : "acima de " + a.min) + " gotas/cm²</span>";
 
@@ -511,11 +541,11 @@ function mostrar(){
   if (R.pxmm < 15) av.push(["aviso", "Foto com pouca resolução", "Só aparecem gotas a partir de " + fmt(R.menorGota) + " µm. Chegue mais perto do cartão, sem zoom, e fotografe de novo."]);
   if (R.cobertura > 20) av.push(["aviso", "Cobertura alta: manchas se encostam", "Com " + fmt(R.cobertura, 0) + "% de cobertura, várias gotas viram uma mancha só. A densidade sai menor e o DMV maior do que o real."]);
   if (R.proporcao > 1.15 || R.proporcao < 0.87) av.push(["aviso", "O recorte não tem a proporção do cartão", "Confira o tamanho do cartão (" + fmt(Math.max(+$("cMm").value, +$("lMm").value)) + " × " + fmt(Math.min(+$("cMm").value, +$("lMm").value)) + " mm) ou marque o cartão à mão, arrastando sobre a foto."]);
-  if (R.validoFrac < 0.8) av.push(["aviso", "Parte do recorte não é cartão", "O recorte pegou fundo ou reflexo. Marque só o cartão arrastando sobre a foto."]);
+  if (R.cobertura > 60) av.push(["aviso", "O recorte deve ter pegado fundo", "Mais da metade ficou marcada como mancha. Marque só o cartão arrastando sobre a foto."]);
   if (R.n && R.fracPeq > 0.5 && R.pxmm >= 15) av.push(["", "Muitas gotas no limite da foto", "Metade das manchas tem poucos pontos. Uma foto mais próxima ou um scanner conta melhor as gotas finas."]);
   $("avisos").innerHTML = av.map(function(x){
     return '<div class="nd-msg ' + x[0] + '">' + ic(x[0] ? "triangle-alert" : "info") + '<div><b>' + esc(x[1]) + '</b>' + esc(x[2]) + '</div></div>';
-  }).join("") + '<p class="dica">Resolução da foto: ' + fmt(R.pxmm, 1) + ' pontos por mm. Menor gota que aparece: cerca de ' + fmt(R.menorGota) + ' µm.</p>';
+  }).join("");
 
   $("tbFaixas").innerHTML = R.faixas.map(function(f){
     var nome = f.de === 0 ? "até " + f.ate : (f.ate === Infinity ? "acima de " + f.de : f.de + " a " + f.ate);
@@ -541,7 +571,7 @@ $("btSalvar").addEventListener("click", function(){
     id: Date.now(), quando: new Date().toISOString(), ident: $("ident").value.trim(), posicao: S.pos, obs: $("obs").value.trim(),
     alvo: a.nome, situacao: situacao(R.densidade, a).txt,
     cobertura: +R.cobertura.toFixed(2), densidade: +R.densidade.toFixed(1), n: R.n, area: +R.areaCm2.toFixed(2),
-    dmv: Math.round(R.dmv), dmn: Math.round(R.dmn), dv01: Math.round(R.dv01), dv09: Math.round(R.dv09), amplitude: +R.amplitude.toFixed(2),
+    dmv: Math.round(R.dmv), dmn: Math.round(R.dmn), dv01: Math.round(R.dv01), dv09: Math.round(R.dv09), amplitude: +R.amplitude.toFixed(2), v100: +R.v100.toFixed(1),
     volLha: +R.volLha.toFixed(1), pxmm: +R.pxmm.toFixed(1), sens: +$("sens").value, foto: miniatura()
   };
   var l = lerSalvos(); l.unshift(reg);
@@ -567,11 +597,11 @@ function listar(){
     var d = new Date(r.quando), quando = d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
     var st = r.situacao.indexOf("Abaixo") === 0 ? '<span class="nd-pill aviso">' + ic("triangle-alert") + 'Abaixo</span>' : '<span class="nd-pill ok">' + ic("circle-check") + 'Atende</span>';
     return '<tr><td><img class="mini" src="' + r.foto + '" alt=""></td><td><b>' + esc(r.ident || "Sem identificação") + '</b><br><span class="nd-muted">' + quando + (r.posicao ? " · " + esc(r.posicao) : "") + '</span><br><span class="nd-muted">' + esc(r.alvo) + (r.obs ? " · " + esc(r.obs) : "") + '</span></td>' +
-      '<td class="n">' + fmt(r.cobertura, 1) + '%</td><td class="n">' + fmt(r.densidade, 1) + '</td><td class="n">' + (r.n ? fmt(r.dmv) : "–") + '</td><td class="n">' + (r.n ? fmt(r.dmn) : "–") + '</td><td class="n">' + fmt(r.amplitude, 2) + '</td><td>' + st + '</td>' +
+      '<td class="n">' + fmt(r.cobertura, 1) + '%</td><td class="n">' + fmt(r.densidade, 1) + '</td><td class="n">' + (r.n ? fmt(r.dmv) : "–") + '</td><td class="n">' + (r.n ? fmt(r.dmn) : "–") + '</td><td class="n">' + fmt(r.amplitude, 2) + '</td><td class="n">' + (r.v100 == null ? "–" : fmt(r.v100, 1) + "%") + '</td><td>' + st + '</td>' +
       '<td class="acao"><button class="nd-btn icone leve" type="button" data-apagar="' + r.id + '" aria-label="Apagar ' + esc(r.ident || "cartão") + '">' + ic("trash-2") + '</button></td></tr>';
   }).join("");
-  $("listaSalvos").innerHTML = '<div class="nd-tabela-wrap"><table class="nd-tabela"><thead><tr><th>Foto</th><th>Cartão</th><th class="n">Cobertura</th><th class="n">Gotas/cm²</th><th class="n">DMV <span class="un">µm</span></th><th class="n">DMN <span class="un">µm</span></th><th class="n">Amplitude</th><th>Situação</th><th aria-label="Apagar"></th></tr></thead><tbody>' + linhas +
-    '</tbody><tfoot><tr><td></td><td>Média de ' + l.length + '</td><td class="n">' + fmt(med("cobertura"), 1) + '%</td><td class="n">' + fmt(med("densidade"), 1) + '</td><td class="n">' + fmt(med("dmv")) + '</td><td class="n">' + fmt(med("dmn")) + '</td><td class="n">' + fmt(med("amplitude"), 2) + '</td><td></td><td></td></tr></tfoot></table></div>';
+  $("listaSalvos").innerHTML = '<div class="nd-tabela-wrap"><table class="nd-tabela"><thead><tr><th>Foto</th><th>Cartão</th><th class="n">Cobertura</th><th class="n">Gotas/cm²</th><th class="n">DMV <span class="un">µm</span></th><th class="n">DMN <span class="un">µm</span></th><th class="n">Amplitude</th><th class="n">V100</th><th>Situação</th><th aria-label="Apagar"></th></tr></thead><tbody>' + linhas +
+    '</tbody><tfoot><tr><td></td><td>Média de ' + l.length + '</td><td class="n">' + fmt(med("cobertura"), 1) + '%</td><td class="n">' + fmt(med("densidade"), 1) + '</td><td class="n">' + fmt(med("dmv")) + '</td><td class="n">' + fmt(med("dmn")) + '</td><td class="n">' + fmt(med("amplitude"), 2) + '</td><td class="n">' + fmt(med("v100"), 1) + '%</td><td></td><td></td></tr></tfoot></table></div>';
 }
 $("listaSalvos").addEventListener("click", function(e){
   var b = e.target.closest("[data-apagar]"); if (!b) return;
@@ -583,11 +613,11 @@ $("btCsv").addEventListener("click", function(){
   var l = lerSalvos(); if (!l.length) return;
   var n = function(v, c){ return v == null ? "" : Number(v).toFixed(c).replace(".", ","); };
   var q = function(s){ return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; };
-  var cab = ["Data", "Hora", "Identificação", "Posição", "Produto e alvo", "Observação", "Cobertura (%)", "Densidade (gotas/cm²)", "Gotas", "Área (cm²)", "DMV (µm)", "DMN (µm)", "Dv0,1 (µm)", "Dv0,9 (µm)", "Amplitude relativa", "Volume (L/ha)", "Resolução (pontos/mm)", "Situação"];
+  var cab = ["Data", "Hora", "Identificação", "Posição", "Produto e alvo", "Observação", "Cobertura (%)", "Densidade (gotas/cm²)", "Gotas", "Área (cm²)", "DMV (µm)", "DMN (µm)", "Dv0,1 (µm)", "Dv0,9 (µm)", "Amplitude relativa", "V100 (%)", "Volume (L/ha)", "Resolução (pontos/mm)", "Situação"];
   var linhas = l.map(function(r){
     var d = new Date(r.quando);
     return [d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}), q(r.ident), q(r.posicao), q(r.alvo), q(r.obs),
-      n(r.cobertura, 2), n(r.densidade, 1), r.n, n(r.area, 2), r.dmv, r.dmn, r.dv01, r.dv09, n(r.amplitude, 2), n(r.volLha, 1), n(r.pxmm, 1), q(r.situacao)].join(";");
+      n(r.cobertura, 2), n(r.densidade, 1), r.n, n(r.area, 2), r.dmv, r.dmn, r.dv01, r.dv09, n(r.amplitude, 2), n(r.v100, 1), n(r.volLha, 1), n(r.pxmm, 1), q(r.situacao)].join(";");
   });
   var blob = new Blob(["﻿" + cab.join(";") + "\n" + linhas.join("\n")], {type: "text/csv;charset=utf-8"});
   var a = document.createElement("a"), hoje = new Date();
