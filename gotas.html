@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Gotas no cartão – Fazenda Reata</title>
+<link rel="icon" href="https://fabianodsf12-beep.github.io/nadiana-design/v1/logos/nadiana-simbolo.png">
+<link rel="stylesheet" href="https://fabianodsf12-beep.github.io/nadiana-design/v1/tokens.css">
+<link rel="stylesheet" href="https://fabianodsf12-beep.github.io/nadiana-design/v1/componentes.css">
+<script src="https://fabianodsf12-beep.github.io/nadiana-design/v1/icones.js"></script>
+<script src="https://fabianodsf12-beep.github.io/nadiana-design/v1/nadiana.js" defer></script>
+<style>
+/* Visual da base Nadiana (https://github.com/fabianodsf12-beep/nadiana-design/blob/main/v1/README.md). Cores só por variável. */
+[hidden]{display:none!important}
+.un{text-transform:none}
+main{display:flex;flex-direction:column;gap:var(--space-5);padding-block:var(--space-5)}
+.lado{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5);align-items:start}
+@media (min-width:1000px){.lado{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:var(--space-5);min-width:0}
+.botoes{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.botoes .nd-btn{flex:1 1 180px}
+.acoes-foto{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+canvas{display:block;width:100%;height:auto;border-radius:var(--radius-lg);background:var(--panel2)}
+#cvFoto{touch-action:none;cursor:crosshair}
+.dica{margin:0;font-size:13.5px;color:var(--muted)}
+.linha{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:var(--space-3)}
+.campos .largo{grid-column:1/-1}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--brand)}
+.regua{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--space-3)}
+.kpis .nd-cartao{padding:var(--space-3) var(--space-3_5);box-shadow:none}
+.kpis .nd-cartao:hover{transform:none;box-shadow:none;cursor:default}
+.kpis .nd-kpi .val{font-size:28px}
+.nd-cartao.parado{cursor:default}
+.nd-cartao.parado:hover{transform:none;border-color:var(--line2);box-shadow:var(--sombra-1)}
+.situacao{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);font-size:15px}
+.avisos{display:flex;flex-direction:column;gap:var(--space-2)}
+.barra-v{height:8px;border-radius:var(--radius-xs);background:var(--line2);overflow:hidden;min-width:32px}
+.barra-v i{display:block;height:100%;width:var(--v);background:var(--graf-1);border-radius:var(--radius-xs)}
+.leg{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
+.leg i{width:12px;height:12px;border-radius:50%;background:var(--graf-3)}
+details{font-size:14px;color:var(--muted)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
+details p{margin:0 0 var(--space-2)}
+.mini{width:96px;height:auto;border-radius:var(--radius-sm);display:block}
+.nd-tabela td.acao{width:52px;padding-block:0}
+.faixas th,.faixas td{padding-inline:var(--space-2)}
+.faixas th:first-child,.faixas td:first-child{padding-left:var(--space-3_5)}
+#estado{font-size:14px;color:var(--muted)}
+#estado:empty{display:none}
+</style>
+</head>
+<body>
+<header class="nd-topo">
+  <div class="nd-wrap cheio">
+    <a class="nd-btn icone leve" href="./index.html" aria-label="Voltar ao início"><svg class="nd-ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+    <img class="nd-simbolo" src="https://fabianodsf12-beep.github.io/nadiana-design/v1/logos/nadiana-simbolo.svg" alt="Nadiana">
+    <div class="app"><h1>Gotas no cartão</h1><p>Papel hidrossensível, análise pela foto</p></div>
+    <div class="acoes">
+      <button class="nd-btn icone leve" type="button" data-nd-tema aria-label="Trocar tema claro/escuro"><svg class="nd-ic" aria-hidden="true"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="nd-wrap cheio">
+  <div class="nd-abas" role="tablist">
+    <button type="button" role="tab" aria-selected="true" aria-controls="v-analisar">Analisar</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="v-salvos" id="abaSalvos">Cartões salvos</button>
+  </div>
+
+  <!-- ANALISAR -->
+  <section id="v-analisar" class="col">
+    <input class="vh" type="file" accept="image/*" capture="environment" id="arqCamera" tabindex="-1" aria-hidden="true">
+    <input class="vh" type="file" accept="image/*" id="arqGaleria" tabindex="-1" aria-hidden="true">
+
+    <div class="nd-cartao parado" id="inicio">
+      <div class="nd-vazio">
+        <span class="ic"><svg class="nd-ic" aria-hidden="true"><use href="#i-droplets"/></svg></span>
+        <h3>Fotografe um cartão</h3>
+        <p>O app acha o cartão na foto, conta as manchas e calcula cobertura, densidade e DMV.</p>
+        <div class="botoes" style="width:100%;max-width:420px">
+          <button class="nd-btn primario nd-onda" type="button" data-arq="arqCamera">Tirar foto</button>
+          <button class="nd-btn nd-onda" type="button" data-arq="arqGaleria"><svg class="nd-ic" aria-hidden="true"><use href="#i-upload"/></svg>Escolher da galeria</button>
+        </div>
+      </div>
+      <div class="nd-msg">
+        <svg class="nd-ic" aria-hidden="true"><use href="#i-info"/></svg>
+        <div><b>Para a foto sair boa</b>Cartão seco sobre fundo escuro e liso. Celular paralelo ao cartão, sem zoom, com o cartão ocupando quase toda a tela. Luz uniforme, sem sombra nem reflexo.</div>
+      </div>
+    </div>
+
+    <div class="lado" id="trabalho" hidden>
+      <div class="col">
+        <div class="nd-cartao parado">
+          <div class="linha">
+            <h2>Foto</h2>
+            <div class="acoes-foto">
+              <button class="nd-btn leve nd-onda" type="button" id="btAuto"><svg class="nd-ic" aria-hidden="true"><use href="#i-refresh-cw"/></svg>Achar o cartão de novo</button>
+              <button class="nd-btn nd-onda" type="button" id="btOutra">Outra foto</button>
+            </div>
+          </div>
+          <canvas id="cvFoto" aria-label="Foto com o contorno do cartão. Arraste para marcar o cartão à mão."></canvas>
+          <p class="dica">O contorno verde marca o cartão. Se estiver errado, arraste sobre a foto de um canto ao outro do cartão.</p>
+        </div>
+
+        <div class="nd-cartao parado">
+          <div class="linha">
+            <h2>Cartão analisado</h2>
+            <div class="nd-seg" id="segVer" style="flex:1 1 220px;max-width:320px">
+              <button type="button" aria-pressed="true" value="manchas">Manchas</button>
+              <button type="button" aria-pressed="false" value="foto">Original</button>
+            </div>
+          </div>
+          <canvas id="cvCartao" aria-label="Recorte do cartão com as manchas contadas destacadas"></canvas>
+          <span class="leg" id="legManchas"><i></i>Em magenta: manchas contadas como gotas</span>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="nd-cartao parado">
+          <h2>Resultado</h2>
+          <div id="estado" aria-live="polite"></div>
+          <div class="situacao" id="situacao"></div>
+          <div class="kpis">
+            <div class="nd-cartao"><div class="nd-kpi"><span class="rot">Cobertura</span><span class="val" id="kCob">–</span><span class="var">da área do cartão</span></div></div>
+            <div class="nd-cartao"><div class="nd-kpi"><span class="rot">Densidade</span><span class="val" id="kDen">–</span><span class="var" id="kN">gotas</span></div></div>
+            <div class="nd-cartao"><div class="nd-kpi"><span class="rot">DMV (Dv0,5)</span><span class="val" id="kDmv">–</span><span class="var" id="kClasse">estimado</span></div></div>
+            <div class="nd-cartao"><div class="nd-kpi"><span class="rot">DMN</span><span class="val" id="kDmn">–</span><span class="var">mediana por número</span></div></div>
+            <div class="nd-cartao"><div class="nd-kpi"><span class="rot">Amplitude relativa</span><span class="val" id="kAmp">–</span><span class="var" id="kDv">Dv0,1 e Dv0,9</span></div></div>
+            <div class="nd-cartao"><div class="nd-kpi"><span class="rot">Volume no cartão</span><span class="val" id="kVol">–</span><span class="var">estimado</span></div></div>
+          </div>
+          <div class="avisos" id="avisos"></div>
+        </div>
+
+        <div class="nd-cartao parado">
+          <h2>Ajustes</h2>
+          <div class="campos">
+            <label class="nd-campo">Comprimento do cartão
+              <input class="nd-inp" type="number" inputmode="decimal" id="cMm" value="76" min="10" max="300" step="1">
+              <span class="dica">mm</span>
+            </label>
+            <label class="nd-campo">Largura do cartão
+              <input class="nd-inp" type="number" inputmode="decimal" id="lMm" value="26" min="10" max="300" step="1">
+              <span class="dica">mm</span>
+            </label>
+            <label class="nd-campo largo">Produto e alvo
+              <select class="nd-inp" id="alvo"></select>
+            </label>
+            <div class="nd-campo largo">
+              <label for="sens">Sensibilidade às manchas</label>
+              <input type="range" id="sens" min="-4" max="4" step="1" value="0">
+              <div class="regua"><span>Conta menos</span><span id="sensVal">Padrão</span><span>Conta mais</span></div>
+              <span class="dica">Use se a vista "Manchas" mostrar manchas a mais ou a menos que o cartão.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="nd-cartao parado">
+          <h2>Gotas por tamanho</h2>
+          <div class="nd-tabela-wrap">
+            <table class="nd-tabela faixas">
+              <thead><tr><th>Gota <span class="un">(µm)</span></th><th class="n">Gotas</th><th class="n">% gotas</th><th>% volume</th></tr></thead>
+              <tbody id="tbFaixas"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="nd-cartao parado">
+          <h2>Salvar este cartão</h2>
+          <label class="nd-campo">Identificação
+            <input class="nd-inp" type="text" id="ident" placeholder="Ex.: Talhão 12, ponto 3" autocomplete="off">
+          </label>
+          <div class="nd-campo">
+            <span>Posição do cartão</span>
+            <div class="nd-seg" id="segPos">
+              <button type="button" aria-pressed="false" value="Superior">Superior</button>
+              <button type="button" aria-pressed="false" value="Médio">Médio</button>
+              <button type="button" aria-pressed="false" value="Inferior">Inferior</button>
+              <button type="button" aria-pressed="true" value="">Nenhuma</button>
+            </div>
+          </div>
+          <label class="nd-campo">Observação
+            <input class="nd-inp" type="text" id="obs" placeholder="Ex.: ponta, vazão, vento" autocomplete="off">
+          </label>
+          <button class="nd-btn primario grande nd-estado nd-onda" type="button" id="btSalvar" data-enviando="Salvando…" data-feito="Cartão salvo">Salvar cartão</button>
+          <p class="dica">Fica guardado só neste aparelho. Em Cartões salvos você baixa a planilha.</p>
+        </div>
+
+        <details class="nd-cartao parado">
+          <summary>Como o app calcula</summary>
+          <p>O app separa o azul (mancha) do amarelo (papel) pela cor de cada ponto da foto e junta os pontos azuis vizinhos numa mancha. O tamanho do cartão informado dá a escala em milímetros.</p>
+          <p>O papel espalha a gota: a mancha é maior que a gota. O diâmetro da gota é estimado pelo fator de espalhamento do papel hidrossensível: gota = 0,95 × mancha<sup>0,910</sup> (em µm).</p>
+          <p>Cobertura é a área azul sobre a área do cartão. Densidade é o número de manchas por cm². DMV (Dv0,5) é o diâmetro que divide o volume ao meio; DMN divide o número de gotas ao meio. Amplitude relativa = (Dv0,9 − Dv0,1) ÷ Dv0,5.</p>
+          <p>Gotas menores que a resolução da foto não aparecem, e manchas que se encostam contam como uma só. Por isso os valores são estimativas: confira com scanner quando o resultado for para um ensaio.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- SALVOS -->
+  <section id="v-salvos" class="col" hidden>
+    <div class="linha">
+      <p class="dica" id="resumoSalvos"></p>
+      <button class="nd-btn nd-onda" type="button" id="btCsv"><svg class="nd-ic desce" aria-hidden="true"><use href="#i-download"/></svg>Baixar planilha (CSV)</button>
+    </div>
+    <div id="listaSalvos"></div>
+  </section>
+
+  <footer class="nd-rodape">A foto é analisada no próprio aparelho e não é enviada para lugar nenhum. Valores estimados pela imagem.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(v, c){ return Number(v).toLocaleString("pt-BR", {minimumFractionDigits: c || 0, maximumFractionDigits: c || 0}); };
+var cor = function(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function ic(n, cls){ return '<svg class="nd-ic' + (cls ? " " + cls : "") + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+
+/* Densidade indicada (gotas/cm²), referência usual no Brasil */
+var ALVOS = [
+  {id:"herb-pre",  nome:"Herbicida pré-emergente",       min:20, max:30},
+  {id:"herb-sist", nome:"Herbicida pós-emergente sistêmico", min:30, max:40},
+  {id:"herb-cont", nome:"Herbicida pós-emergente de contato", min:50, max:70},
+  {id:"ins-sist",  nome:"Inseticida sistêmico",          min:20, max:30},
+  {id:"ins-cont",  nome:"Inseticida de contato",         min:50, max:70},
+  {id:"fun-sist",  nome:"Fungicida sistêmico",           min:30, max:50},
+  {id:"fun-cont",  nome:"Fungicida de contato",          min:70, max:null}
+];
+ALVOS.forEach(function(a){
+  var o = document.createElement("option"); o.value = a.id;
+  o.textContent = a.nome + " (" + (a.max ? a.min + " a " + a.max : "acima de " + a.min) + " gotas/cm²)";
+  $("alvo").appendChild(o);
+});
+try { var ua = localStorage.getItem("gotas.alvo"); if (ua) $("alvo").value = ua; } catch(e) {}
+
+/* Classe de gota pelo DMV (aproximada, referência ASABE S572) */
+function classe(d){
+  if (d < 100) return "muito fina"; if (d < 175) return "fina"; if (d < 250) return "média";
+  if (d < 375) return "grossa"; if (d < 450) return "muito grossa"; return "extremamente grossa";
+}
+var FAIXAS = [0, 100, 200, 300, 400, 500, 600, Infinity];
+/* Mancha (µm) -> gota (µm), fator de espalhamento do papel hidrossensível */
+function gota(s){ return 0.95 * Math.pow(s, 0.910); }
+
+var MAXLADO = 4096;   // resolução máxima analisada
+var MINPX = 3;        // manchas menores que isto são ruído
+
+var S = {img: null, W: 0, H: 0, px: null, box: null, res: null, ver: "manchas", pos: ""};
+
+/* ---------- Abrir foto ---------- */
+document.querySelectorAll("[data-arq]").forEach(function(b){ b.addEventListener("click", function(){ $(b.dataset.arq).click(); }); });
+$("btOutra").addEventListener("click", function(){ $("arqCamera").click(); });
+["arqCamera", "arqGaleria"].forEach(function(id){
+  $(id).addEventListener("change", function(){ var f = this.files && this.files[0]; this.value = ""; if (f) abrir(f); });
+});
+
+function abrir(f){
+  var url = URL.createObjectURL(f), im = new Image();
+  im.onload = function(){
+    var k = Math.min(1, MAXLADO / Math.max(im.naturalWidth, im.naturalHeight));
+    var W = Math.round(im.naturalWidth * k), H = Math.round(im.naturalHeight * k);
+    var c = document.createElement("canvas"); c.width = W; c.height = H;
+    var g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(im, 0, 0, W, H);
+    URL.revokeObjectURL(url);
+    S.img = c; S.W = W; S.H = H; S.px = g.getImageData(0, 0, W, H).data;
+    $("inicio").hidden = true; $("trabalho").hidden = false;
+    S.box = acharCartao();
+    desenharFoto(); analisarLogo();
+  };
+  im.onerror = function(){ URL.revokeObjectURL(url); Nadiana.aviso("Não deu para abrir essa imagem. Tente outra foto.", {icone: "triangle-alert"}); };
+  im.src = url;
+}
+
+/* ---------- Achar o cartão (amarelo ou azul, saturado) ---------- */
+function corCartao(r, g, b){
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (d < 40 || mx < 60) return false;
+  var h;
+  if (mx === r) h = 60 * (((g - b) / d) % 6); else if (mx === g) h = 60 * ((b - r) / d + 2); else h = 60 * ((r - g) / d + 4);
+  if (h < 0) h += 360;
+  return (h >= 35 && h <= 80) || (h >= 185 && h <= 265);
+}
+function maiorTrecho(cont, lim, folga){
+  var best = [0, -1], ini = -1, fim = -1, buraco = 0;
+  for (var i = 0; i <= cont.length; i++) {
+    var ok = i < cont.length && cont[i] >= lim;
+    if (ok) { if (ini < 0) ini = i; fim = i; buraco = 0; }
+    else if (ini >= 0) {
+      buraco++;
+      if (buraco > folga || i === cont.length) { if (fim - ini > best[1] - best[0]) best = [ini, fim]; ini = -1; buraco = 0; }
+    }
+  }
+  return best;
+}
+function acharCartao(){
+  var W = S.W, H = S.H, p = S.px, k = Math.max(1, Math.round(Math.max(W, H) / 800));
+  var w = Math.floor(W / k), h = Math.floor(H / k), m = new Uint8Array(w * h);
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+    var i = ((y * k) * W + x * k) * 4; m[y * w + x] = corCartao(p[i], p[i + 1], p[i + 2]) ? 1 : 0;
+  }
+  var lin = new Array(h).fill(0);
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) lin[y] += m[y * w + x];
+  var r = maiorTrecho(lin, Math.max(3, Math.max.apply(null, lin) * 0.3), Math.round(h * 0.02));
+  var col = new Array(w).fill(0);
+  for (y = r[0]; y <= r[1]; y++) for (x = 0; x < w; x++) col[x] += m[y * w + x];
+  var c = maiorTrecho(col, Math.max(3, Math.max.apply(null, col) * 0.3), Math.round(w * 0.02));
+  if (r[1] - r[0] < 10 || c[1] - c[0] < 10) return {x: 0, y: 0, w: W, h: H, auto: false};
+  return {x: c[0] * k, y: r[0] * k, w: (c[1] - c[0] + 1) * k, h: (r[1] - r[0] + 1) * k, auto: true};
+}
+$("btAuto").addEventListener("click", function(){ if (!S.img) return; S.box = acharCartao(); desenharFoto(); analisarLogo(); });
+
+/* ---------- Desenho da foto e marcação à mão ---------- */
+var cvF = $("cvFoto");
+function desenharFoto(tmp){
+  var larg = cvF.clientWidth || 600, dpr = window.devicePixelRatio || 1;
+  var esc_ = Math.min(1, (larg * dpr) / S.W);
+  cvF.width = Math.round(S.W * esc_); cvF.height = Math.round(S.H * esc_);
+  var g = cvF.getContext("2d"); g.drawImage(S.img, 0, 0, cvF.width, cvF.height);
+  var b = tmp || S.box; if (!b) return;
+  var lw = Math.max(2, 3 * dpr);
+  g.lineWidth = lw + 2 * dpr; g.strokeStyle = "#FFFFFF";
+  g.strokeRect(b.x * esc_, b.y * esc_, b.w * esc_, b.h * esc_);
+  g.lineWidth = lw; g.strokeStyle = cor("--nadiana-verde-claro") || cor("--brand");
+  g.strokeRect(b.x * esc_, b.y * esc_, b.w * esc_, b.h * esc_);
+}
+var arrasto = null;
+function pontoImg(e){
+  var r = cvF.getBoundingClientRect();
+  return {x: Math.max(0, Math.min(S.W, (e.clientX - r.left) / r.width * S.W)), y: Math.max(0, Math.min(S.H, (e.clientY - r.top) / r.height * S.H))};
+}
+function caixa(a, b){ return {x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y)}; }
+cvF.addEventListener("pointerdown", function(e){ if (!S.img) return; arrasto = {a: pontoImg(e)}; cvF.setPointerCapture(e.pointerId); e.preventDefault(); });
+cvF.addEventListener("pointermove", function(e){ if (!arrasto) return; arrasto.b = pontoImg(e); desenharFoto(caixa(arrasto.a, arrasto.b)); });
+cvF.addEventListener("pointerup", function(e){
+  if (!arrasto) return; var a = arrasto; arrasto = null;
+  if (!a.b) { desenharFoto(); return; }
+  var b = caixa(a.a, a.b);
+  if (b.w < S.W * 0.03 || b.h < S.H * 0.03) { desenharFoto(); return; }
+  b = {x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h), auto: false};
+  S.box = b; desenharFoto(); analisarLogo();
+});
+cvF.addEventListener("pointercancel", function(){ arrasto = null; desenharFoto(); });
+var rz; window.addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(function(){ if (S.img) { desenharFoto(); desenharCartao(); } }, 150); });
+
+/* ---------- Análise ---------- */
+var tAn;
+function analisarLogo(){
+  $("estado").textContent = "Analisando…";
+  clearTimeout(tAn); tAn = setTimeout(function(){ requestAnimationFrame(function(){ setTimeout(analisar, 0); }); }, 30);
+}
+["cMm", "lMm"].forEach(function(id){ $(id).addEventListener("input", function(){ if (S.img) analisarLogo(); }); });
+$("sens").addEventListener("input", function(){
+  var v = +this.value; $("sensVal").textContent = v === 0 ? "Padrão" : (v > 0 ? "+" : "−") + Math.abs(v);
+  if (S.img) analisarLogo();
+});
+$("alvo").addEventListener("change", function(){ try { localStorage.setItem("gotas.alvo", this.value); } catch(e) {} if (S.res) mostrar(); });
+
+function otsu(hist, tot){
+  var soma = 0, i; for (i = 0; i < 256; i++) soma += i * hist[i];
+  var sB = 0, wB = 0, best = 0, lim = 0;
+  for (i = 0; i < 256; i++) {
+    wB += hist[i]; if (!wB) continue; var wF = tot - wB; if (!wF) break;
+    sB += i * hist[i]; var mB = sB / wB, mF = (soma - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > best) { best = v; lim = i; }
+  }
+  return lim;
+}
+
+function analisar(){
+  var bx = S.box, W = S.W, p = S.px;
+  var cMm = parseFloat(String($("cMm").value).replace(",", ".")) || 76, lMm = parseFloat(String($("lMm").value).replace(",", ".")) || 26;
+  var longoMm = Math.max(cMm, lMm), curtoMm = Math.min(cMm, lMm);
+  var longoPx = Math.max(bx.w, bx.h), curtoPx = Math.min(bx.w, bx.h);
+  var pxmm = (longoPx / longoMm + curtoPx / curtoMm) / 2;
+  var proporcao = (longoPx / curtoPx) / (longoMm / curtoMm);
+
+  /* Área analisada: o recorte com uma pequena margem para fugir da borda do cartão */
+  var mg = Math.round(Math.min(bx.w, bx.h) * 0.03);
+  var x0 = bx.x + mg, y0 = bx.y + mg, w = Math.max(1, bx.w - 2 * mg), h = Math.max(1, bx.h - 2 * mg), n = w * h;
+
+  /* Azul relativo de cada ponto: B / (R + G + B). Papel amarelo ≈ 0,1–0,2; mancha azul ≈ 0,45–0,6.
+     Pontos cinza (fundo, reflexo) ficam fora da conta. */
+  var azul = new Uint8Array(n), valido = new Uint8Array(n), hist = new Array(256).fill(0), hp = new Array(256).fill(0), nv = 0;
+  for (var y = 0; y < h; y++) {
+    var base = ((y0 + y) * W + x0) * 4;
+    for (var x = 0; x < w; x++) {
+      var i = base + x * 4, r = p[i], g = p[i + 1], b = p[i + 2];
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      var v = Math.round(255 * b / (r + g + b + 1));
+      azul[y * w + x] = v;
+      if (mx - mn >= 25) { valido[y * w + x] = 1; hist[v]++; nv++; }
+    }
+  }
+  /* Cor do papel: mediana dos pontos mais amarelos */
+  var acc = 0, papel = 40; for (var k = 0; k < 256; k++) { acc += hist[k]; if (acc >= nv * 0.25) { papel = k; break; } }
+  /* Cor da mancha: mediana dos pontos acima do corte de Otsu. O limite fica onde o ponto é meio mancha, meio papel. */
+  var ot = Math.max(papel + 26, otsu(hist, nv)), nAc = 0, mancha = papel + 120;
+  for (k = ot + 1; k < 256; k++) nAc += hist[k];
+  if (nAc >= 30) { acc = 0; for (k = ot + 1; k < 256; k++) { acc += hist[k]; if (acc >= nAc / 2) { mancha = k; break; } } }
+  var lim = Math.round(papel + 0.35 * (mancha - papel));
+  lim = Math.max(papel + 20, Math.min(papel + 60, lim));
+  lim = Math.max(1, Math.min(254, lim - (+$("sens").value) * 7));
+
+  var m = new Uint8Array(n), nAz = 0;
+  for (k = 0; k < n; k++) if (azul[k] > lim && (valido[k] || azul[k] > 150)) { m[k] = 1; nAz++; }
+  var nCartao = 0; for (k = 0; k < n; k++) if (valido[k] || m[k]) nCartao++;
+
+  /* Manchas: pontos azuis vizinhos (8 direções) */
+  var rot = new Int32Array(n), pilha = new Int32Array(n), manchas = [], id = 0;
+  for (k = 0; k < n; k++) {
+    if (!m[k] || rot[k]) continue;
+    id++; var topo = 0, area = 0; pilha[topo++] = k; rot[k] = id;
+    while (topo) {
+      var q = pilha[--topo]; area++;
+      var qy = (q / w) | 0, qx = q - qy * w;
+      for (var dy = -1; dy <= 1; dy++) {
+        var ny = qy + dy; if (ny < 0 || ny >= h) continue;
+        for (var dx = -1; dx <= 1; dx++) {
+          var nx = qx + dx; if (nx < 0 || nx >= w) continue;
+          var t = ny * w + nx; if (m[t] && !rot[t]) { rot[t] = id; pilha[topo++] = t; }
+        }
+      }
+    }
+    manchas.push({id: id, area: area});
+  }
+  var validas = manchas.filter(function(s){ return s.area >= MINPX; });
+  var ruido = {}; manchas.forEach(function(s){ if (s.area < MINPX) ruido[s.id] = 1; });
+
+  var areaCm2 = nCartao / (pxmm * pxmm) / 100;
+  var gotas = validas.map(function(s){ var dS = 2 * Math.sqrt(s.area / Math.PI) / pxmm * 1000; return gota(dS); }).sort(function(a, b){ return a - b; });
+  var vols = gotas.map(function(d){ return d * d * d; }), vTot = vols.reduce(function(a, b){ return a + b; }, 0);
+  function dv(fr){
+    if (!gotas.length) return 0; var ac = 0;
+    for (var j = 0; j < gotas.length; j++) { var ant = ac; ac += vols[j]; if (ac >= fr * vTot) { var a0 = j ? gotas[j - 1] : gotas[0]; return a0 + (gotas[j] - a0) * ((fr * vTot - ant) / (vols[j] || 1)); } }
+    return gotas[gotas.length - 1];
+  }
+  var dmn = gotas.length ? (gotas.length % 2 ? gotas[(gotas.length - 1) / 2] : (gotas[gotas.length / 2 - 1] + gotas[gotas.length / 2]) / 2) : 0;
+  var d1 = dv(0.1), d5 = dv(0.5), d9 = dv(0.9);
+  var faixas = [];
+  for (k = 0; k < FAIXAS.length - 1; k++) faixas.push({de: FAIXAS[k], ate: FAIXAS[k + 1], n: 0, v: 0});
+  gotas.forEach(function(d, j){ for (var f = 0; f < faixas.length; f++) if (d < faixas[f].ate) { faixas[f].n++; faixas[f].v += vols[j]; break; } });
+
+  var nPeq = 0; validas.forEach(function(s){ if (s.area <= MINPX + 2) nPeq++; });
+  S.res = {
+    pxmm: pxmm, proporcao: proporcao, areaCm2: areaCm2, w: w, h: h, x0: x0, y0: y0,
+    cobertura: nCartao ? nAz / nCartao * 100 : 0,
+    n: gotas.length, densidade: areaCm2 ? gotas.length / areaCm2 : 0,
+    dmn: dmn, dv01: d1, dmv: d5, dv09: d9, amplitude: d5 ? (d9 - d1) / d5 : 0,
+    volLha: areaCm2 ? vTot * Math.PI / 6 * 1e-7 / areaCm2 : 0,
+    faixas: faixas, vTot: vTot,
+    menorGota: gota(2 * Math.sqrt(MINPX / Math.PI) / pxmm * 1000),
+    fracPeq: gotas.length ? nPeq / gotas.length : 0,
+    validoFrac: n ? nCartao / n : 0, limite: lim, papel: papel
+  };
+  S.mask = m; S.rot = rot; S.ruido = ruido;
+  desenharCartao(); mostrar();
+}
+
+/* ---------- Recorte do cartão com as manchas ---------- */
+var cvC = $("cvCartao");
+$("segVer").addEventListener("nd-muda", function(e){ S.ver = e.detail; $("legManchas").hidden = S.ver !== "manchas"; desenharCartao(); });
+function desenharCartao(){
+  var R = S.res; if (!R) return;
+  var dpr = window.devicePixelRatio || 1, larg = (cvC.clientWidth || 600) * dpr;
+  var k = Math.min(1, larg / R.w), cw = Math.max(1, Math.round(R.w * k)), ch = Math.max(1, Math.round(R.h * k));
+  /* Monta em resolução cheia e reduz para a tela */
+  var full = document.createElement("canvas"); full.width = R.w; full.height = R.h;
+  var g = full.getContext("2d"); g.drawImage(S.img, R.x0, R.y0, R.w, R.h, 0, 0, R.w, R.h);
+  if (S.ver === "manchas") {
+    var d = g.getImageData(0, 0, R.w, R.h), a = d.data, hex = cor("--graf-3") || "#D55181";
+    var cr = parseInt(hex.slice(1, 3), 16), cg = parseInt(hex.slice(3, 5), 16), cb = parseInt(hex.slice(5, 7), 16);
+    for (var i = 0, j = 0; i < S.mask.length; i++, j += 4) {
+      if (S.mask[i] && !S.ruido[S.rot[i]]) { a[j] = cr; a[j + 1] = cg; a[j + 2] = cb; }
+      else { var l = (a[j] * 0.3 + a[j + 1] * 0.59 + a[j + 2] * 0.11) * 0.55 + 110; a[j] = a[j + 1] = a[j + 2] = l; }
+    }
+    g.putImageData(d, 0, 0);
+  }
+  cvC.width = cw; cvC.height = ch;
+  var gc = cvC.getContext("2d"); gc.imageSmoothingQuality = "high"; gc.drawImage(full, 0, 0, cw, ch);
+}
+
+/* ---------- Mostrar resultado ---------- */
+function alvoAtual(){ var v = $("alvo").value; return ALVOS.filter(function(a){ return a.id === v; })[0] || ALVOS[0]; }
+function situacao(den, a){
+  if (den < a.min) return {cls: "aviso", ic: "triangle-alert", txt: "Abaixo do indicado"};
+  if (a.max && den > a.max) return {cls: "ok", ic: "circle-check", txt: "Atende (acima da faixa)"};
+  return {cls: "ok", ic: "circle-check", txt: "Atende"};
+}
+function mostrar(){
+  var R = S.res, a = alvoAtual();
+  $("estado").textContent = "";
+  $("kCob").innerHTML = fmt(R.cobertura, 1) + "<small>%</small>";
+  $("kDen").innerHTML = fmt(R.densidade, 1) + "<small>gotas/cm²</small>";
+  $("kN").textContent = fmt(R.n) + " gota" + (R.n === 1 ? "" : "s") + " em " + fmt(R.areaCm2, 1) + " cm²";
+  $("kDmv").innerHTML = R.n ? fmt(R.dmv) + "<small>µm</small>" : "–";
+  $("kClasse").textContent = R.n ? "gota " + classe(R.dmv) + " (estimado)" : "sem gotas";
+  $("kDmn").innerHTML = R.n ? fmt(R.dmn) + "<small>µm</small>" : "–";
+  $("kAmp").textContent = R.n > 1 ? fmt(R.amplitude, 2) : "–";
+  $("kDv").textContent = R.n > 1 ? "Dv0,1 " + fmt(R.dv01) + " µm · Dv0,9 " + fmt(R.dv09) + " µm" : "Dv0,1 e Dv0,9";
+  $("kVol").innerHTML = fmt(R.volLha, R.volLha < 10 ? 1 : 0) + "<small>L/ha</small>";
+
+  var st = situacao(R.densidade, a);
+  $("situacao").innerHTML = '<span class="nd-pill ' + st.cls + '">' + ic(st.ic) + esc(st.txt) + '</span><span class="nd-muted">' + esc(a.nome) + ": " + (a.max ? a.min + " a " + a.max : "acima de " + a.min) + " gotas/cm²</span>";
+
+  var av = [];
+  if (R.pxmm < 15) av.push(["aviso", "Foto com pouca resolução", "Só aparecem gotas a partir de " + fmt(R.menorGota) + " µm. Chegue mais perto do cartão, sem zoom, e fotografe de novo."]);
+  if (R.cobertura > 20) av.push(["aviso", "Cobertura alta: manchas se encostam", "Com " + fmt(R.cobertura, 0) + "% de cobertura, várias gotas viram uma mancha só. A densidade sai menor e o DMV maior do que o real."]);
+  if (R.proporcao > 1.15 || R.proporcao < 0.87) av.push(["aviso", "O recorte não tem a proporção do cartão", "Confira o tamanho do cartão (" + fmt(Math.max(+$("cMm").value, +$("lMm").value)) + " × " + fmt(Math.min(+$("cMm").value, +$("lMm").value)) + " mm) ou marque o cartão à mão, arrastando sobre a foto."]);
+  if (R.validoFrac < 0.8) av.push(["aviso", "Parte do recorte não é cartão", "O recorte pegou fundo ou reflexo. Marque só o cartão arrastando sobre a foto."]);
+  if (R.n && R.fracPeq > 0.5 && R.pxmm >= 15) av.push(["", "Muitas gotas no limite da foto", "Metade das manchas tem poucos pontos. Uma foto mais próxima ou um scanner conta melhor as gotas finas."]);
+  $("avisos").innerHTML = av.map(function(x){
+    return '<div class="nd-msg ' + x[0] + '">' + ic(x[0] ? "triangle-alert" : "info") + '<div><b>' + esc(x[1]) + '</b>' + esc(x[2]) + '</div></div>';
+  }).join("") + '<p class="dica">Resolução da foto: ' + fmt(R.pxmm, 1) + ' pontos por mm. Menor gota que aparece: cerca de ' + fmt(R.menorGota) + ' µm.</p>';
+
+  $("tbFaixas").innerHTML = R.faixas.map(function(f){
+    var nome = f.de === 0 ? "até " + f.ate : (f.ate === Infinity ? "acima de " + f.de : f.de + " a " + f.ate);
+    var pn = R.n ? f.n / R.n * 100 : 0, pv = R.vTot ? f.v / R.vTot * 100 : 0;
+    return '<tr><td>' + nome + '</td><td class="n">' + fmt(f.n) + '</td><td class="n">' + fmt(pn, 1) + '%</td><td><div style="display:flex;align-items:center;gap:8px"><div class="barra-v" style="flex:1"><i style="--v:' + pv.toFixed(1) + '%"></i></div><span class="nd-num" style="min-width:40px;text-align:right">' + fmt(pv, 1) + '%</span></div></td></tr>';
+  }).join("");
+}
+
+/* ---------- Salvar ---------- */
+$("segPos").addEventListener("nd-muda", function(e){ S.pos = e.detail === "Nenhuma" ? "" : e.detail; });
+function lerSalvos(){ try { return JSON.parse(localStorage.getItem("gotas.cartoes") || "[]"); } catch(e) { return []; } }
+function gravar(l){ localStorage.setItem("gotas.cartoes", JSON.stringify(l)); }
+function miniatura(){
+  var R = S.res, k = Math.min(1, 360 / Math.max(R.w, R.h)), c = document.createElement("canvas");
+  c.width = Math.round(R.w * k); c.height = Math.round(R.h * k);
+  c.getContext("2d").drawImage(S.img, R.x0, R.y0, R.w, R.h, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+$("btSalvar").addEventListener("click", function(){
+  var b = this, R = S.res; if (!R) return;
+  Nadiana.estado(b, "enviando");
+  var a = alvoAtual(), reg = {
+    id: Date.now(), quando: new Date().toISOString(), ident: $("ident").value.trim(), posicao: S.pos, obs: $("obs").value.trim(),
+    alvo: a.nome, situacao: situacao(R.densidade, a).txt,
+    cobertura: +R.cobertura.toFixed(2), densidade: +R.densidade.toFixed(1), n: R.n, area: +R.areaCm2.toFixed(2),
+    dmv: Math.round(R.dmv), dmn: Math.round(R.dmn), dv01: Math.round(R.dv01), dv09: Math.round(R.dv09), amplitude: +R.amplitude.toFixed(2),
+    volLha: +R.volLha.toFixed(1), pxmm: +R.pxmm.toFixed(1), sens: +$("sens").value, foto: miniatura()
+  };
+  var l = lerSalvos(); l.unshift(reg);
+  try { gravar(l); }
+  catch(e) { Nadiana.estado(b, null); Nadiana.aviso("Sem espaço no aparelho. Baixe a planilha e apague cartões antigos.", {icone: "triangle-alert", tempo: 6000}); return; }
+  setTimeout(function(){ Nadiana.estado(b, "feito"); }, 250);
+  Nadiana.aviso("Cartão salvo" + (reg.ident ? ": " + reg.ident : ""));
+  listar();
+});
+
+function listar(){
+  var l = lerSalvos();
+  $("abaSalvos").textContent = "Cartões salvos" + (l.length ? " (" + l.length + ")" : "");
+  $("btCsv").hidden = !l.length;
+  if (!l.length) {
+    $("resumoSalvos").textContent = "";
+    $("listaSalvos").innerHTML = '<div class="nd-cartao parado"><div class="nd-vazio"><span class="ic">' + ic("list") + '</span><h3>Nenhum cartão salvo</h3><p>Os cartões que você salvar em Analisar aparecem aqui, com a foto e os números, para comparar e baixar a planilha.</p></div></div>';
+    return;
+  }
+  var med = function(k){ return l.reduce(function(s, r){ return s + (r[k] || 0); }, 0) / l.length; };
+  $("resumoSalvos").textContent = l.length + " cartão" + (l.length > 1 ? "ões" : "") + " guardado" + (l.length > 1 ? "s" : "") + " neste aparelho.";
+  var linhas = l.map(function(r){
+    var d = new Date(r.quando), quando = d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
+    var st = r.situacao.indexOf("Abaixo") === 0 ? '<span class="nd-pill aviso">' + ic("triangle-alert") + 'Abaixo</span>' : '<span class="nd-pill ok">' + ic("circle-check") + 'Atende</span>';
+    return '<tr><td><img class="mini" src="' + r.foto + '" alt=""></td><td><b>' + esc(r.ident || "Sem identificação") + '</b><br><span class="nd-muted">' + quando + (r.posicao ? " · " + esc(r.posicao) : "") + '</span><br><span class="nd-muted">' + esc(r.alvo) + (r.obs ? " · " + esc(r.obs) : "") + '</span></td>' +
+      '<td class="n">' + fmt(r.cobertura, 1) + '%</td><td class="n">' + fmt(r.densidade, 1) + '</td><td class="n">' + (r.n ? fmt(r.dmv) : "–") + '</td><td class="n">' + (r.n ? fmt(r.dmn) : "–") + '</td><td class="n">' + fmt(r.amplitude, 2) + '</td><td>' + st + '</td>' +
+      '<td class="acao"><button class="nd-btn icone leve" type="button" data-apagar="' + r.id + '" aria-label="Apagar ' + esc(r.ident || "cartão") + '">' + ic("trash-2") + '</button></td></tr>';
+  }).join("");
+  $("listaSalvos").innerHTML = '<div class="nd-tabela-wrap"><table class="nd-tabela"><thead><tr><th>Foto</th><th>Cartão</th><th class="n">Cobertura</th><th class="n">Gotas/cm²</th><th class="n">DMV <span class="un">µm</span></th><th class="n">DMN <span class="un">µm</span></th><th class="n">Amplitude</th><th>Situação</th><th aria-label="Apagar"></th></tr></thead><tbody>' + linhas +
+    '</tbody><tfoot><tr><td></td><td>Média de ' + l.length + '</td><td class="n">' + fmt(med("cobertura"), 1) + '%</td><td class="n">' + fmt(med("densidade"), 1) + '</td><td class="n">' + fmt(med("dmv")) + '</td><td class="n">' + fmt(med("dmn")) + '</td><td class="n">' + fmt(med("amplitude"), 2) + '</td><td></td><td></td></tr></tfoot></table></div>';
+}
+$("listaSalvos").addEventListener("click", function(e){
+  var b = e.target.closest("[data-apagar]"); if (!b) return;
+  var l = lerSalvos(), i = l.findIndex(function(r){ return String(r.id) === b.dataset.apagar; }); if (i < 0) return;
+  var tirado = l.splice(i, 1)[0]; gravar(l); listar();
+  Nadiana.aviso("Cartão apagado", {icone: "trash-2", acao: "Desfazer", tempo: 6000, aoAgir: function(){ var m = lerSalvos(); m.splice(Math.min(i, m.length), 0, tirado); gravar(m); listar(); }});
+});
+$("btCsv").addEventListener("click", function(){
+  var l = lerSalvos(); if (!l.length) return;
+  var n = function(v, c){ return v == null ? "" : Number(v).toFixed(c).replace(".", ","); };
+  var q = function(s){ return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; };
+  var cab = ["Data", "Hora", "Identificação", "Posição", "Produto e alvo", "Observação", "Cobertura (%)", "Densidade (gotas/cm²)", "Gotas", "Área (cm²)", "DMV (µm)", "DMN (µm)", "Dv0,1 (µm)", "Dv0,9 (µm)", "Amplitude relativa", "Volume (L/ha)", "Resolução (pontos/mm)", "Situação"];
+  var linhas = l.map(function(r){
+    var d = new Date(r.quando);
+    return [d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}), q(r.ident), q(r.posicao), q(r.alvo), q(r.obs),
+      n(r.cobertura, 2), n(r.densidade, 1), r.n, n(r.area, 2), r.dmv, r.dmn, r.dv01, r.dv09, n(r.amplitude, 2), n(r.volLha, 1), n(r.pxmm, 1), q(r.situacao)].join(";");
+  });
+  var blob = new Blob(["﻿" + cab.join(";") + "\n" + linhas.join("\n")], {type: "text/csv;charset=utf-8"});
+  var a = document.createElement("a"), hoje = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = "cartoes-hidrossensiveis-" + hoje.toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+});
+
+document.addEventListener("nd-tema", function(){ if (S.img) { desenharFoto(); desenharCartao(); } });
+listar();
+})();
+</script>
+</body>
+</html>
