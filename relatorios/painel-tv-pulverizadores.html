@@ -57,14 +57,14 @@ main{min-height:0;padding:1rem var(--margem-tela);overflow:hidden}
 .c-ab{--c:var(--graf-6)} .c-ac{--c:var(--graf-8)} .c-ad{--c:var(--nadiana-verde)}
 
 /* tela 1 */
-.t1{grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto 1fr}
+.t1{grid-template-columns:repeat(5,1fr);grid-template-rows:auto auto 1fr}
 .frase{grid-column:1/-1;margin:0;font-family:var(--font-display);font-weight:600;font-size:2rem;line-height:1.15;text-wrap:balance}
 .kpi .rot{font-size:.85rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .kpi .val{font-family:var(--font-display);font-weight:600;font-size:3.2rem;line-height:1;font-variant-numeric:tabular-nums}
 .kpi .val small{font-family:var(--font-body);font-size:1.1rem;color:var(--muted);font-weight:500;margin-left:.3rem}
 .kpi .var{font-size:.95rem;color:var(--muted)}
 .t1 .evo{grid-column:1/3}
-.t1 .maqs-res{grid-column:3/5;display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;min-height:0}
+.t1 .maqs-res{grid-column:3/6;display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;min-height:0}
 .t1 .maqs-res .mres{padding:.7rem 1rem;gap:.25rem}
 .t1 .maqs-res .mres .num{font-size:2.3rem}
 .mres{border-top:.3rem solid var(--c);gap:.35rem}
@@ -216,8 +216,9 @@ main{min-height:0;padding:1rem var(--margem-tela);overflow:hidden}
 
 <section class="tela t1" id="tela-1" role="tabpanel" aria-label="Visão geral">
   <p class="frase" id="frase"></p>
+  <div class="cx kpi"><span class="rot">Qualidade geral da safra</span><span class="val" id="k-geral"></span><span class="var" id="k-geral-v"></span></div>
   <div class="cx kpi"><span class="rot">Área aplicada</span><span class="val" id="k-area"></span><span class="var" id="k-area-v"></span></div>
-  <div class="cx kpi"><span class="rot">Na dose certa</span><span class="val" id="k-adeq"></span><span class="var" id="k-adeq-v"></span></div>
+  <div class="cx kpi"><span class="rot" id="k-adeq-r">Na dose certa</span><span class="val" id="k-adeq"></span><span class="var" id="k-adeq-v"></span></div>
   <div class="cx kpi"><span class="rot">Abaixo da dose</span><span class="val" id="k-ab"></span><span class="var" id="k-ab-v"></span></div>
   <div class="cx kpi"><span class="rot">Acima da dose</span><span class="val" id="k-ac"></span><span class="var" id="k-ac-v"></span></div>
   <div class="cx evo"><h2>Semana a semana</h2><div class="leg" id="leg-evo"></div><div class="graf"><canvas id="g-evo" role="img"></canvas></div></div>
@@ -327,7 +328,15 @@ const G={};
 function grafico(id,cfg){ if(G[id]) G[id].destroy(); const fs=parseFloat(getComputedStyle(document.documentElement).fontSize); Chart.defaults.font.size=Math.round(fs*.9); G[id]=NadianaGraficos.registrar(new Chart(document.getElementById(id),cfg)); }
 
 /* tela 1 */
+/* Qualidade geral: safra inteira, média ponderada pela área, só as máquinas com a meta de 90% (PU27 tem meta própria) */
+function geral(){
+  const ms=sel.filter(m=>!metaPropria(m)), base=ms.length?ms:sel;
+  const t=resumo(D.ops.filter(r=>base.includes(r.frota))), tc=base.length!==sel.length?resumo(D.ops.filter(r=>sel.includes(r.frota))):null;
+  document.getElementById("k-geral").innerHTML=t?n(t.adeq,1)+"<small>%</small>":"–";
+  document.getElementById("k-geral-v").textContent=t?"Ponderada pela área: "+n(t.area,0)+" ha"+(tc?" · com PU27: "+pct(tc.adeq):"")+(ms.length?"":" · meta própria "+n(metaDe(sel[0]),0)+"%"):"";
+}
 function tela1(){
+  geral(); document.getElementById("k-adeq-r").textContent="Na dose certa "+(semana==="todas"?"na safra":semana[0]==="m"?"no mês":"na semana");
   const rs=D.ops.filter(r=>sel.includes(r.frota)&&daSem(semana)(r)), t=resumo(rs), ant=semAnt(semana), ta=ant?resumo(D.ops.filter(r=>sel.includes(r.frota)&&r.sem===ant)):null;
   const l=ativas().map(m=>({m,r:de(m,semana),a:ant?de(m,ant):null})).filter(x=>x.r).sort((a,b)=>(metaPropria(a.m)-metaPropria(b.m))||(b.r.adeq-a.r.adeq));
   const lp=l.filter(x=>!metaPropria(x.m));

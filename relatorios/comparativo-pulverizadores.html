@@ -497,20 +497,27 @@ function textoResumo(){
   el.textContent = txtSemana(semana)+", o "+b.m+" foi o mais preciso, com "+pct(b.r.adeq)+". O "+p.m+" ficou por último, com "+pct(p.r.adeq)+": "+erro(p.r)+". "+metaTxt+txtProp;
 }
 
+/* Qualidade geral: safra inteira, média ponderada pela área, só as máquinas com a meta de 90% (PU27 tem meta própria) */
+function geral(){
+  const ms=sel.filter(m=>!metaPropria(m)), base=ms.length?ms:sel;
+  return {t:resumo(D.ops.filter(r=>base.includes(r.frota))), tc: base.length!==sel.length ? resumo(D.ops.filter(r=>sel.includes(r.frota))) : null, so:!ms.length};
+}
 function kpis(){
+  const g=geral(), cg = g.t ? {rot:"Qualidade geral da safra", val:n(g.t.adeq,1), un:"%", var:"Ponderada pela área: "+n(g.t.area,0)+" ha"+(g.tc?" · com PU27: "+pct(g.tc.adeq):"")+(g.so?" · meta própria "+n(metaDe(sel[0]),0)+"%":""), barra:g.t.adeq} : null;
   const rs=D.ops.filter(r=>ok(r)&&daSem(semana)(r)), t=resumo(rs);
   const ant=semAnterior(semana), ta = ant ? resumo(D.ops.filter(r=>ok(r)&&r.sem===ant)) : null;
-  if(!t){ document.getElementById("kpis").innerHTML='<div class="nd-cartao"><p class="nd-corpo" style="margin:0">Sem aplicações nesta semana para os pulverizadores escolhidos.</p></div>'; return; }
+  const cartao=c=>'<div class="nd-cartao"><div class="nd-kpi"><span class="rot">'+c.rot+'</span><span class="val">'+c.val+'<small>'+c.un+'</small></span><span class="var">'+c.var+'</span></div>'+(c.barra!=null?'<div class="nd-barra" aria-hidden="true"><i style="--v:'+c.barra+'%"></i></div>':'')+'</div>';
+  if(!t){ document.getElementById("kpis").innerHTML=(cg?cartao(cg):"")+'<div class="nd-cartao"><p class="nd-corpo" style="margin:0">Sem aplicações nesta semana para os pulverizadores escolhidos.</p></div>'; return; }
   const dif = ta ? t.adeq-ta.adeq : null;
   const naMeta = ativas().filter(m=>{const r=de(m,semana); return r&&r.adeq>=metaDe(m);}).length;
-  const cards = [
+  const cards = [cg,
     {rot:"Área aplicada", val:n(t.area,0), un:"ha", var:t.nops+" operações em "+t.dias+" dias"},
-    {rot:"Adequação", val:n(t.adeq,1), un:"%", var: dif==null ? "Meta: 90% da área" : (Math.abs(dif)<0.05?"Igual à semana anterior":(dif>0?"Subiu ":"Caiu ")+pontos(Math.abs(dif))+" sobre a semana anterior"), barra:t.adeq},
+    {rot:"Adequação "+(semana==="todas"?"na safra":"da semana"), val:n(t.adeq,1), un:"%", var: dif==null ? "Meta: 90% da área" : (Math.abs(dif)<0.05?"Igual à semana anterior":(dif>0?"Subiu ":"Caiu ")+pontos(Math.abs(dif))+" sobre a semana anterior"), barra:t.adeq},
     {rot:"Abaixo da dose", val:n(t.abha,0), un:"ha", var:pct(t.ab)+" da área: faltou produto"},
     {rot:"Acima da dose", val:n(t.acha,0), un:"ha", var:pct(t.ac)+" da área: sobrou produto"},
     {rot:"Na meta", val:String(naMeta), un:"de "+sel.length, var:"Cada um pela meta dele (90%; PU27: 55%)"}
-  ];
-  document.getElementById("kpis").innerHTML = cards.map(c=>'<div class="nd-cartao"><div class="nd-kpi"><span class="rot">'+c.rot+'</span><span class="val">'+c.val+'<small>'+c.un+'</small></span><span class="var">'+c.var+'</span></div>'+(c.barra!=null?'<div class="nd-barra" aria-hidden="true"><i style="--v:'+c.barra+'%"></i></div>':'')+'</div>').join("");
+  ].filter(Boolean);
+  document.getElementById("kpis").innerHTML = cards.map(cartao).join("");
 }
 
 function ranking(){
