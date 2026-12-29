@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Relatórios de aplicação aérea</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="https://fabianodsf12-beep.github.io/nadiana-design/v1/logos/nadiana-simbolo.svg">
+<link rel="stylesheet" href="https://fabianodsf12-beep.github.io/nadiana-design/v1/tokens.css">
+<style>
+
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 var(--font-body);overflow-x:clip}
+[hidden]{display:none!important}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header>div:first-child{display:flex;align-items:center;gap:12px;max-width:1240px;margin:auto;padding:10px 16px}
+header img{height:34px}header b{font:600 22px/1.05 var(--font-display);flex:1;min-width:0}
+main{max-width:1240px;margin:auto;padding:18px 16px 90px}
+h1{font:600 30px/1.05 var(--font-display);margin:0 0 4px}
+h2{font:600 21px/1.1 var(--font-display);margin:0 0 12px}
+h3{font:600 17px/1.2 var(--font-body);margin:16px 0 8px}
+p{margin:0}.sub{color:var(--muted)}
+button{min-height:44px;padding:8px 14px;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px var(--font-body);cursor:pointer}
+button.p{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);margin:0 0 16px}
+.kpis div{padding:12px 16px}.kpis div+div{border-left:1px solid var(--line2)}
+.kpis b{display:block;font:600 30px/1.05 var(--font-display)}.kpis span{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{font-size:15px;padding:6px 12px}
+[aria-pressed=true]{background:var(--brand)!important;border-color:var(--brand)!important;color:var(--brand-ink)!important}
+.it{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:10px}
+.it .mapa svg{display:block;width:130px;height:92px}.it .mapa path{fill:var(--brand-soft);stroke:var(--ok)}
+.it h2{margin:0 0 2px}.it .ac{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:440px}
+button.x{color:var(--bad)}button.x.ok{background:var(--bad-bg);border-color:var(--bad)}
+.falta{font-size:14px;color:var(--muted);margin-top:4px}
+.al{color:var(--bad);background:var(--bad-bg);border-radius:var(--radius-md);padding:8px 12px;font-size:15px;margin-top:8px}
+.nota{background:var(--warn-bg);color:var(--warn);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:14px}
+.vazio{background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius-lg);padding:34px 16px;text-align:center}
+.fm{max-width:720px;margin:auto}
+.bx{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;margin-top:14px}
+label{display:block;font-size:14px;font-weight:600;min-width:0}
+input,select{display:block;width:100%;min-width:0;min-height:46px;margin-top:4px;padding:8px 10px;font:400 16px var(--font-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);-webkit-appearance:none;appearance:none}
+select{-webkit-appearance:auto;appearance:auto}
+input.ruim{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.clima{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:12px}
+.clima input{margin:0}.clima span{font-size:15px}.clima .h{font-size:14px;font-weight:600;color:var(--muted)}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;margin-bottom:12px}.rec b{grid-column:1/-1}
+.res{font-weight:600;margin-top:10px;min-height:1.4em}
+.seg{display:flex;gap:8px;margin-top:4px}.seg button{flex:1}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) 68px 60px 52px;gap:6px;margin-bottom:6px}.prod input{margin:0;padding:8px 6px}.prod span{font-size:13px;font-weight:600;color:var(--muted)}
+.prod input:nth-child(5){grid-column:1/-1}
+details.bx summary{font:600 21px/1.1 var(--font-display);cursor:pointer;min-height:28px}details.bx[open] summary{margin-bottom:12px}
+.pv{background:#fff;color:#000;border-radius:var(--radius-md);margin-top:12px;border:1px solid var(--line)}.pv svg{display:block;width:100%;height:auto}
+.barra{position:sticky;bottom:0;display:flex;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);padding:10px;margin-top:14px;box-shadow:var(--sombra-2);z-index:2}.barra .p{flex:1}
+.cab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.cab h1{flex:1 1 260px;margin:0}
+#fw{overflow:hidden}#fz{width:210mm;margin:auto}
+#off{position:absolute;left:-9999px;top:0}
+#aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:var(--radius-md);z-index:9;max-width:90vw}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpis div:nth-child(3){border-left:0}.kpis div:nth-child(n+3){border-top:1px solid var(--line2)}
+.it{grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:start}.it .mapa svg{width:84px;height:70px}.it .ac{grid-column:1/-1;max-width:none;justify-content:stretch}.it .ac button{flex:1 1 auto}}
+.lt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lt button{font-weight:400;font-size:15px}.lt .on{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);background:var(--brand-soft)}
+.risca{max-width:560px;margin-inline:auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.risca svg{pointer-events:none}.ajuste{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+ .fz{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:16px;align-items:center}
+.planta svg{display:block;width:100%;height:auto;max-height:70vh}.planta path{fill:var(--brand-soft);stroke:var(--ok);stroke-linejoin:round}.planta text{fill:var(--ink);font-family:var(--font-body);font-weight:600;text-anchor:middle}
+input[type=file]{padding:9px 10px}
+.filtro{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px}.filtro .chips{margin:0}.filtro select{width:auto;max-width:100%;margin:0}
+@media(max-width:480px){header>div:first-child{gap:8px;padding:10px 12px}header img{height:30px}header b{font-size:18px}header button{padding:8px 10px;font-size:15px}}
+/* folha */
+.folha{width:210mm;height:297mm;background:#fff;color:#000;padding:6mm 8mm;font:8.6pt/1.15 Arial,"Liberation Sans",Helvetica,sans-serif;margin-bottom:6mm;box-shadow:var(--sombra-2);overflow:hidden;display:flex;flex-direction:column;gap:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.folha *{letter-spacing:0}
+.topo{display:grid;grid-template-columns:56mm 1fr;gap:2mm}
+.cx{border:.35mm solid #000;border-radius:1.5mm}
+.pt{background:#000;color:#fff;font-weight:700;text-align:center;border-radius:1.2mm 1.2mm 0 0;padding:1.1mm 1mm}
+.logo{text-align:center;padding:2mm 1mm;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.logo svg{width:32mm;height:18mm}.logo b{font-size:10pt}
+.tit{background:#000;color:#fff;font-weight:700;font-size:15pt;text-align:center;border-radius:1.5mm;padding:1.7mm}
+.id{margin-top:1.5mm;padding:1.2mm 2.5mm;font-style:italic;font-weight:700;font-size:10pt;display:grid;gap:.8mm}
+.id u,.un{text-decoration:none;border-bottom:.25mm solid #000;padding:0 1mm;display:inline-block;min-width:22mm;min-height:1.15em;vertical-align:bottom}
+.meio{display:grid;grid-template-columns:56mm 1fr;gap:2mm;flex:1;min-height:0}
+.esq{border:.35mm solid #000;border-radius:1.5mm;display:flex;flex-direction:column}
+.esq>div.l{border-bottom:.2mm solid #000;padding:0 1.5mm;flex:1;display:flex;align-items:center;gap:1mm;min-height:6mm}
+.esq .eq{display:grid;grid-template-columns:19mm 1fr;white-space:nowrap;font-size:8.2pt;border-bottom:.2mm solid #000;flex:3;min-height:18mm}
+.eq>div:first-child{display:flex;align-items:center;justify-content:center;border-right:.2mm solid #000}
+.eq>div:last-child{display:grid}.eq>div:last-child div{padding:0 1mm;display:flex;align-items:center;border-bottom:.2mm solid #000}.eq>div:last-child div:last-child{border:0}
+.ass{border-top:.25mm solid #000;text-align:center;padding-top:.8mm}
+.dir{display:flex;flex-direction:column;gap:2mm;min-height:0;min-width:0}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+td,th{border:.2mm solid #000;height:5mm;padding:0 1.2mm;font-weight:400;text-align:center;overflow:hidden}
+.prodt th{background:#000;color:#fff;font-weight:700;border-color:#fff #fff #000}
+.cro{flex:1;display:flex;flex-direction:column;min-height:0}
+.cro svg{display:block;width:100%;flex:1;min-height:0}
+.cro .pe{padding:0 2mm 1.6mm;display:grid;gap:2mm}
+.hs{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.hs div{display:flex;gap:1mm;align-items:end}.hs i,.ln{flex:1;border-bottom:.2mm solid #000;font-style:normal;min-height:1.1em}
+.met td{text-align:left;height:4.7mm}.met .m{text-align:center}
+.met .q{display:inline-block;width:3mm;height:3mm;border:.25mm solid #000;vertical-align:-.5mm;margin:0 2mm 0 .7mm;line-height:2.7mm;text-align:center;font-weight:700}
+.fim{border:.35mm solid #000;border-radius:1.5mm;padding:2.5mm 3mm 2mm}
+.fim .tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7mm;margin-top:8mm}
+.fim .en{display:grid;grid-template-columns:1fr 1.7fr;gap:12mm;border-top:.2mm solid #000;margin:2.5mm -3mm 0;padding:8mm 3mm 0;align-items:start}
+
+.rcx div{display:grid;grid-template-columns:1fr 38mm;border-bottom:.2mm solid #000;height:4.6mm;align-items:end;padding:0 1mm .6mm}.rcx div:last-child{border:0}
+.folha{font-size:8.4pt}.tit{font-size:13pt}.id{font-size:9pt}.logo b{font-size:9pt}.esq .eq{font-size:8.1pt}.ass{font-size:8pt}
+.logo img{width:32mm;height:18mm;object-fit:contain}
+#fz .folha{margin:0}
+@page{size:A4;margin:0}
+@media print{header,.cab,#aviso,#banner{display:none!important}main{padding:0;max-width:none}#fz{zoom:1!important}.folha{box-shadow:none}}
+#un{display:flex;align-items:center;justify-content:flex-end;gap:6px;max-width:1240px;margin:auto;padding:0 16px;font-size:15px;color:var(--muted)}#un button{border:0;background:none;text-decoration:underline;color:var(--ink);font-weight:400}
+#entra{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:16px;z-index:8;overflow:auto}#entra form{width:100%;max-width:380px;margin:0}#entra .lg{background:#fff;border-radius:var(--radius-md);padding:14px;text-align:center;margin-bottom:16px}#entra .lg img{width:190px;height:auto}#entra label{margin-top:12px}#entra .p{width:100%;margin-top:16px}#e-msg{color:var(--bad);margin-top:12px;min-height:1.4em}
+@media print{#un{display:none!important}}
+</style></head><body>
+<div id="entra"><form class="bx" id="e-f"><div class="lg"><img src="https://fabianodsf12-beep.github.io/nadiana-design/v1/logos/nadiana-logo-vertical.svg" alt="Nadiana Agronegócios"></div><h1>Aplicação aérea</h1><label>Unidade<input id="e-u" autocomplete="username" autocapitalize="words" required></label><label>Senha<input id="e-s" type="password" autocomplete="current-password" required></label><p id="e-msg" role="alert"></p><button class="p" id="e-b">Entrar</button></form></div>
+<header><div><img src="https://fabianodsf12-beep.github.io/nadiana-design/v1/logos/nadiana-simbolo.svg" alt="Nadiana"><b>Aplicação aérea</b><button type="button" id="faz">Fazendas</button><button type="button" id="novo" class="p">Novo relatório</button></div><div id="un" hidden></div></header>
+<main><div id="banner" class="nota" hidden></div><div id="v" aria-live="off"><p class="sub">Carregando relatórios…</p></div></main>
+<div id="off" aria-hidden="true"></div><div id="aviso" role="status" hidden></div>
+<script>/* ---- ligação com a planilha: entrada por unidade e leitura/gravação ---- */
+(()=>{const API='https://script.google.com/macros/s/AKfycbx0GdXFA9FHiACW2afM1LYTZKZ71P-Rbgt9G-Zel7SicDFHq48Wl3K7766V6tQmtAKqXw/exec',K='aereo-entrada',$=i=>document.getElementById(i);let E=null;try{E=JSON.parse(localStorage.getItem(K))}catch(e){}
+const S={relatorios:{},fazendas:{},mapas:{}},rev={},subs={};let entrou,ult=0,lendo=null;const pronta=new Promise(r=>entrou=r);
+const falha=(m,cod)=>Object.assign(new Error(m),{meu:true,cod});
+async function pede(o){let r;try{const x=await fetch(API,{method:'POST',body:JSON.stringify({...o,t:E?.t})});r=await x.json()}catch(e){throw falha('Sem conexão com a planilha. Confira a internet e tente de novo.','rede')}
+ if(!r.ok){if(r.cod=='sessao')tela(r.erro);throw falha(r.erro||'Não deu certo. Tente de novo.',r.cod)}return r}
+const em=c=>(subs[c]||[]).forEach(f=>f({metadata:{fromCache:false},docs:Object.entries(S[c]).map(([id,d])=>({id,data:()=>d}))}));
+const faltam=F=>Object.entries(F).flatMap(([id,d])=>d.mapa?Array.from({length:d.mapa.n},(_,i)=>`${id}-${d.mapa.v}-${i}`):[]).filter(k=>!S.mapas[k]);
+/* mapas mudam pouco: ficam guardados no aparelho e só o que falta é baixado */
+const guarda=n=>new Promise((ok,no)=>{const q=indexedDB.open('aereo',1);q.onupgradeneeded=()=>q.result.createObjectStore('mapas');q.onsuccess=()=>ok(q.result.transaction('mapas',n).objectStore('mapas'));q.onerror=no});
+const doAparelho=async ks=>{try{const s=await guarda('readonly');await Promise.all(ks.map(k=>new Promise(ok=>{const g=s.get(k);g.onsuccess=()=>{if(g.result)S.mapas[k]=g.result;ok()};g.onerror=ok})))}catch(e){}};
+const noAparelho=async M=>{try{const s=await guarda('readwrite');for(const[k,v]of Object.entries(M))s.put(v,k)}catch(e){}};
+async function puxa(){if(lendo)return lendo;lendo=(async()=>{const r=await pede({a:'ler'});await doAparelho(faltam(r.fazendas));const f=faltam(r.fazendas);if(f.length){const m=(await pede({a:'ler',mapas:f})).mapas;Object.assign(S.mapas,m);noAparelho(m)}
+ S.relatorios=r.relatorios;S.fazendas=r.fazendas;for(const k in rev)delete rev[k];Object.assign(rev,r.revs);ult=Date.now();E={...E,adm:r.adm,unidade:r.unidade};['mapas','fazendas','relatorios'].forEach(em)})();try{return await lendo}finally{lendo=null}}
+const cola={},db={collection:c=>({onSnapshot:(f,erro)=>{(subs[c]=subs[c]||[]).push(f);if(ult)em(c)}}),
+ doc:q=>{const[col,id]=q.split('/'),fila=f=>cola[q]=(cola[q]||Promise.resolve()).catch(()=>{}).then(f),grava=modo=>d=>fila(async()=>{const r=await pede({a:'gravar',col,id,d,modo,rev:rev[id]});if(col=='relatorios')rev[id]=r.rev;S[col][id]=modo=='junta'?{...S[col][id],...JSON.parse(JSON.stringify(d))}:JSON.parse(JSON.stringify(d));em(col)});
+  return{set:grava('troca'),update:grava('junta'),delete:()=>fila(async()=>{await pede({a:'apagar',col,id});delete S[col][id];em(col)})}}};
+window.claude={use:async k=>k=='db'?(await pronta,db):k=='downloads'?{save:async o=>{const a=document.createElement('a'),u=URL.createObjectURL(o.data);a.href=u;a.download=o.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}}:null};
+window.unidade=()=>E;
+function sai(){try{localStorage.removeItem(K);localStorage.removeItem('aereo-fazenda');indexedDB.deleteDatabase('aereo')}catch(e){}location.reload()}
+function faixa(){$('un').innerHTML='<span></span><button type="button">Sair</button>';$('un').firstChild.textContent='Unidade: '+E.unidade;$('un').lastChild.onclick=sai;$('un').hidden=false}
+function tela(msg=''){const L=$('entra');L.hidden=false;document.querySelector('main').inert=document.querySelector('header').inert=true;$('e-msg').textContent=msg;$('e-u').value=E?.unidade||'';(E?.unidade?$('e-s'):$('e-u')).focus()}
+async function abre(){const n=$('banner');try{await puxa();faixa();$('entra').hidden=true;document.querySelector('main').inert=document.querySelector('header').inert=false;entrou()}catch(e){if(e.cod!='sessao')tela(e.message)}}
+addEventListener('DOMContentLoaded',()=>{$('e-f').onsubmit=async e=>{e.preventDefault();const b=$('e-b');b.disabled=true;b.textContent='Entrando…';$('e-msg').textContent='';try{if(!API)throw falha('Falta ligar a planilha a este site.');const antes=E?.unidade,r=await pede({a:'entrar',unidade:$('e-u').value,senha:$('e-s').value});E={t:r.t,unidade:r.unidade,adm:r.adm};try{localStorage.setItem(K,JSON.stringify(E))}catch(x){}$('e-s').value='';if(ult&&antes!=r.unidade)return location.reload();await abre()}catch(x){$('e-msg').textContent=x.meu?x.message:'Não deu certo. Tente de novo.'}finally{b.disabled=false;b.textContent='Entrar'}};
+ if(E?.t)abre();else tela();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ult&&Date.now()-ult>60000&&$('entra').hidden)puxa().catch(()=>{})})})})();
+</script>
+<script>{
+const T0=[];
+const LOGO='<img alt="Nadiana Agronegócios" src="https://fabianodsf12-beep.github.io/nadiana-design/v1/logos/nadiana-logo-vertical.svg">';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cp=o=>JSON.parse(JSON.stringify(o)),num=v=>{const s=String(v??'').trim().replace(',','.');return s!==''&&isFinite(s)?+s:null};
+const ha=x=>x.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dbr=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.split('-').reverse().join('/'):(d||'');
+const RUMO=['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'],rumo=a=>RUMO[Math.round(a/45)%8],eixo=a=>`${rumo(a+180)} para ${rumo(a)}`;
+const SERV=[['cultura','Cultura'],['volume','Volume (L ou kg/ha)'],['temp','Temperatura máx. (°C)'],['umid','Umidade mín. (%)'],['vv','Vento (km/h)'],['modelo','Modelo'],['tipo','Tipo'],['angulo','Ângulo'],['altura','Altura de voo (m)'],['faixa','Largura da faixa (m)']];
+const PROP=[['mun','Município'],['uf','UF'],['fazenda','Propriedade'],['loc','Endereço (localização)'],['contr','Contratante'],['cnpj','CNPJ/CPF'],['pista','Coordenadas da pista'],['reg','Registro MAPA']];
+/* ---- fazendas ---- */
+const REATA={nome:'',mun:'',uf:'',fazenda:'',loc:'',contr:'',cnpj:'',pista:'',reg:''};
+let FD={},MP={},FAZ={};const lidos={};
+const prop0=()=>Object.fromEntries(PROP.map(p=>[p[0],'']));
+/* o mapa vem do banco: confere cada talhão antes de desenhar */
+const anelOk=r=>Array.isArray(r)?r.map(c=>[+c?.[0],+c?.[1]]).filter(c=>isFinite(c[0])&&isFinite(c[1])):[],polOk=g=>Array.isArray(g)?g.map(anelOk).filter(r=>r.length>2):[];
+const talOk=l=>(Array.isArray(l)?l:[]).map(t=>{const o={t:String(t?.t??''),b:String(t?.b??''),a:+t?.a||0,p:[+t?.p?.[0],+t?.p?.[1]],r:+t?.r||1,g:polOk(t?.g)},x=(Array.isArray(t?.x)?t.x:[]).map(polOk).filter(p=>p.length);if(x.length)o.x=x;return o}).filter(t=>t.t&&t.g.length&&isFinite(t.p[0])&&isFinite(t.p[1]));
+function mapaDe(id,m){if(!m||!m.n)return null;const k=id+'-'+m.v;if(lidos[k])return lidos[k];const l=[];for(let i=0;i<m.n;i++){const d=MP[k+'-'+i];if(!d)return null;try{l.push(...JSON.parse(d.j))}catch(e){return null}}return lidos[k]=talOk(l)}
+function monta(){FAZ={};for(const[id,d]of Object.entries(FD)){const b=FAZ[id]||{...prop0(),id,nome:id,T:[]},o={...b};for(const k of['nome',...PROP.map(p=>p[0])])if(typeof d[k]=='string')o[k]=d[k];o.mapa=d.mapa;o.T=mapaDe(id,d.mapa)||b.T;FAZ[id]=o}}
+monta();
+const faz=id=>FAZ[id]||{...prop0(),id,nome:'Fazenda excluída',T:[]},fazs=()=>Object.values(FAZ).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+const blsDe=id=>[...new Set(faz(id).T.map(t=>t.b))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+/* ---- leitura de mapas: KML, KMZ, GeoJSON e shapefile (solto ou zip) ---- */
+const M_LAT=110600,mLon=la=>Math.cos(la*Math.PI/180)*111320;
+/* UTM (SIRGAS 2000 ou WGS 84) para latitude e longitude */
+function deUtm(x,y,mc,fn,fe=500000,k0=.9996){const a=6378137,f=1/298.257222101,e2=f*(2-f),ep=e2/(1-e2),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2)),mu=(y-fn)/k0/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256)),p=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+151*e1**3/96*Math.sin(6*mu),s=Math.sin(p),c=Math.cos(p),t=Math.tan(p)**2,C=ep*c*c,N=a/Math.sqrt(1-e2*s*s),R=a*(1-e2)/(1-e2*s*s)**1.5,D=(x-fe)/(N*k0);
+ return[mc+(D-(1+2*t+C)*D**3/6+(5-2*C+28*t-3*C*C+8*ep+24*t*t)*D**5/120)/c*180/Math.PI,(p-N*Math.tan(p)/R*(D*D/2-(5+3*t+10*C-4*C*C-9*ep)*D**4/24+(61+90*t+298*C+45*t*t-252*ep-3*C*C)*D**6/720))*180/Math.PI]}
+const erro=t=>Object.assign(new Error(t),{meu:true});
+function convPrj(w){if(!w||!/^\s*PROJC/i.test(w))return null;const g=k=>{const m=w.match(new RegExp('PARAMETER\\["'+k+'",\\s*([-\\d.eE+]+)','i'));return m?+m[1]:null},mc=g('Central_Meridian');if(!/Transverse_Mercator/i.test(w)||mc==null)throw erro('O mapa está numa projeção que não reconheço. Exporte em WGS 84 ou SIRGAS 2000.');return(x,y)=>deUtm(x,y,mc,g('False_Northing')??0,g('False_Easting')??500000,g('Scale_Factor')??.9996)}
+function convEpsg(n){const m=String(n||'').match(/EPSG:+(?:\d*:)?(\d{4,5})/i);if(!m)return null;const e=+m[1];if([4326,4674,4979].includes(e))return null;let z=0,s=true;if(e>=31978&&e<=31985)z=e-31960;else if(e>=32701&&e<=32760)z=e-32700;else if(e>=32601&&e<=32660){z=e-32600;s=false}else throw erro('O mapa está numa projeção que não reconheço. Exporte em WGS 84.');return(x,y)=>deUtm(x,y,z*6-183,s?1e7:0)}
+const area2=r=>{let s=0;for(let i=0,j=r.length-1;i<r.length;j=i++)s+=(r[j][0]-r[0][0])*(r[i][1]-r[0][1])-(r[i][0]-r[0][0])*(r[j][1]-r[0][1]);return s/2};
+const haAnel=r=>Math.abs(area2(r))*mLon(r[0][1])*M_LAT/1e4;
+const dentroM=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[p,q]=r[j];if((b>y)!=(q>y)&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c};
+function lerGeojson(tx,arq){let d;try{d=JSON.parse(tx)}catch(e){throw erro('Não consegui ler '+arq+'.')}const cv=convEpsg(d.crs?.properties?.name),pt=p=>cv?cv(p[0],p[1]):[p[0],p[1]];
+ const F=d.type=='FeatureCollection'?d.features:d.type=='Feature'?[d]:[{properties:{},geometry:d}];return F.map(f=>{const g=f.geometry,P=[],v=q=>{if(!q)return;if(q.type=='Polygon')P.push(q.coordinates);else if(q.type=='MultiPolygon')P.push(...q.coordinates);else if(q.type=='GeometryCollection')q.geometries.forEach(v)};v(g);return{props:{...f.properties,Arquivo:arq},polys:P.map(p=>p.map(r=>r.map(pt)))}})}
+function lerKml(tx,arq){const x=new DOMParser().parseFromString(tx,'text/xml'),q=(e,n)=>[...e.getElementsByTagNameNS('*',n)],an=e=>e?e.textContent.trim().split(/\s+/).map(c=>c.split(',').map(Number).slice(0,2)).filter(c=>c.length==2&&c.every(isFinite)):[];
+ if(q(x,'parsererror').length)throw erro('Não consegui ler '+arq+'.');
+ return q(x,'Placemark').map(m=>{const props={Nome:([...m.children].find(c=>c.localName=='name')?.textContent||'').trim()};let p=m.parentElement;while(p&&p.localName!='Folder')p=p.parentElement;const pasta=p&&[...p.children].find(c=>c.localName=='name')?.textContent.trim();if(pasta)props.Pasta=pasta;
+  q(m,'SimpleData').forEach(s=>props[s.getAttribute('name')]=s.textContent.trim());q(m,'Data').forEach(s=>props[s.getAttribute('name')]=(q(s,'value')[0]?.textContent||'').trim());props.Arquivo=arq;
+  return{props,polys:q(m,'Polygon').map(g=>[an(q(q(g,'outerBoundaryIs')[0]||g,'coordinates')[0]),...q(g,'innerBoundaryIs').flatMap(i=>q(i,'coordinates').map(an))])}})}
+function lerShp(shp,dbf,prj,arq){const v=new DataView(shp),cv=convPrj(prj),F=[];if(v.getInt32(0)!=9994)throw erro('Não consegui ler '+arq+'.');
+ for(let o=100;o+8<=v.byteLength;){const n=v.getInt32(o+4)*2,b=o+8;o=b+n;const t=v.getInt32(b,true),pol=[];if([5,15,25].includes(t)){const np=v.getInt32(b+36,true),nq=v.getInt32(b+40,true),rs=[];
+   for(let i=0;i<np;i++){const a=v.getInt32(b+44+i*4,true),z=i+1<np?v.getInt32(b+48+i*4,true):nq,r=[];for(let k=a;k<z;k++){const c=b+44+np*4+k*16,x=v.getFloat64(c,true),y=v.getFloat64(c+8,true);r.push(cv?cv(x,y):[x,y])}rs.push(r)}
+   const fora=rs.filter(r=>area2(r)<=0);if(!fora.length)fora.push(...rs);fora.forEach(r=>pol.push([r]));rs.filter(r=>!fora.includes(r)).forEach(h=>{const d=pol.find(p=>dentroM(h[0][0],h[0][1],p[0]))||pol[0];d.push(h)})}F.push({props:{Arquivo:arq},polys:pol})}
+ if(dbf){const d=new DataView(dbf),by=new Uint8Array(dbf),n=d.getUint32(4,true),hl=d.getUint16(8,true),rl=d.getUint16(10,true),txt=(a,z)=>{const s=by.subarray(a,z);let r;try{r=new TextDecoder('utf-8',{fatal:true}).decode(s)}catch(e){r=new TextDecoder('windows-1252').decode(s)}return r.replace(/\0[\s\S]*$/,'').trim()},C=[];
+  for(let o=32,p=1;o+32<=hl&&by[o]!=13;o+=32){C.push([txt(o,o+11),p,p+by[o+16]]);p+=by[o+16]}
+  for(let i=0;i<Math.min(n,F.length);i++)for(const[k,a,z]of C)F[i].props[k]=txt(hl+i*rl+a,hl+i*rl+z)}
+ return F}
+async function lerArquivos(fs,zip){const A=[];for(const f of fs){if(/\.(zip|kmz)$/i.test(f.name)){const z=await(await zip()).loadAsync(await f.arrayBuffer());for(const e of Object.values(z.files))if(!e.dir)A.push({n:e.name.split('/').pop(),b:await e.async('arraybuffer')})}else A.push({n:f.name,b:await f.arrayBuffer()})}
+ const tx=b=>new TextDecoder().decode(b).replace(/^\uFEFF/,''),irmao=(n,x)=>A.find(a=>a.n.toLowerCase()==n.replace(/\.shp$/i,x).toLowerCase())?.b;let F=[],viu=false;
+ for(const{n,b}of A){const s=n.replace(/\.\w+$/,'');if(/\.kml$/i.test(n)){viu=true;F.push(...lerKml(tx(b),s))}else if(/\.(geo)?json$/i.test(n)){viu=true;F.push(...lerGeojson(tx(b),s))}else if(/\.shp$/i.test(n)){viu=true;const d=irmao(n,'.dbf'),p=irmao(n,'.prj');F.push(...lerShp(b,d,p&&tx(p),s))}}
+ if(!viu)throw erro('Escolha um arquivo KML, KMZ, GeoJSON ou shapefile (.shp com .dbf e .prj, ou .zip).');
+ F=F.map(f=>({...f,polys:f.polys.map(p=>p.filter(r=>r.length>3)).filter(p=>p.length)})).filter(f=>f.polys.length);if(!F.length)throw erro('O arquivo não tem áreas (polígonos).');
+ if(F.some(f=>f.polys.some(p=>p[0].some(c=>!(Math.abs(c[0])<=180&&Math.abs(c[1])<=90)))))throw erro('As coordenadas do mapa não estão em latitude e longitude. Junte o arquivo .prj ou exporte em WGS 84.');return F}
+function campos(F){const K=[...new Set(F.flatMap(f=>Object.keys(f.props)))].filter(k=>F.some(f=>String(f.props[k]??'').trim())),ach=l=>{for(const r of l){const k=K.find(k=>r.test(k));if(k)return k}return''};return{K,nome:ach([/^field_?name$/i,/talh/i,/^(nome|name)$/i,/nome|name/i,/^Arquivo$/]),bloco:ach([/^farm_?name$/i,/bloco|setor|gleba/i,/^Pasta$/]),area:ach([/^(á|a)rea/i,/hectare|^ha$/i])}}
+/* tira pontos que não mudam o desenho (1,2 m) */
+function enxuga(r){const k=mLon(r[0][1]),P=r.map(c=>[c[0]*k,c[1]*M_LAT]),n=P.length,fica=new Uint8Array(n);let m=0,w=0;for(let i=1;i<n;i++){const d=Math.hypot(P[i][0]-P[0][0],P[i][1]-P[0][1]);if(d>w){w=d;m=i}}fica[0]=fica[m]=fica[n-1]=1;const S=[[0,m],[m,n-1]];while(S.length){const[a,b]=S.pop();let q=-1,g=1.2;const dx=P[b][0]-P[a][0],dy=P[b][1]-P[a][1],l=dx*dx+dy*dy;for(let i=a+1;i<b;i++){const t=l?Math.max(0,Math.min(1,((P[i][0]-P[a][0])*dx+(P[i][1]-P[a][1])*dy)/l)):0,d=Math.hypot(P[i][0]-P[a][0]-t*dx,P[i][1]-P[a][1]-t*dy);if(d>g){g=d;q=i}}if(q>0){fica[q]=1;S.push([a,q],[q,b])}}const o=r.filter((c,i)=>fica[i]).map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)]);return o.length>3?o:r.map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)])}
+/* ponto mais folgado dentro do talhão, para o nome */
+function miolo(g){const k=mLon(g[0][0][1]),R=g.map(r=>r.map(c=>[c[0]*k,c[1]*M_LAT])),X=R[0].map(c=>c[0]),Y=R[0].map(c=>c[1]);let bx=[Math.min(...X),Math.max(...X),Math.min(...Y),Math.max(...Y)],B=[-1,(bx[0]+bx[1])/2,(bx[2]+bx[3])/2];
+ const dist=(x,y,lim)=>{let m=1e18;for(const r of R)for(let i=1;i<r.length;i++){const a=r[i-1],dx=r[i][0]-a[0],dy=r[i][1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0,u=x-a[0]-t*dx,v=y-a[1]-t*dy,d=u*u+v*v;if(d<m){m=d;if(m<lim)return 0}}return Math.sqrt(m)};
+ for(let it=0;it<4;it++){const n=it?12:28;for(let a=0;a<=n;a++)for(let b=0;b<=n;b++){const x=bx[0]+(bx[1]-bx[0])*a/n,y=bx[2]+(bx[3]-bx[2])*b/n;if(!dentroM(x,y,R[0])||R.slice(1).some(h=>dentroM(x,y,h)))continue;const d=dist(x,y,B[0]>0?B[0]*B[0]:0);if(d>B[0])B=[d,x,y]}const wx=(bx[1]-bx[0])/9,wy=(bx[3]-bx[2])/9;bx=[B[1]-wx,B[1]+wx,B[2]-wy,B[2]+wy]}
+ return{p:[+(B[1]/k).toFixed(6),+(B[2]/M_LAT).toFixed(6)],r:Math.max(1,Math.round(B[0]))}}
+function talhoesDe(F,c){const G=new Map();for(const f of F){const t=String(f.props[c.nome]??'').trim(),b=c.bloco?String(f.props[c.bloco]??'').trim():'',ch=(t||'?'+G.size)+'\u0001'+b,g=G.get(ch)||{t:t||'Sem nome',b:b||'Geral',ps:[],a:0};let a=c.area?String(f.props[c.area]??'').trim():'';if(a.includes(','))a=a.replace(/\./g,'').replace(',','.');a=+a;
+  const med=f.polys.reduce((s,p)=>s+haAnel(p[0])-p.slice(1).reduce((q,h)=>q+haAnel(h),0),0);g.a+=a>0?a:med;g.ps.push(...f.polys);G.set(ch,g)}
+ const nm=new Map(),L=[...G.values()];for(const g of L)nm.set(g.t,(nm.get(g.t)||0)+1);const us=new Set();
+ return L.map(g=>{let t=g.t;if(nm.get(t)>1)t=c.bloco&&g.t!='Sem nome'?`${t} ${g.b}`:t;let u=t,i=2;while(us.has(u))u=`${t} (${i++})`;us.add(u);const ps=g.ps.map(p=>[p[0],...p.slice(1).filter(h=>haAnel(h)>.02)].map(enxuga)).sort((x,y)=>haAnel(y[0])-haAnel(x[0])),o={t:u,b:g.b,a:+g.a.toFixed(2),...miolo(ps[0]),g:ps[0]};if(ps.length>1)o.x=ps.slice(1);return o}).sort((x,y)=>x.t.localeCompare(y.t,'pt-BR',{numeric:true}))}
+
+const per=()=>({ini:'',fim:'',ti:'',tf:'',ui:'',uf:'',vi:'',vf:''}),dia=()=>({data:'',mat:per(),ves:per()});
+const campo0=()=>({rec:[0,1,2,3].map(()=>({n:'',e:''})),hi:'',hf:'',prefixo:'',dgps:'',dias:[dia()]});
+const base0=()=>({tl:[],area:'',coord:'',outros:'',prods:[0,1,2,3,4,5].map(()=>({p:'',d:'',f:'',t:'',a:''})),cultura:'SOJA',volume:'30',temp:'30',umid:'55',vv:'2 a 10',modelo:'ATOMIZADOR',tipo:'ZANONI M6',angulo:'65',altura:'5',faixa:'32',faz:'reata',...prop0()});
+let L=[],db=null,dl=null,W={v:'painel',id:null},E=null,filtro='todos',ff=(()=>{try{return localStorage.getItem('aereo-fazenda')}catch(e){}})()||'todas',pronto=false,local=false,sujo=false;
+/* ---- geometria e croqui ---- */
+const gms=(v,p,n)=>{let c=Math.round(Math.abs(v)*360000),d=Math.floor(c/360000);c-=d*360000;const m=Math.floor(c/6000);c-=m*6000;return String(d).padStart(2,'0')+'°'+String(m).padStart(2,'0')+"'"+(c/100).toFixed(2).padStart(5,'0')+'"'+(v>=0?p:n)};
+const dentro=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[p,q]=r[j];if((b>y)!=(q>y)&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c};
+const tls=b=>faz(b.faz).T.filter(t=>b.tl.includes(t.t)),soma=ts=>ts.reduce((a,t)=>a+t.a,0);
+function centro(ts){if(!ts.length)return'';let X=0,Y=0,A=soma(ts);for(const t of ts){X+=t.p[0]*t.a/A;Y+=t.p[1]*t.a/A}if(!ts.some(t=>dentro(X,Y,t.g[0])&&!t.g.slice(1).some(h=>dentro(X,Y,h))))[X,Y]=ts.reduce((a,b)=>b.a>a.a?b:a).p;return gms(Y,'N','S')+' '+gms(X,'E','W')}
+function seta(x,y,ang,len,w,dash){const r=ang*Math.PI/180,dx=Math.sin(r),dy=-Math.cos(r),x2=x+dx*len/2,y2=y+dy*len/2,h=w*6;
+return `<path d="M${x-dx*len/2} ${y-dy*len/2}L${x2-dx*h} ${y2-dy*h}" stroke="#000" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/><path d="M${x2} ${y2}L${x2-dx*h-dy*h*.45} ${y2-dy*h+dx*h*.45}L${x2-dx*h+dy*h*.45} ${y2-dy*h-dx*h*.45}Z"/>`}
+function proj(ts,W,H,l,r,t,b){const k=mLon(ts[0].p[1]),m=110600,P=ts.flatMap(t=>[t.g[0],...(t.x||[]).map(q=>q[0])].flat()),xs=P.map(p=>p[0]*k),ys=P.map(p=>-p[1]*m),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),e=Math.min((W-l-r)/(x1-x0),(H-t-b)/(y1-y0)),ox=l+(W-l-r-(x1-x0)*e)/2,oy=t+(H-t-b-(y1-y0)*e)/2,f=p=>[ox+(p[0]*k-x0)*e,oy+(-p[1]*m-y0)*e];return{e,f,d:r=>'M'+r.map(p=>f(p).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z'}}
+function mini(ts){if(!ts.length)return'';const g=proj(ts,260,184,6,6,6,6);return `<svg viewBox="0 0 260 184" role="img" aria-label="Croqui">${ts.map(t=>`<path d="${[t.g,...(t.x||[])].map(q=>g.d(q[0])).join('')}" stroke-width="${ts.length>12?2:4}" stroke-linejoin="round"/>`).join('')}</svg>`}
+const ang=v=>v===''||v==null||!isFinite(+v)?null:((Math.round(+v)%360)+360)%360;
+const dirDe=(tt,t)=>{const x=tt.find(y=>y.t==t);return x?ang(x.a):null};
+/* tiros: procura as maiores linhas que cabem dentro do talhão sem passar por cima do nome */
+function linhas(P,cx,cy,hw,hh,a){const q=a*Math.PI/180,dx=Math.sin(q),dy=-Math.cos(q),nx=-dy,ny=dx,s=P.map(p=>(p[0]-cx)*nx+(p[1]-cy)*ny),u=P.map(p=>(p[0]-cx)*dx+(p[1]-cy)*dy),m0=Math.min(...s),m1=Math.max(...s),livre=hw*Math.abs(nx)+hh*Math.abs(ny)+14,lados=[null,null];let geral=null;
+ for(let k=1;k<48;k++){const z=m0+(m1-m0)*k/48,c=[];for(let i=0,j=P.length-1;i<P.length;j=i++)if((s[i]>z)!=(s[j]>z))c.push(u[j]+(u[i]-u[j])*(z-s[j])/(s[i]-s[j]));c.sort((x,y)=>x-y);
+  for(let i=0;i+1<c.length;i+=2){const l=c[i+1]-c[i],m=(c[i]+c[i+1])/2,o={l,x:cx+nx*z+dx*m,y:cy+ny*z+dy*m},borda=Math.min(z-m0,m1-z),nota=l+Math.min(borda,40);o.n=nota;if(Math.abs(z)<livre&&Math.abs(m)-l*.36<hh*Math.abs(dy)+hw*Math.abs(dx)+8)continue;if(!geral||nota>geral.n)geral=o;const w=z<0?0:1;if(!lados[w]||nota>lados[w].n)lados[w]=o}}
+ const b=lados.filter(o=>o&&o.l>50);return b.length?b:geral?[geral]:[]}
+/* nome que não cabe no talhão vai para fora, no lugar livre mais perto */
+function fora(x,y,hw,hh,Ps,caixas,W,H,vt,z){const bate=(a,b)=>caixas.some(c=>Math.abs(c[0]-a)<c[2]+hw+6&&Math.abs(c[1]-b)<c[3]+hh+6)||(vt&&a+hw>W-140*z&&b-hh<160*z)||Ps.some(P=>P.some(p=>Math.abs(p[0]-a)<hw+7&&Math.abs(p[1]-b)<hh+7)||[-1,-.5,0,.5,1].some(i=>[-1,0,1].some(j=>dentro(a+i*hw,b+j*hh,P))));
+ for(let R=40;R<520;R+=14)for(let k=0;k<28;k++){const q=k*Math.PI/14,a=x+Math.cos(q)*(R+hw*Math.abs(Math.cos(q))),b=y+Math.sin(q)*(R+hh);if(a-hw<74||a+hw>W-14||b-hh<12||b+hh>H-52)continue;if(!bate(a,b))return[a,b]}return null}
+function croqui(ts,tt,vento,op={}){const W=op.W||1340,H=op.H||810,z=op.W?1.25:1,vt=ang(vento);let o='';
+ if(ts.length){const g=proj(ts,W,H,op.W?70:80,vt!=null?140*z:40,26,62),{e,f,d}=g;if(op.W)croqui.g=g;const Ps=ts.map(t=>t.g[0].map(f)),Pt=[...Ps,...ts.flatMap(t=>(t.x||[]).map(q=>q[0].map(f)))],cx=[];
+ for(const t of ts)o+=`<path d="${[t.g,...(t.x||[])].map(q=>d(q[0])).join('')}" fill="${op.sel==t.t?'#d5f7dd':'#fff'}" stroke="#000" stroke-width="5" stroke-linejoin="round"/>`+[t.g,...(t.x||[])].flatMap(q=>q.slice(1)).filter(h=>{const p=h.map(f),x=p.map(q=>q[0]),y=p.map(q=>q[1]);return Math.max(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y))>14}).map(h=>`<path d="${d(h)}" fill="#c8c8c8" stroke="#000" stroke-width="1.8"/>`).join('');
+ const rot=ts.map((t,i)=>{const[x,y]=f(t.p),r=t.r*e,ar=ha(t.a)+' ha',n=t.t.length*.31,m=Math.max(n,ar.length*.225),fc=r*1.02/Math.hypot(m,.95),fn=r*1.06/Math.hypot(n,.42);
+  const com=fc>=29*z,q=com?Math.min(35*z,fc):Math.min(32*z,fn),l={t,ar,x,y,px:x,py:y,com,fs:q,i};l.dentro=com||fn>=25*z;if(!l.dentro){l.com=true;l.fs=29*z}l.hw=l.fs*(l.com?m:n);l.hh=l.fs*(l.com?.95:.5);if(l.dentro)cx.push([x,y,l.hw,l.hh]);return l});
+ for(const l of rot)if(!l.dentro){const p=fora(l.px,l.py,l.hw,l.hh,Pt,cx,W,H,vt!=null,z);if(p){[l.x,l.y]=p;l.fio=true}else{l.com=false;l.fs=25*z;l.hw=l.fs*l.t.t.length*.31;l.hh=l.fs*.5}cx.push([l.x,l.y,l.hw,l.hh])}
+ for(const l of rot){const a=dirDe(tt,l.t.t);if(a!=null)linhas(Ps[l.i],l.px,l.py,l.fio?0:l.hw,l.fio?0:l.hh,a).forEach((k,i)=>o+=seta(k.x,k.y,i?a+180:a,Math.max(40,Math.min(k.l*.72,420)),op.W?5:4))}
+ for(const l of rot){const{x,y,fs}=l,yn=l.com?y-fs*.1:y+fs*.35;
+  if(l.fio){const dx=l.px-x,dy=l.py-y,k=Math.min((l.hw+4)/Math.max(1e-6,Math.abs(dx)),(l.hh+4)/Math.max(1e-6,Math.abs(dy)));o+=`<path d="M${x+dx*k} ${y+dy*k}L${l.px} ${l.py}" stroke="#000" stroke-width="2"/><circle cx="${l.px}" cy="${l.py}" r="5"/>`}
+  const tx=k=>`<text x="${x}" y="${yn}" font-size="${fs}" font-weight="700" ${k}>${esc(l.t.t)}</text>${l.com?`<text x="${x}" y="${yn+fs*.9}" font-size="${fs*.85}" ${k}>${l.ar}</text>`:''}`;
+  o+=`<g text-anchor="middle">${tx('stroke="#fff" stroke-width="6" stroke-linejoin="round"')}${tx('')}</g>`}
+ const yb=H-24,ps=[100,200,250,500,1000,2000,5000].filter(v=>v*e<=200).pop()||100,xe=W-30-ps*e;
+ o+=`<path d="M${xe} ${yb-9}V${yb}H${xe+ps*e}V${yb-9}" fill="none" stroke="#000" stroke-width="2.5"/><text x="${xe+ps*e/2}" y="${yb-10}" text-anchor="middle" font-size="${26*z}">${ps>=1000?ps/1000+' km':ps+' m'}</text>`}
+ o+=`<path d="M38 ${40+16*z}V${H-60}" stroke="#000" stroke-width="3" stroke-dasharray="28 16"/><text x="38" y="42" text-anchor="middle" font-size="${32*z}" font-weight="700">N</text><text x="38" y="${H-22}" text-anchor="middle" font-size="${32*z}" font-weight="700">S</text>`;
+ if(vt!=null)o+=seta(W-64*z,62*z,vt,92*z,5*z,'12 7')+`<text x="${W-64*z}" y="${140*z}" text-anchor="middle" font-size="${28*z}" font-weight="700">Vento</text>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Liberation Sans, Helvetica, sans-serif" role="img" aria-label="Croqui ${esc(ts.map(t=>t.t).join(', '))}">${o}</svg>`}
+/* ---- regras ---- */
+const mins=(a,b)=>{if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return null;const m=s=>+s.slice(0,2)*60+ +s.slice(3);let d=m(b)-m(a);return d<0?d+1440:d};
+const hm=m=>m==null?'':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
+const voo=c=>{const a=num(c.hi),b=num(c.hf);return a!=null&&b!=null&&b>=a?b-a:null};
+const usado=p=>Object.values(p).some(Boolean);
+const lim=b=>{const v=(String(b.vv).match(/\d+(?:[.,]\d+)?/g)||[]).map(num);return{t:num(b.temp),u:num(b.umid),v0:v.length>1?v[0]:null,v1:v.length?v[v.length-1]:null}};
+function foraDe(b,k,val){const n=num(val),l=lim(b);if(n==null)return'';if(k[0]=='t'&&l.t!=null&&n>l.t)return`temperatura ${val} °C (máx. ${b.temp})`;if(k[0]=='u'&&l.u!=null&&n<l.u)return`umidade ${val}% (mín. ${b.umid})`;if(k[0]=='v'&&((l.v1!=null&&n>l.v1)||(l.v0!=null&&n<l.v0)))return`vento ${val} km/h (faixa ${b.vv})`;return''}
+const alertas=(b,c)=>c.dias.flatMap(d=>['mat','ves'].flatMap(q=>['ti','tf','ui','uf','vi','vf'].map(k=>foraDe(b,k,d[q][k])))).filter(Boolean);
+const nomes=b=>b.prods.filter(p=>p.p.trim());
+function falta(b,c){const f=[],n=Math.min(4,Math.max(1,nomes(b).length));if(c.rec.slice(0,n).some(r=>!r.n||!r.e))f.push('receituário');if(voo(c)==null)f.push('horímetro');if(!c.prefixo)f.push('prefixo');if(!c.dgps)f.push('DGPS');
+ c.dias.forEach((d,i)=>{if(i&&!d.data&&!usado(d.mat)&&!usado(d.ves))return;if(!d.data)f.push('data');const ps=[d.mat,d.ves].filter(usado);if(!ps.length)f.push('horários e clima');else{if(ps.some(p=>!p.ini||!p.fim))f.push('horários');if(ps.some(p=>[p.ti,p.tf,p.ui,p.uf,p.vi,p.vf].some(x=>!x)))f.push('clima')}});return[...new Set(f)]}
+const vazioC=c=>JSON.stringify({...c})===JSON.stringify(campo0());
+const sit=r=>{const f=falta(r.b,r.c);return!f.length?'c':vazioC(r.c)?'a':'e'};
+const titulo=b=>{const ts=tls(b);return ts.length?ts.map(t=>t.t).join(' + '):'Sem talhão'},blocos=b=>[...new Set(tls(b).map(t=>t.b))].filter(x=>x&&x!='Geral'&&x.toLowerCase()!=faz(b.faz).nome.toLowerCase()).map(x=>b.faz!='reata'||/^Reata/.test(x)?x:'Bloco '+x).join(', ');
+const areaTx=b=>b.area||ha(soma(tls(b))),areaN=b=>{const s=String(b.area||'').trim();return(s?num(s.includes(',')?s.replace(/\./g,''):s):soma(tls(b)))||0};
+const propDe=(b,k)=>b[k]||faz(b.faz)[k]||'';
+/* dados de fora podem vir incompletos: completa com o padrão */
+const norm=(id,d)=>{const b={...base0(),...(d.b||{})},c={...campo0(),...(d.c||{})};if(!Array.isArray(b.tl))b.tl=[];b.faz=String(b.faz||'reata');let tt=Array.isArray(d.tt)?d.tt:Array.isArray(c.tt)&&c.tt.length?c.tt:ang(c.tiros)!=null?b.tl.map(t=>({t,a:c.tiros})):[];tt=tt.filter(x=>x&&ang(x.a)!=null).map(x=>({t:String(x.t),a:ang(x.a)}));const vq=ang(d.vento??c.vento),vento=vq==null?'':String(vq);delete c.tt;delete c.tiros;delete c.vento;b.prods=base0().prods.map((p,i)=>({...p,...(b.prods?.[i]||{})}));c.rec=campo0().rec.map((p,i)=>({...p,...(c.rec?.[i]||{})}));c.dias=(Array.isArray(c.dias)&&c.dias.length?c.dias:[dia()]).slice(0,2).map(x=>({data:x.data||'',mat:{...per(),...x.mat},ves:{...per(),...x.ves}}));return{id,b,c,tt,vento,criado:+d.criado||0}};
+/* ---- folha A4 ---- */
+function folha(r){const b=r.b,c=r.c,ts=tls(b),v=k=>esc(k in REATA?propDe(b,k):b[k]),lin=(a,x)=>`<div class="l">${a}${x}</div>`,sp='&emsp;&emsp;:&emsp;&emsp;',d0=c.dias[0].data;
+ const dt=x=>x?esc(dbr(x)):'<span style="white-space:pre">        /        /        </span>';
+ const ho=p=>`Início da aplicação: ${p.ini?esc(p.ini):sp} horas, e Término: ${p.fim?esc(p.fim):sp} horas ${mins(p.ini,p.fim)!=null?'('+hm(mins(p.ini,p.fim))+')':''}`;
+ const met=i=>{const d=c.dias[i]||dia(),us=i==0||c.dias[i],m=(a,z)=>['mat','ves'].map(q=>`<td class="m">${esc(d[q][a])}</td><td class="m">${esc(d[q][z])}</td>`).join('');return `<tr><td></td><td colspan="2" class="m">Matutino</td><td colspan="2" class="m">Vespertino</td><td colspan="2">${ho(d.mat)}</td></tr>
+ <tr><td>Data: ${d.data?esc(dbr(d.data)):'&emsp;&ensp;/&emsp;&ensp;/'}</td><td class="m">Inicial</td><td class="m">Final</td><td class="m">Inicial</td><td class="m">Final</td><td colspan="2">${ho(d.ves)}</td></tr>
+ <tr><td>Temperatura ºC</td>${m('ti','tf')}<td>Prefixo-Aeronave: ${us?esc(c.prefixo):''}</td><td>Emitiu relatório do DGPS: Sim<span class="q">${us&&c.dgps=='Sim'?'X':''}</span>Não<span class="q">${us&&c.dgps=='Não'?'X':''}</span></td></tr>
+ <tr><td>Umid. Relativa %</td>${m('ui','uf')}<td colspan="2">Coordenadas da Pista: ${v('pista')}</td></tr><tr><td>Veloc. Vento-Km/h</td>${m('vi','vf')}<td colspan="2"></td></tr>`};
+ return `<section class="folha"><div class="topo"><div class="cx logo">${LOGO}<b>NADIANA AGRONEGÓCIOS</b><span>Registro MAPA: ${v('reg')}</span></div>
+ <div style="display:flex;flex-direction:column"><div class="tit">RELATÓRIO OPERACIONAL</div><div class="cx id" style="flex:1"><div>Município: <u>${v('mun')}</u> UF: <u style="min-width:8mm">${v('uf')}</u></div><div>Propriedade: <u>${v('fazenda')}</u></div><div>Localização: <u>${v('loc')}</u></div><div>Contratante: <u>${v('contr')}</u> CNPJ/CPF: <u>${v('cnpj')}</u></div></div></div></div>
+ <div class="meio"><div class="esq"><div class="pt">TIPO DE SERVIÇO</div>${lin('Cultura: ',v('cultura'))}${lin('Área (ha): ',esc(areaTx(b)))}${lin('Volume (litros ou kg/ha): ',v('volume'))}${lin('Outros: ',v('outros'))}
+ <div class="l" style="justify-content:center;font-weight:700">Parâmetros Básicos de Aplicação</div>${lin('Temperatura Máx. = ',v('temp'))}${lin('Umidade Relativa Mín. = ',v('umid'))}${lin('Veloc. do Vento Máx. = ',v('vv'))}
+ <div class="eq"><div>Equipamento</div><div><div>Modelo = ${v('modelo')}</div><div>Tipo = ${v('tipo')}</div><div>Ângulo = ${v('angulo')}</div></div></div>${lin('Altura de voo = ',v('altura'))}${lin('Largura da faixa = ',v('faixa'))}
+ <div style="padding:3mm 1.5mm 0">Data: <span class="un" style="min-width:36mm">${dt(d0)}</span></div><div class="ass" style="margin:14mm 2mm 1.5mm">Nome, assinatura e CFTA do profissional</div></div>
+ <div class="dir"><table class="prodt"><colgroup><col style="width:33%"><col style="width:16%"><col style="width:19%"><col style="width:12%"><col></colgroup><tr><th>PRODUTO</th><th>DOSAGEM</th><th>FORMULAÇÃO</th><th>C.TOX.</th><th>ADJUVANTE</th></tr>${b.prods.map(p=>'<tr>'+['p','d','f','t','a'].map(k=>`<td>${esc(p[k])}</td>`).join('')+'</tr>').join('')}</table>
+ <div class="rcx cx">${c.rec.map(x=>`<div><span>Receituário Agronômico nº: ${esc(x.n)}</span><span>Emitido em: ${esc(dbr(x.e))}</span></div>`).join('')}</div>
+ <div class="cro cx"><div class="pt">CROQUI DA ÁREA COM INDICADOR ( &#8594; ) DA DIREÇÃO DOS TIROS E VENTO</div>${croqui(ts,r.tt,r.vento)}
+ <div class="pe"><div>Coordenadas Geográficas: ${esc(b.coord||centro(ts))}</div><div class="hs"><div>Obs.: HORA INICIAL: <i>${esc(c.hi)}</i></div><div>HORA FINAL: <i>${esc(c.hf)}</i></div></div></div></div></div></div>
+ <div class="met"><div class="pt">Condições Meteorológicas na Aplicação</div><table><colgroup><col style="width:30mm"><col style="width:13mm"><col style="width:13mm"><col style="width:13mm"><col style="width:13mm"><col><col style="width:62mm"></colgroup>${met(0)}${met(1)}</table></div>
+ <div class="fim"><div>Data: <span class="un" style="min-width:36mm">${dt(d0)}</span></div><div class="tr"><div class="ass">Nome, assinatura, CFTA<br>Técnico Agrícola Executor</div><div class="ass">Nome, assinatura, registro profissional<br>Piloto Agrícola</div><div class="ass">Nome, assinatura<br>Proprietário ou Preposto</div></div>
+ <div class="en"><div>Data: <span class="un" style="min-width:36mm">${dt('')}</span></div><div class="ass">Nome, assinatura e CREA do Engº. Agrônomo</div></div></div></section>`}
+/* ---- telas ---- */
+const avisa=(t)=>{const a=$('aviso');a.textContent=t;a.hidden=false;clearTimeout(avisa.t);avisa.t=setTimeout(()=>a.hidden=true,4500)};
+const ops=(l,v)=>l.map(d=>`<option value="${esc(d[0])}"${d[0]===v?' selected':''}>${esc(d[1])}</option>`).join('');
+const inp=(p,r,v,x='')=>`<label>${r}<input id="i-${p.replace(/\./g,'-')}" data-p="${p}" value="${esc(v)}" ${x}></label>`;
+const DEC='inputmode="decimal" autocomplete="off"';
+function painel(){
+ if(!pronto){$('v').innerHTML='<p class="sub">Carregando relatórios…</p>';return}
+ const us=fazs();if(ff!='todas'&&!us.some(f=>f.id==ff))ff='todas';const Lf=L.filter(r=>ff=='todas'||r.b.faz==ff),pend=Lf.filter(r=>sit(r)!='c');
+ let hh=0,hv=0,h2=0;for(const r of Lf){const a=areaN(r.b),v=voo(r.c);hh+=a;if(v){hv+=v;h2+=a}}const m=filtro=='falta'?pend:Lf;
+ $('v').innerHTML=`<div class="kpis"><div><b>${ha(hh)} ha</b><span>área total</span></div><div><b>${Lf.length}</b><span>${Lf.length==1?'relatório':'relatórios'}</span></div><div><b>${hv.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})} h</b><span>de horímetro</span></div><div><b>${hv?Math.round(h2/hv).toLocaleString('pt-BR')+' ha/h':'–'}</b><span>rendimento</span></div></div>
+ <div class="filtro">${us.length>1?`<select id="ff" aria-label="Fazenda">${ops([['todas','Todas as fazendas'],...us.map(f=>[f.id,f.nome])],ff)}</select>`:''}<div class="chips" role="group" aria-label="Filtrar relatórios">${[['todos','Todos',Lf.length],['falta','Falta preencher',pend.length]].map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${filtro==f[0]}">${f[1]} (${f[2]})</button>`).join('')}</div></div>
+ ${m.map(r=>{const s=sit(r),f=falta(r.b,r.c),al=alertas(r.b,r.c),d=r.c.dias[0].data;return `<article class="it"><div class="mapa">${mini(tls(r.b))}</div><div><h2>${esc(titulo(r.b))}</h2><p class="sub">${esc([/^\d+$/.test(r.b.outros)?'OS '+r.b.outros:r.b.outros,faz(r.b.faz).nome,blocos(r.b),areaTx(r.b)+' ha',dbr(d)].filter(Boolean).join(' · '))}</p><p>${esc(nomes(r.b).map(p=>p.p+(p.d?' '+p.d:'')).join(' + ')||'Sem produtos')}</p>${s!='c'?`<p class="falta">Falta: ${esc(f.join(', '))}</p>`:''}${al.length?`<p class="al">Fora do limite: ${esc(al.join('; '))}</p>`:''}</div>
+ <div class="ac"><button type="button" class="${s=='c'?'':'p'}" data-a="base" data-id="${esc(r.id)}">${s=='c'?'Editar':'Preencher'}</button><button type="button" class="${s=='c'?'p':''}" data-a="folha" data-id="${esc(r.id)}">Folha</button><button type="button" class="x" data-x="r" data-id="${esc(r.id)}" aria-label="Excluir relatório ${esc(titulo(r.b))}">Excluir</button></div></article>`}).join('')||`<div class="vazio"><h2>${Lf.length?'Nada falta preencher':'Nenhum relatório ainda'}</h2><p class="sub">${Lf.length?'Todos os relatórios estão com os dados.':'Toque em Novo relatório para escolher a fazenda, os talhões e os produtos.'}</p></div>`}`}
+const MAPA=`<div class="pv risca" id="pv"></div><p class="res" id="dtx" aria-live="polite"></p>
+ <div class="ajuste"><button type="button" data-gi="-5" aria-label="Girar 5 graus para a esquerda">Girar −5°</button><button type="button" data-gi="5" aria-label="Girar 5 graus para a direita">Girar +5°</button><button type="button" id="dtodos">Usar em todos</button><button type="button" id="dlimpa">Limpar</button></div>`;
+const nrec=()=>Math.min(4,Math.max(1,nomes(E.b).length));
+const recs=()=>{const ps=nomes(E.b),n=nrec();$('recs').innerHTML=E.c.rec.slice(0,n).map((r,i)=>`<div class="rec"><b>${esc(ps[i]?.p||'Receituário')}</b>${inp(`c.rec.${i}.n`,'Número',r.n,'inputmode="numeric" autocomplete="off"')}${inp(`c.rec.${i}.e`,'Emitido em',r.e,'type="date"')}</div>`).join('')+(n>1?'<button type="button" id="rep">Repetir o primeiro em todos</button>':'')};
+const voado=()=>{const c=E.c,pq=(i,q,t)=>{const p=c.dias[i][q],k=`c.dias.${i}.${q}.`;return `<h3>${t}</h3><div class="g2">${inp(k+'ini','Início',p.ini,'type="time"')}${inp(k+'fim','Término',p.fim,'type="time"')}</div><p class="res" id="dur-${i}-${q}"></p><div class="clima"><span></span><span class="h">Inicial</span><span class="h">Final</span>${[['t','Temperatura °C'],['u','Umidade %'],['v','Vento km/h']].map(([x,r])=>`<span>${r}</span>`+['i','f'].map(z=>`<input id="i-${i}-${q}-${x+z}" data-p="${k+x+z}" data-l="${x}" ${DEC} aria-label="${r} ${z=='i'?'inicial':'final'}, ${t}" value="${esc(p[x+z])}">`).join('')).join('')}</div>`};
+ return `<section class="bx"><h2>Voo</h2><div class="g2">${inp('c.dias.0.data','Data',c.dias[0].data,'type="date"')}${inp('c.prefixo','Prefixo da aeronave',c.prefixo,'autocapitalize="characters" autocomplete="off"')}${inp('c.hi','Horímetro inicial',c.hi,DEC)}${inp('c.hf','Horímetro final',c.hf,DEC)}</div><p class="res" id="voo"></p>
+ <h3 id="ldg">Emitiu relatório do DGPS?</h3><div class="seg" role="group" aria-labelledby="ldg">${['Sim','Não'].map(x=>`<button type="button" data-dg="${x}" aria-pressed="${c.dgps==x}">${x}</button>`).join('')}</div></section>
+ <section class="bx"><h2>Horários e clima</h2><p class="sub">Preencha só o período em que houve voo.</p>${pq(0,'mat','Manhã')}${pq(0,'ves','Tarde')}
+ ${c.dias[1]?'':'<p style="margin-top:14px"><button type="button" data-d2="1">Adicionar segundo dia</button></p>'}</section>
+ ${c.dias[1]?`<section class="bx"><h2>Segundo dia</h2>${inp('c.dias.1.data','Data',c.dias[1].data,'type="date"')}${pq(1,'mat','Manhã')}${pq(1,'ves','Tarde')}<p style="margin-top:14px"><button type="button" data-d2="0">Tirar o segundo dia</button></p></section>`:''}
+ <div id="al" class="al" hidden></div>`};
+function deriva(){if(!E)return;const c=E.c,b=E.b;if(W.v=='base'){const v=voo(c),a=num(c.hi),z=num(c.hf);$('voo').textContent=v!=null?`${v.toLocaleString('pt-BR',{maximumFractionDigits:2})} h de voo (${hm(Math.round(v*60))})`:a!=null&&z!=null?'O horímetro final está menor que o inicial.':'';
+ c.dias.forEach((d,i)=>['mat','ves'].forEach(q=>{const m=mins(d[q].ini,d[q].fim);$(`dur-${i}-${q}`).textContent=m!=null?'Duração: '+hm(m):''}));
+ document.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('ruim',!!foraDe(b,e.dataset.l,e.value)));const al=alertas(b,c);$('al').hidden=!al.length;$('al').textContent='Fora do limite: '+al.join('; ');const ts=tls(b);$('rs').textContent=ts.length?`${titulo(b)} = ${ha(soma(ts))} ha`:'Marque pelo menos um talhão.';$('i-b-area').placeholder=ha(soma(ts));$('i-b-coord').placeholder=centro(ts);$('dirs').hidden=!ts.length;if(ts.length)mapa();$('salvar').disabled=!ts.length}}
+/* direção riscada no mapa */
+const alvo=()=>{const ts=tls(E.b);if(!ts.some(t=>t.t==E.sel))E.sel=ts[0]?.t;return E.sel};
+function mapa(g){const c=E.c,v=E.md=='vento',s=alvo(),a=v?ang(E.vento):s?dirDe(E.tt,s):null,P=$('pv');P.innerHTML=croqui(tls(E.b),E.tt,E.vento,{W:900,H:860,sel:v?null:s});
+ if(g)P.firstChild.insertAdjacentHTML('beforeend',`<path d="M${g[0]} ${g[1]}L${g[2]} ${g[3]}" stroke="#04954D" stroke-width="12" stroke-linecap="round" opacity=".55"/>`);
+ $('dtx').textContent=(v?'Vento: ':(s||'')+': ')+(a==null?'sem direção marcada':`de ${eixo(a)} (${a}°)`);if($('lt'))$('lt').innerHTML=`<button type="button" data-vt class="${v?'on':''}"><b>Vento</b> ${ang(E.vento)==null?'falta marcar':eixo(ang(E.vento))}</button>`+tls(E.b).map(t=>{const q=dirDe(E.tt,t.t);return `<button type="button" data-s="${esc(t.t)}" class="${!v&&t.t==s?'on':''}"><b>${esc(t.t)}</b> ${q==null?'falta marcar':eixo(q)}</button>`}).join('');$('dtodos').hidden=v||tls(E.b).length<2;$('dtodos').disabled=$('dlimpa').disabled=a==null}
+function poe(a){const c=E.c;sujo=true;if(E.md=='vento'){E.vento=a==null?'':String(ang(a));return}
+ E.tt=E.tt.filter(x=>x.t!=E.sel);if(a!=null)E.tt.push({t:E.sel,a:ang(a)})}
+/* direção usada no último relatório do mesmo talhão */
+const ultima=t=>{for(const r of L){if(r.id==W.id||r.b.faz!=E.b.faz)continue;const a=dirDe(r.tt,t);if(a!=null)return a}return null};
+let risco=null;
+const ponto=e=>{const b=$('pv').firstChild.getBoundingClientRect();return[(e.clientX-b.left)*900/b.width,(e.clientY-b.top)*860/b.height]};
+$('v').addEventListener('pointerdown',e=>{const P=e.target.closest('.risca');if(!P||!E||e.button>0)return;e.preventDefault();const p=ponto(e),ts=tls(E.b),f=croqui.g?.f;if(!ts.length)return;risco=p;P.setPointerCapture(e.pointerId);
+ if(E.md!='vento'){const d=t=>{const q=f(t.p);return Math.hypot(q[0]-p[0],q[1]-p[1])};E.sel=(ts.find(t=>[t.g,...(t.x||[])].some(q=>dentro(p[0],p[1],q[0].map(f))))||ts.reduce((a,b)=>d(b)<d(a)?b:a)).t}mapa()});
+$('v').addEventListener('pointermove',e=>{if(!risco)return;const p=ponto(e),dx=p[0]-risco[0],dy=p[1]-risco[1];if(Math.hypot(dx,dy)<40)return;poe(Math.round(Math.atan2(dx,-dy)*180/Math.PI/5)*5);mapa([...risco,...p])});
+for(const x of['pointerup','pointercancel'])$('v').addEventListener(x,()=>{if(risco){risco=null;mapa()}});
+const chips=()=>{const B=blsDe(E.b.faz);$('lbl').hidden=B.length<2;$('i-bloco').innerHTML=ops(B.map(x=>[x,x]),E.bl);$('tls').innerHTML=faz(E.b.faz).T.filter(t=>t.b==E.bl).map(t=>`<button type="button" data-t="${esc(t.t)}" aria-pressed="${E.b.tl.includes(t.t)}">${esc(t.t)}</button>`).join('')||'<p class="sub">Esta fazenda ainda não tem mapa. Coloque em Fazendas.</p>'};
+const puxa=b=>{const f=faz(b.faz);for(const[k]of PROP)b[k]=f[k]};
+function telaBase(){E.md='tiros';const b=E.b;{const B=blsDe(b.faz);if(!B.includes(E.bl))E.bl=tls(b)[0]?.b||B[0]}
+ $('v').innerHTML=`<div class="fm"><h1>${W.id?'Editar relatório':'Novo relatório'}</h1><p class="sub">Preencha depois da aplicação. Ao salvar, a folha abre pronta para imprimir e assinar.</p>
+ <section class="bx"><h2>Fazenda e talhões</h2><label>Fazenda<select id="i-faz">${ops(fazs().map(f=>[f.id,f.nome]),b.faz)}</select></label><label id="lbl" style="margin-top:12px">Bloco<select id="i-bloco"></select></label><div class="chips" id="tls" role="group" aria-label="Talhões" style="margin:12px 0 0"></div><p class="res" id="rs"></p><div id="dirs" hidden><h3>Direção dos tiros e do vento</h3><p class="sub">Em Tiros, risque sobre cada talhão, no sentido do voo. Em Vento, risque para onde ele sopra. Com o mouse, clique e arraste.</p><div class="seg" role="group" aria-label="O que marcar" style="margin-top:10px"><button type="button" data-md="tiros" aria-pressed="true">Tiros</button><button type="button" data-md="vento" aria-pressed="false">Vento</button></div>${MAPA}<div class="lt" id="lt" role="group" aria-label="Direção por talhão"></div></div><div class="g2" style="margin-top:12px">${inp('b.area','Área (ha), se for diferente',b.area,DEC)}${inp('b.coord','Coordenadas, se diferentes',b.coord,'autocomplete="off"')}</div></section>
+ <section class="bx"><h2>Produtos</h2><div class="prod"><span>Produto</span><span>Dose</span><span>Form.</span><span>Tox.</span></div>${b.prods.map((p,i)=>`<div class="prod">${[['p','Produto'],['d','Dose'],['f','Formulação'],['t','Classe toxicológica'],['a','Adjuvante']].map(([k,r])=>`<input id="i-p${i}${k}" data-p="b.prods.${i}.${k}" aria-label="${r} ${i+1}" value="${esc(p[k])}" autocomplete="off" ${k=='a'?`placeholder="Adjuvante" ${p.p||p.a?'':'hidden'}`:''}>`).join('')}</div>`).join('')}<div style="margin-top:12px">${inp('b.outros','Outros (nº da OS)',b.outros,'autocomplete="off"')}</div></section>
+ <section class="bx"><h2>Receituário agronômico</h2><div id="recs"></div></section>
+ ${voado()}
+ <details class="bx"><summary>Parâmetros da aplicação</summary><div class="g2">${SERV.map(([k,r])=>inp('b.'+k,r,b[k])).join('')}</div></details>
+ <details class="bx"><summary>Propriedade</summary><div class="g2">${PROP.map(([k,r])=>inp('b.'+k,r,b[k],`placeholder="${esc(faz(b.faz)[k])}"`)).join('')}</div></details>
+ ${W.id?`<section class="bx" id="apg"><button type="button" class="x" data-x="r" data-id="${esc(W.id)}">Excluir relatório</button></section>`:''}
+ <div class="barra"><button type="button" data-volta>Voltar</button><button type="button" class="p" id="salvar">Salvar</button></div></div>`;chips();recs();deriva()}
+function telaFolha(){const r=L.find(x=>x.id==W.id);if(!r)return vai('painel');$('v').innerHTML=`<div class="cab"><h1>${esc(titulo(r.b))}</h1><button type="button" data-volta>Voltar</button><button type="button" class="p" id="pdf">Baixar PDF</button></div><div id="fw"><div id="fz">${folha(r)}</div></div>`;escala()}
+function escala(){if($('fz'))$('fz').style.zoom=Math.min(1.2,$('fw').clientWidth/794)}
+/* ---- cadastro de fazendas ---- */
+const PR={cnpj:'CNPJ',mun:'município',uf:'UF',loc:'endereço',contr:'contratante',fazenda:'propriedade',pista:'pista',reg:'registro MAPA'};
+function telaFazendas(){$('v').innerHTML=`<div class="cab"><h1>Fazendas</h1><button type="button" data-volta>Voltar</button>${adm()?'<button type="button" class="p" data-a="fazenda">Cadastrar fazenda</button>':''}</div>${fazs().map(f=>{const q=PROP.filter(([k])=>!f[k]).map(([k])=>PR[k]),bl=blsDe(f.id).length;return `<article class="it"><div class="mapa">${mini(f.T)}</div><div><h2>${esc(f.nome)}</h2><p class="sub">${f.T.length?esc(f.T.length+' talhões · '+(bl>1?bl+' blocos · ':'')+ha(soma(f.T))+' ha'):'Sem mapa'}</p>${q.length?`<p class="falta">Falta: ${esc(q.join(', '))}</p>`:`<p>${esc([f.mun,f.uf].join('/'))}</p>`}</div><div class="ac"><button type="button" data-a="fazenda" data-id="${esc(f.id)}">Editar</button>${!adm()?'':`<button type="button" class="x" data-x="f" data-id="${esc(f.id)}" aria-label="Excluir fazenda ${esc(f.nome)}">Excluir</button>`}</div></article>`}).join('')}`}
+function planta(T){if(!T.length)return'';const W=900,X=T.flatMap(t=>t.g[0]),k=mLon(T[0].p[1]),xs=X.map(p=>p[0]*k),ys=X.map(p=>p[1]*110600),H=Math.round(Math.max(300,Math.min(1200,W*(Math.max(...ys)-Math.min(...ys))/(Math.max(...xs)-Math.min(...xs))))),g=proj(T,W,H,10,10,10,10);return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa dos talhões">${T.map(t=>`<path d="${[t.g,...(t.x||[])].map(q=>g.d(q[0])).join('')}" stroke-width="2"/>`).join('')}${T.map(t=>{const[x,y]=g.f(t.p),z=Math.min(26,t.r*g.e*1.9/(t.t.length*.56));return z<9?'':`<text x="${x.toFixed(1)}" y="${(y+z*.35).toFixed(1)}" font-size="${z.toFixed(1)}">${esc(t.t)}</text>`}).join('')}</svg>`}
+function telaFazenda(){const f=E.f;$('v').innerHTML=`<div class="fm"><h1>${W.id?esc(f.nome||'Fazenda'):'Cadastrar fazenda'}</h1><p class="sub">Estes dados entram sozinhos no relatório quando a fazenda é escolhida.</p>
+ <section class="bx"><h2>Dados</h2>${inp('f.nome','Nome na lista',f.nome,'autocomplete="off"'+(adm()?'':' readonly'))}<div class="g2" style="margin-top:12px">${PROP.map(([k,r])=>inp('f.'+k,r=='Propriedade'?'Propriedade (na folha)':r,f[k],'autocomplete="off"')).join('')}</div></section>
+ <section class="bx"><h2>Mapa dos talhões</h2><label>${E.T.length?'Trocar o mapa':'Arquivo do mapa'}<input type="file" id="i-arq" multiple></label><p class="sub" style="margin-top:6px">KML, KMZ, GeoJSON ou shapefile. No shapefile, escolha juntos .shp, .dbf e .prj, ou o .zip.</p><div id="fmapa"></div></section>
+ ${W.id&&adm()?`<section class="bx" id="apg"><button type="button" class="x" data-x="f" data-id="${esc(W.id)}">Excluir fazenda</button></section>`:''}
+ <div class="barra"><button type="button" data-volta>Voltar</button><button type="button" class="p" id="salvar">Salvar</button></div></div>`;fmapa()}
+function fmapa(){const c=E.cp,T=E.T,sem=T.filter(t=>/^Sem nome/.test(t.t)).length,us=W.id&&E.novo?[...new Set(L.filter(r=>r.b.faz==W.id).flatMap(r=>r.b.tl))].filter(x=>!T.some(t=>t.t==x)):[];
+ $('fmapa').innerHTML=(E.err?`<p class="al" role="alert">${esc(E.err)}</p>`:'')+(c?`<div class="g2" style="margin-top:12px">${[['nome','Nome do talhão'],['bloco','Bloco'],['area','Área (ha)']].map(([k,r])=>`<label>${r}<select id="i-c-${k}" data-cp="${k}">${ops([...(k=='nome'?[]:[['',k=='area'?'Calcular pelo mapa':'Sem bloco']]),...c.K.map(x=>[x,x])],c[k])}</select></label>`).join('')}</div>`:'')
+ +(T.length?`<p class="res">${T.length} talhões, ${ha(soma(T))} ha</p>${sem?`<p class="al">${sem} sem nome. Troque o campo em Nome do talhão.</p>`:''}${us.length?`<p class="al">Usados em relatórios e fora deste mapa: ${esc(us.join(', '))}. Esses relatórios ficam sem o croqui deles.</p>`:''}<div class="planta" style="margin-top:12px">${planta(T)}</div>`:'')}
+async function abreMapa(fs){if(!fs.length)return;const e=E;$('fmapa').innerHTML='<p class="res">Lendo o mapa…</p>';try{const F=await lerArquivos(fs,async()=>{await carrega('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>window.JSZip);return window.JSZip});if(E!=e)return;const c=campos(F);e.T=talhoesDe(F,c);e.F=F;e.cp=c;e.err='';e.novo=sujo=true;if(!e.f.nome&&fs[0]){e.f.nome=fs[0].name.replace(/\.\w+$/,'').replace(/^fazenda\s+/i,'');$('i-f-nome').value=e.f.nome}}catch(x){e.err=x.meu?x.message:'Não consegui ler o arquivo. Tente exportar em KML ou GeoJSON.'}if(E==e)fmapa()}
+/* o mapa vai em partes, por causa do limite de tamanho de cada registro */
+function partes(T){const o=[];let s='';for(const t of T){const j=JSON.stringify(t);if(s&&s.length+j.length>120000){o.push('['+s+']');s=''}s+=(s?',':'')+j}if(s)o.push('['+s+']');return o}
+async function salvarFaz(){const e=E,f=e.f,bt=$('salvar');f.nome=f.nome.trim();if(!f.nome){avisa('Falta o nome da fazenda.');$('i-f-nome').focus();return}if(fazs().some(x=>x.id!=W.id&&x.nome.toLowerCase()==f.nome.toLowerCase())){avisa('Já existe uma fazenda com esse nome.');return}
+ bt.disabled=true;bt.textContent='Salvando…';try{const id=W.id||'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),velho=FD[id]?.mapa,d={nome:f.nome};for(const[k]of PROP)d[k]=f[k].trim();if(velho)d.mapa=velho;
+  if(e.novo){const v=Date.now().toString(36),P=partes(e.T);if(P.some(p=>p.length>240000))throw 0;for(let i=0;i<P.length;i++){const k=id+'-'+v+'-'+i,x={f:id,j:P[i]};if(db)await db.doc('mapas/'+k).set(x);MP[k]=x}d.mapa={v,n:P.length}}
+  if(db)await db.doc('fazendas/'+id).set(d);FD[id]=d;
+  if(e.novo&&velho)for(let i=0;i<velho.n;i++){const k=id+'-'+velho.v+'-'+i;if(db)await db.doc('mapas/'+k).delete().catch(()=>{});delete MP[k]}
+  if(!db)guardaF();monta();vai('fazendas');avisa('Fazenda salva.')}catch(x){bt.disabled=false;bt.textContent='Salvar';avisa(x?.meu?x.message:'Não salvou. Confira a internet e toque em Salvar de novo.')}}
+async function apagaFaz(id,b){const m=FD[id]?.mapa;try{if(db)await db.doc('fazendas/'+id).delete();delete FD[id];for(let i=0;i<(m?.n||0);i++){const k=id+'-'+m.v+'-'+i;if(db)await db.doc('mapas/'+k).delete().catch(()=>{});delete MP[k]}if(!db)guardaF();monta();vai('fazendas');avisa('Fazenda excluída.')}catch(x){b.disabled=false;avisa(x?.meu?x.message:'Não excluiu. Tente de novo.')}}
+const guardaF=()=>{try{localStorage.setItem('fazendas-teste',JSON.stringify({FD,MP}))}catch(e){avisa('Não coube neste aparelho.')}};
+const novoRel=()=>{const b=base0();b.faz=FAZ[ff]?ff:L[0]&&FAZ[L[0].b.faz]?L[0].b.faz:fazs()[0]?.id||'';puxa(b);return{b,c:campo0(),tt:[],vento:''}};
+const adm=()=>!!window.unidade()?.adm;
+const TELA={painel,fazendas:telaFazendas,fazenda:telaFazenda,base:telaBase,folha:telaFolha};
+function vai(v,id=null,e=null){W={v,id:id||null};if(v=='fazenda'){const f=faz(id);E=e||{f:Object.fromEntries(['nome',...PROP.map(p=>p[0])].map(k=>[k,id?f[k]:''])),T:id?f.T:[]};sujo=!!e}else if(v=='base'){const r=L.find(x=>x.id==id);E=e||(r?cp(r):novoRel());sujo=!!e}else{E=null;sujo=false}$('novo').hidden=$('faz').hidden=v!='painel';TELA[v]();scrollTo(0,0)}
+/* ---- gravação ---- */
+const KL='relatorios-teste';
+async function grava(id,parte,novo){if(db){const ref=db.doc('relatorios/'+id);await(novo?ref.set(parte):ref.update(parte))}else{const i=L.findIndex(x=>x.id==id);if(i<0)L.unshift(norm(id,parte));else L[i]=norm(id,{...L[i],...parte});guardaL()}}
+const guardaL=()=>{try{localStorage.setItem(KL,JSON.stringify(L))}catch(e){}};
+async function salvar(){const bt=$('salvar'),id=W.id,e=E;bt.disabled=true;bt.textContent='Salvando…';
+ try{const novo=!id,nid=id||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  await grava(nid,{b:e.b,c:e.c,tt:e.tt,vento:e.vento,area:+areaN(e.b).toFixed(2),...(novo?{criado:Date.now()}:{})},novo);
+  const i=L.findIndex(x=>x.id==nid);if(i<0)L.unshift(norm(nid,{b:e.b,c:e.c,tt:e.tt,vento:e.vento,criado:Date.now()}));else L[i]=norm(nid,{...L[i],b:e.b,c:e.c,tt:e.tt,vento:e.vento});
+  vai('folha',nid);avisa('Relatório salvo.')}
+ catch(x){bt.disabled=false;bt.textContent='Salvar';avisa(x?.meu?x.message:'Não salvou. Confira a internet e toque em Salvar de novo.')}}
+const carrega=(u,ok)=>ok()?Promise.resolve():new Promise((s,n)=>{const e=document.createElement('script');e.src=u;e.onload=s;e.onerror=n;document.head.append(e)});
+async function pdf(){const r=L.find(x=>x.id==W.id),bt=$('pdf');if(!dl){window.print();return}bt.disabled=true;bt.textContent='Gerando…';
+ try{await carrega('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);await carrega('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+  const blob=await fazPdf(r);await dl.save({filename:`Relatorio ${faz(r.b.faz).nome} ${titulo(r.b).replace(/ \+ /g,'_')} ${r.c.dias[0].data||'sem data'}.pdf`,data:blob})}
+ catch(e){avisa('O PDF não foi baixado. Tente de novo.')}finally{$('off').innerHTML='';if($('pdf')){$('pdf').disabled=false;$('pdf').textContent='Baixar PDF'}}}
+async function fazPdf(r){$('off').innerHTML=folha(r);const f=$('off').firstElementChild;f.style.boxShadow='none';f.style.margin=0;await Promise.all([...f.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+ const cv=await html2canvas(f,{scale:2.6,backgroundColor:'#ffffff',logging:false});const p=new jspdf.jsPDF({format:'a4',unit:'mm',compress:true});p.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);return p.output('blob')}
+window.__fazPdf=()=>fazPdf(L.find(x=>x.id==W.id));
+/* ---- eventos ---- */
+$('novo').onclick=()=>vai('base');$('faz').onclick=()=>vai('fazendas');
+$('v').addEventListener('change',e=>{if(e.target.id=='i-arq')abreMapa([...e.target.files])});
+$('v').addEventListener('input',e=>{const p=e.target.dataset.p;if(e.target.id=='ff'){ff=e.target.value;try{localStorage.setItem('aereo-fazenda',ff)}catch(x){}painel();return}if(e.target.dataset.cp){E.cp[e.target.dataset.cp]=e.target.value;E.T=talhoesDe(E.F,E.cp);sujo=true;fmapa();return}
+ if(e.target.id=='i-faz'){const b=E.b;b.faz=e.target.value;b.tl=[];b.area=b.coord='';E.tt=[];E.bl=null;puxa(b);sujo=true;const y=scrollY;telaBase();scrollTo(0,y);$('i-faz').focus();return}if(e.target.id=='i-bloco'){E.bl=e.target.value;chips();return}if(!p||!E)return;const k=p.split('.'),u=k.pop();k.reduce((o,x)=>o[x],E)[u]=e.target.value;sujo=true;const m=p.match(/^b\.prods\.(\d)\.p$/);if(m)$(`i-p${m[1]}a`).hidden=!e.target.value&&!E.b.prods[m[1]].a;if(m)recs();deriva()});
+$('v').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.f){filtro=d.f;painel();return}if(d.a){vai(d.a,d.id);return}
+ if('volta'in d){if(sujo&&!d.ok){d.ok=1;b.textContent='Sair sem salvar?';return}vai(W.v=='fazenda'?'fazendas':'painel');return}
+ if(d.t){const x=E.b.tl;if(x.includes(d.t)){E.b.tl=x.filter(y=>y!=d.t);E.tt=E.tt.filter(y=>y.t!=d.t)}else{E.b.tl=[...x,d.t];E.sel=d.t;const a=ultima(d.t);if(a!=null&&dirDe(E.tt,d.t)==null)E.tt.push({t:d.t,a})}sujo=true;b.setAttribute('aria-pressed',E.b.tl.includes(d.t));deriva();return}
+ const modo=m=>{E.md=m;document.querySelectorAll('[data-md]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.md==m));mapa()};
+ if('vt'in d)return modo('vento');if(d.s){E.sel=d.s;return modo('tiros')}
+ if(d.md)return modo(d.md);
+ if(d.gi){alvo();const a=E.md=='vento'?ang(E.vento):dirDe(E.tt,E.sel);poe((a??0)+(a==null?0:+d.gi));mapa();return}
+ if(b.id=='dtodos'){const a=dirDe(E.tt,alvo());E.tt=tls(E.b).map(t=>({t:t.t,a}));sujo=true;mapa();return}
+ if(b.id=='dlimpa'){alvo();poe(null);mapa();return}
+ if(d.dg){E.c.dgps=E.c.dgps==d.dg?'':d.dg;sujo=true;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',E.c.dgps==x.dataset.dg));return}
+ if(d.d2){const y=scrollY;if(d.d2=='1')E.c.dias.push(dia());else E.c.dias.length=1;sujo=true;telaBase();scrollTo(0,y);return}
+ if(b.id=='rep'){E.c.rec=E.c.rec.map((r,i)=>i<nrec()?{...E.c.rec[0]}:r);sujo=true;recs();return}
+ if(b.id=='salvar')return W.v=='fazenda'?salvarFaz():salvar();
+ if(b.id=='pdf')return pdf();
+ if(d.x){const f=d.x=='f',id=d.id;if(f){const n=L.filter(r=>r.b.faz==id).length;if(n){avisa(`Esta fazenda tem ${n} relatório${n>1?'s':''}. Exclua primeiro.`);return}}
+  if(!d.ok){const t=b.textContent;d.ok=1;b.classList.add('ok');b.textContent='Confirmar exclusão';setTimeout(()=>{delete d.ok;b.classList.remove('ok');b.textContent=t},5000);return}
+  b.disabled=true;if(f)return apagaFaz(id,b);try{if(db)await db.doc('relatorios/'+id).delete();L=L.filter(x=>x.id!=id);if(!db)guardaL();if(W.v=='painel')painel();else vai('painel');avisa('Relatório excluído.')}catch(x){b.disabled=false;avisa(x?.meu?x.message:'Não excluiu. Tente de novo.')}}});
+addEventListener('resize',escala);
+/* ---- início ---- */
+const ordena=()=>L.sort((a,b)=>b.criado-a.criado);
+const semBanco=()=>{if(db||pronto)return;local=true;try{L=(JSON.parse(localStorage.getItem(KL))||[]).map(r=>norm(r.id,r))}catch(e){}try{const x=JSON.parse(localStorage.getItem('fazendas-teste'));if(x){FD=x.FD;MP=x.MP;monta()}}catch(e){}ordena();pronto=true;$('banner').hidden=false;$('banner').textContent='Sem conexão com o banco: o que for salvo fica só neste aparelho.';if(W.v=='painel')painel()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({W,E:sujo?{...E,F:null,cp:null}:null}));
+const volta=d=>{if(d?.E&&d.W&&['base','fazenda'].includes(d.W.v))vai(d.W.v,d.W.id,d.E);else painel()};
+if(hot?.ready)hot.ready(volta);else volta(hot?.data);
+(async()=>{if(!window.claude?.use){semBanco();return}const t=setTimeout(()=>{if(!pronto){$('banner').hidden=false;$('banner').textContent='A conexão está demorando. Aguarde ou abra de novo.'}},10000);
+ claude.use('downloads').then(x=>dl=x).catch(()=>{});
+ try{db=await claude.use('db')}catch(e){}if(!db){clearTimeout(t);semBanco();return}
+ const ok={},chegou=k=>{ok[k]=1;const antes=pronto;pronto=!!(ok.r&&ok.f&&ok.m);if(!pronto)return;clearTimeout(t);if(!antes)$('banner').hidden=true;if(['painel','folha','fazendas'].includes(W.v)||(!antes&&W.v!='fazenda'))TELA[W.v]()};
+ const ouve=(c,k,f)=>db.collection(c).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length&&!ok[k])return;f(s.docs);chegou(k)},()=>{clearTimeout(t);$('banner').hidden=false;$('banner').textContent='Não foi possível ler os dados. Abra a página de novo.'});
+ ouve('relatorios','r',D=>{L=D.map(d=>norm(d.id,d.data()));ordena()});ouve('fazendas','f',D=>{FD=Object.fromEntries(D.map(d=>[d.id,d.data()]));monta()});ouve('mapas','m',D=>{MP=Object.fromEntries(D.map(d=>[d.id,d.data()]));monta()})})();
+}</script></body></html>
